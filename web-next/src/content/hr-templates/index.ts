@@ -24,10 +24,11 @@ import { hrTemplate as promotionTransferDecision } from "./promotion-transfer-de
 import { hrTemplate as custodyReceipt } from "./custody-receipt";
 import { hrTemplate as annualPerformanceAppraisal } from "./annual-performance-appraisal";
 import { hrTemplate as jobDescription } from "./job-description";
+import { hrTemplate as terminationNoticeLetter } from "./termination-notice-letter";
 
 // إضافة نموذج جديد: اعمل ملف جديد في المجلد ده (انسخ experience-certificate.ts)، وضيف سطر import فوق
 // وسطر في المصفوفة تحت. النماذج بتتعرض الأحدث الأول حسب date.
-const allTemplates: HrTemplate[] = [experienceCertificate, leaveRequest, violationNoticeInvestigation, jobOfferLetter, resignationAcceptance, employeeClearance, probationEvaluation, salaryCertificate, salaryAdvanceRequest, remoteWorkContractAnnex, missionExitPermit, leavePolicy, jobApplicationForm, interviewEvaluation, onboardingDocuments, employmentContract, confidentialityNonCompete, resignationLetter, exitInterview, absenceWarning, promotionTransferDecision, custodyReceipt, annualPerformanceAppraisal, jobDescription];
+const allTemplates: HrTemplate[] = [experienceCertificate, leaveRequest, violationNoticeInvestigation, jobOfferLetter, resignationAcceptance, employeeClearance, probationEvaluation, salaryCertificate, salaryAdvanceRequest, remoteWorkContractAnnex, missionExitPermit, leavePolicy, jobApplicationForm, interviewEvaluation, onboardingDocuments, employmentContract, confidentialityNonCompete, resignationLetter, exitInterview, absenceWarning, promotionTransferDecision, custodyReceipt, annualPerformanceAppraisal, jobDescription, terminationNoticeLetter];
 
 const slugs = new Set<string>();
 for (const t of allTemplates) {
