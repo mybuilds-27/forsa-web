@@ -27,7 +27,7 @@ function normalize(text: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .split(" ")
-    .map((w) => (w.length > 3 && w.startsWith("ال") ? w.slice(2) : w))
+    .map((w) => (w.startsWith("ال") && (w.slice(2).match(/[\u0621-\u064A]/g) || []).length >= 3 ? w.slice(2) : w))
     .join(" ");
 }
 
