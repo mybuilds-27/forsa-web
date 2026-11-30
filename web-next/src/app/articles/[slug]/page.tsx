@@ -7,6 +7,7 @@ import ArticleBody from "@/lib/articleMarkdown";
 import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import { getTemplatesForArticle } from "@/content/hr-templates";
 import HrTemplateCard from "@/components/HrTemplateCard";
+import SignupCta from "@/components/SignupCta";
 
 const SITE_URL = "https://www.elshoghl.com";
 
@@ -78,26 +79,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-const ctaPrimaryStyle: React.CSSProperties = {
-  padding: "12px 24px",
-  background: "#14213D",
-  color: "#fff",
-  borderRadius: 8,
-  textDecoration: "none",
-  fontWeight: 700,
-  fontSize: 15,
-};
-
-const ctaGhostStyle: React.CSSProperties = {
-  padding: "12px 24px",
-  border: "1px solid #14213D",
-  color: "#14213D",
-  borderRadius: 8,
-  textDecoration: "none",
-  fontWeight: 700,
-  fontSize: 15,
-};
-
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const article = getArticle(slug);
@@ -131,23 +112,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <ArticleBody markdown={article.body} />
       </div>
 
-      <div
-        style={{
-          marginTop: 36,
-          padding: 20,
-          background: "#F8F6F0",
-          border: "1px solid #14213D1F",
-          borderRadius: 10,
-        }}
-      >
-        <p style={{ margin: "0 0 14px", fontWeight: 700, color: "#14213D", lineHeight: 1.8 }}>
-          دوّر على وظيفتك الجاية دلوقتي — التسجيل والتقديم مجاني للباحثين عن عمل.
-        </p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-          <Link href="/jobs" style={ctaPrimaryStyle}>تصفّح الوظائف</Link>
-          <Link href="/register" style={ctaGhostStyle}>سجّل مجانًا</Link>
-        </div>
-      </div>
+      <SignupCta audience={article.category === "employers" ? "employer" : "seeker"} />
 
       {relatedTemplates.length > 0 && (
         <section style={{ marginTop: 36 }}>

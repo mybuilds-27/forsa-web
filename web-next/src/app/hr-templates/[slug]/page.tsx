@@ -10,6 +10,7 @@ import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import HrTemplateActions from "@/components/HrTemplateActions";
 import HrTemplateBlocksView from "@/components/HrTemplateBlocksView";
+import SignupCta from "@/components/SignupCta";
 import TrackedDownloadLink from "@/components/TrackedDownloadLink";
 import { parseHrTemplateBlocks } from "@/lib/hrTemplateBlocks";
 
@@ -148,20 +149,7 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
         )}
       </section>
 
-      <div
-        style={{
-          marginTop: 36,
-          padding: 20,
-          background: "#F8F6F0",
-          border: "1px solid #14213D1F",
-          borderRadius: 10,
-        }}
-      >
-        <p style={{ margin: "0 0 14px", fontWeight: 700, color: "#14213D", lineHeight: 1.8 }}>
-          تبحث عن موظفين؟ انشر وظيفتك مجانًا على الشغل
-        </p>
-        <Link href="/register?role=employer" style={ctaPrimaryStyle}>انشر وظيفة مجانًا</Link>
-      </div>
+      <SignupCta audience="employer" />
 
       {relatedArticles.length > 0 && (
         <section style={{ marginTop: 36 }}>
@@ -232,15 +220,4 @@ const downloadStyle: React.CSSProperties = {
   fontSize: 14,
   textDecoration: "none",
   background: "#F8F6F0",
-};
-
-const ctaPrimaryStyle: React.CSSProperties = {
-  display: "inline-block",
-  padding: "12px 24px",
-  background: "#14213D",
-  color: "#fff",
-  borderRadius: 8,
-  textDecoration: "none",
-  fontWeight: 700,
-  fontSize: 15,
 };

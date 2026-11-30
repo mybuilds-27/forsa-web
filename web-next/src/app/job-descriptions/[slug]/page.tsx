@@ -11,6 +11,7 @@ import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import HrTemplateActions from "@/components/HrTemplateActions";
 import HrTemplateBlocksView from "@/components/HrTemplateBlocksView";
+import SignupCta from "@/components/SignupCta";
 import { parseHrTemplateBlocks } from "@/lib/hrTemplateBlocks";
 
 // صفحة وصف وظيفي جاهز: نفس صفحة النموذج (app/hr-templates/[slug]/page.tsx) بنفس الكومبوننتس — الشرح، ومربع
@@ -138,20 +139,7 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
         <HrTemplateActions template={d.template} slug={d.slug} pagePath={`/job-descriptions/${d.slug}`} usageId={`jd-${d.slug}`} />
       </section>
 
-      <div
-        style={{
-          marginTop: 36,
-          padding: 20,
-          background: "#F8F6F0",
-          border: "1px solid #14213D1F",
-          borderRadius: 10,
-        }}
-      >
-        <p style={{ margin: "0 0 14px", fontWeight: 700, color: "#14213D", lineHeight: 1.8 }}>
-          تبحث عن موظفين؟ انشر وظيفتك مجانًا على الشغل
-        </p>
-        <Link href="/register?role=employer" style={ctaPrimaryStyle}>انشر وظيفة مجانًا</Link>
-      </div>
+      <SignupCta audience="employer" />
 
       {relatedArticles.length > 0 && (
         <section style={{ marginTop: 36 }}>
@@ -195,15 +183,4 @@ const backButtonStyle: React.CSSProperties = {
   fontSize: 14,
   background: "#F8F6F0",
   textDecoration: "none",
-};
-
-const ctaPrimaryStyle: React.CSSProperties = {
-  display: "inline-block",
-  padding: "12px 24px",
-  background: "#14213D",
-  color: "#fff",
-  borderRadius: 8,
-  textDecoration: "none",
-  fontWeight: 700,
-  fontSize: 15,
 };
