@@ -28,10 +28,12 @@ const messaging = firebase.messaging();
 // موجودة عشانها. لو التاب فاتح وشغال، الرسالة بتوصل بدل كده لـonMessage في كود العميل
 // (لسه مش مضاف في المرحلة دي).
 messaging.onBackgroundMessage((payload) => {
-  const notification = payload.notification || {};
-  const link = (payload.fcmOptions && payload.fcmOptions.link) || "/";
-  self.registration.showNotification(notification.title || "الشغل", {
-    body: notification.body || "",
+  // الرسالة اللي فيها notification، FCM بيعرضها لوحده (وبيفتح رابطها وقت الضغط) — عرضها هنا كان بيكرر الإشعار.
+  if (payload.notification) return;
+  const data = payload.data || {};
+  const link = data.link || (payload.fcmOptions && payload.fcmOptions.link) || "/";
+  return self.registration.showNotification(data.title || "الشغل", {
+    body: data.body || "",
     icon: "/icon-192.png",
     data: { link },
   });

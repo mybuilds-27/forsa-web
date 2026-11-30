@@ -1,5 +1,5 @@
-import { doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { getMessaging, getToken, type Messaging } from "firebase/messaging";
+import { deleteDoc, doc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { deleteToken, getMessaging, getToken, type Messaging } from "firebase/messaging";
 import { app, db } from "./firebase";
 
 // بيتفحص قبل أي استخدام لأي API خاص بالـPush — متصفحات قديمة أو WebViews معينة (زي WebView
@@ -42,6 +42,27 @@ async function saveTokenToFirestore(uid: string, token: string) {
     },
     { merge: true }
   );
+  rememberDeviceToken(uid, token);
+}
+
+// آخر توكن اتحفظ للجهاز ده ولمين — عشان تسجيل الخروج يعرف يمسحه من غير ما يطلبه من FCM.
+const DEVICE_TOKEN_KEY = "elshoghl_push_token";
+
+function rememberDeviceToken(uid: string, token: string) {
+  try {
+    localStorage.setItem(DEVICE_TOKEN_KEY, JSON.stringify({ uid, token }));
+  } catch {
+    // localStorage مقفول — الخروج هيعتمد على getToken بس
+  }
+}
+
+function readDeviceToken(uid: string): string | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DEVICE_TOKEN_KEY) || "null");
+    return saved?.uid === uid && typeof saved.token === "string" ? saved.token : null;
+  } catch {
+    return null;
+  }
 }
 
 // حقل بسيط على users/{uid} بيتحدّث لما تسجيل التوكن ينجح فعليًا — لوحة الأدمن بتعدّه بـ
@@ -113,6 +134,84 @@ async function getTokenWithTimeout(messaging: Messaging, options: Parameters<typ
   return Promise.race([getToken(messaging, options), timeout]);
 }
 
+// تسجيل الـService Worker والحصول على التوكن وحفظه — مشترك بين التفعيل (بعد موافقة المستخدم) والتجديد.
+async function registerDevice(uid: string): Promise<boolean> {
+  await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+  const registration = await waitForActiveServiceWorker();
+  const messaging = getMessaging(app);
+  const token = await getTokenWithTimeout(messaging, {
+    vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+    serviceWorkerRegistration: registration,
+  });
+
+  if (token) {
+    await saveTokenToFirestore(uid, token);
+    await markPushEnabledOnUser(uid);
+  }
+  return Boolean(token);
+}
+
+const REFRESHED_KEY_PREFIX = "elshoghl_push_refreshed_";
+
+// تجديد صامت لتوكن مستخدم مسجّل دخول وموافق أصلًا (مبيطلبش إذن أبدًا) — مرة واحدة في الجلسة لكل حساب.
+// الإشارة بتتكتب قبل المحاولة عشان نداءين ورا بعض ميعملوش تجديدين. لو sessionStorage مقفول مبيجددش.
+export async function refreshPushToken(uid: string): Promise<void> {
+  try {
+    if (!isPushSupported() || Notification.permission !== "granted") return;
+    if (sessionStorage.getItem(REFRESHED_KEY_PREFIX + uid)) return;
+    sessionStorage.setItem(REFRESHED_KEY_PREFIX + uid, "1");
+    await registerDevice(uid);
+  } catch (err) {
+    console.error("[pushNotifications] فشل تجديد التوكن", err);
+  }
+}
+
+const SIGN_OUT_CLEANUP_TIMEOUT_MS = 5000;
+
+// getToken قبل deleteToken مقصود: بيربط الـmessaging بالـService Worker بتاعنا. من غيره الـSDK بيسجّل
+// واحد تاني بـscope مختلف، ومبيلغيش اشتراك الجهاز الحقيقي.
+async function unregisterDevice(uid: string): Promise<void> {
+  const known = readDeviceToken(uid);
+  if (known) await deleteDoc(doc(db, "users", uid, "fcmTokens", known));
+  const registration = await navigator.serviceWorker.getRegistration("/");
+  const subscribed = registration ? await registration.pushManager.getSubscription() : null;
+  if (!registration || !subscribed || Notification.permission !== "granted") return;
+  const messaging = getMessaging(app);
+  const token = await getTokenWithTimeout(messaging, {
+    vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+    serviceWorkerRegistration: registration,
+  });
+  if (token && token !== known) await deleteDoc(doc(db, "users", uid, "fcmTokens", token));
+  await deleteToken(messaging);
+}
+
+// بيتنادى قبل signOut (الحذف محتاج المستخدم لسه مسجّل دخول) عشان الجهاز ميفضلش يستقبل إشعارات الحساب بعد
+// الخروج. best-effort: أي فشل أو تأخير أكتر من 5 ثواني مبيمنعش الخروج.
+export async function removePushTokenOnSignOut(uid: string): Promise<void> {
+  try {
+    if (!isPushSupported()) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("انتهت مهلة مسح توكن الإشعارات (5 ثواني)")), SIGN_OUT_CLEANUP_TIMEOUT_MS);
+    });
+    try {
+      await Promise.race([unregisterDevice(uid), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    console.error("[pushNotifications] فشل مسح التوكن وقت الخروج", err);
+  } finally {
+    try {
+      localStorage.removeItem(DEVICE_TOKEN_KEY);
+      // لو دخل تاني في نفس التاب لازم يتجدد
+      sessionStorage.removeItem(REFRESHED_KEY_PREFIX + uid);
+    } catch {
+      // متجاهلينها
+    }
+  }
+}
+
 // بيتنادى فقط كرد فعل مباشر لدوسة زرار من المستخدم (مش تلقائي أبدًا) — إذن الإشعارات
 // one-shot في المتصفح، فلازم نحافظ على الفرصة الوحيدة دي لتوقيت مقصود من المستخدم نفسه.
 // بيرجّع null بس لو محتاجناش نطلب الإذن أصلًا (isPushSupported=false) أو الطلب نفسه فشل
@@ -131,19 +230,7 @@ export async function enablePushNotifications(uid: string): Promise<EnablePushRe
   if (permission !== "granted") return { permission, tokenSaved: false };
 
   try {
-    await navigator.serviceWorker.register("/firebase-messaging-sw.js");
-    const registration = await waitForActiveServiceWorker();
-    const messaging = getMessaging(app);
-    const token = await getTokenWithTimeout(messaging, {
-      vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
-      serviceWorkerRegistration: registration,
-    });
-
-    if (token) {
-      await saveTokenToFirestore(uid, token);
-      await markPushEnabledOnUser(uid);
-    }
-    return { permission, tokenSaved: Boolean(token) };
+    return { permission, tokenSaved: await registerDevice(uid) };
   } catch (err) {
     console.error("[pushNotifications] فشل تسجيل التوكن", err);
     return { permission, tokenSaved: false, errorDetail: describeError(err) };

@@ -8,6 +8,7 @@ import { doc, onSnapshot, updateDoc, serverTimestamp, Timestamp, type DocumentDa
 import { auth, db } from "@/lib/firebase";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { mergeSeekerContact, seekerContactRef } from "@/lib/seekerContact";
+import { refreshPushToken, removePushTokenOnSignOut } from "@/lib/pushNotifications";
 import NotificationBell from "./NotificationBell";
 import EnableNotificationsButton from "./EnableNotificationsButton";
 import EnablePushNudge from "./EnablePushNudge";
@@ -62,6 +63,7 @@ export default function Navbar() {
         return;
       }
       setSignedIn(true);
+      void refreshPushToken(user.uid);
       setUserLabel(user.displayName || user.email || user.phoneNumber || "");
       setIsAdmin(ADMIN_EMAILS.includes(user.email || ""));
 
@@ -180,6 +182,7 @@ export default function Navbar() {
   }, []);
 
   async function handleSignOut() {
+    if (auth.currentUser) await removePushTokenOnSignOut(auth.currentUser.uid);
     await signOut(auth);
     router.push("/");
   }

@@ -9,6 +9,7 @@ const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestor
 const { getAuth } = require("firebase-admin/auth");
 const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
+const { runArticlePush, isDeadTokenError } = require("./articlePush");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -977,8 +978,11 @@ async function sendPushToUser({ userId, title, body, link }) {
     const staleTokenRefs = [];
     response.responses.forEach((r, i) => {
       const code = r.error?.code;
-      if (!r.success && (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-argument")) {
+      if (!r.success && isDeadTokenError(code)) {
         staleTokenRefs.push(tokensSnap.docs[i].ref);
+      } else if (code === "messaging/invalid-argument") {
+        // ممكن تكون غلطة في الرسالة نفسها مش في الـtoken، فبيتسجل بس من غير مسح
+        console.error(`sendPushToUser: invalid-argument لليوزر ${userId} — الـtoken متمسحش`, r.error);
       }
     });
     if (staleTokenRefs.length > 0) {
@@ -2677,6 +2681,15 @@ exports.adminSetEmployerPlan = onCall({ timeoutSeconds: 120 }, async (request) =
     await updateInChunks(db, updates);
     return { plan: "free", planExpiresAtMillis: null };
   });
+});
+
+// إشعار push بمقال/نموذج من لوحة الأدمن (قسم "إرسال إشعار"). المنطق كله في articlePush.js. maxInstances: 1
+// مع الـtransaction بتاعة push_broadcasts عشان إرسال واحد بس كل 24 ساعة.
+exports.adminSendArticlePush = onCall({ timeoutSeconds: 540, maxInstances: 1 }, async (request) => {
+  assertAdminCaller(request);
+  return guardedAdminAction("adminSendArticlePush", () =>
+    runArticlePush({ db: getFirestore(), messaging: getMessaging(), logger, auth: request.auth, data: request.data })
+  );
 });
 
 // حذف نهائي (غير قابل للتراجع) — لازم confirmCompanyName يطابق اسم الشركة بالظبط (نفس شرط
