@@ -21,6 +21,7 @@ import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firest
 import { httpsCallable } from "firebase/functions";
 import { auth, db, functions } from "@/lib/firebase";
 import { normalizeEgyptianPhone } from "@/lib/phoneAuth";
+import { normalizeEmail } from "@/lib/normalizeInput";
 import { authErrorMessage } from "@/lib/errorMessages";
 import { logClientError } from "@/lib/errorLog";
 import { logFunnelEvent } from "@/lib/registrationFunnel";
@@ -379,7 +380,7 @@ export default function RegisterForm({
     setEmailSaving(true);
     authInProgressRef.current = true;
     try {
-      const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      const cred = await createUserWithEmailAndPassword(auth, normalizeEmail(email), password);
       // فشل إرسال لينك التأكيد (شبكة بطيئة مثلًا) ميوقفش إنشاء الحساب نفسه — المستخدم يقدر
       // يطلب لينك تاني بعدين من رسالة EmailVerificationNotice.
       try {
@@ -408,7 +409,7 @@ export default function RegisterForm({
     setEmailSaving(true);
     authInProgressRef.current = true;
     try {
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      await signInWithEmailAndPassword(auth, normalizeEmail(email), password);
       closeEmailAuth();
       await routeAfterAuth(role);
     } catch (err: any) {
@@ -423,7 +424,8 @@ export default function RegisterForm({
 
   // فورم "دخول" بياخد رقم موبايل أو إيميل في حقل واحد — بنفرّق بينهم برقم مصري صحيح ولا لأ.
   async function handleUnifiedLogin() {
-    const identifier = email.trim();
+    // الحروف المخفية بتتشال قبل ما نقرر رقم ولا إيميل
+    const identifier = normalizeEmail(email);
     const normalizedPhone = normalizeEgyptianPhone(identifier);
     if (normalizedPhone) {
       await handlePhonePasswordLogin(normalizedPhone);
@@ -494,13 +496,13 @@ export default function RegisterForm({
   }
 
   async function handlePasswordReset() {
-    if (!email.trim()) {
+    if (!normalizeEmail(email)) {
       setErrorColor(COLORS.stamp);
       setError('اكتب إيميلك في الحقل فوق الأول، وبعدين دوس "نسيت الباسورد؟"');
       return;
     }
     try {
-      await sendPasswordResetEmail(auth, email.trim());
+      await sendPasswordResetEmail(auth, normalizeEmail(email));
       setErrorColor(COLORS.success);
       setError("اتبعتلك لينك إعادة تعيين الباسورد على إيميلك");
     } catch (err: any) {
@@ -969,6 +971,13 @@ export default function RegisterForm({
               <label style={fieldLabelStyle}>{loginMode ? "رقم الموبايل أو الإيميل" : "الإيميل"}</label>
               <input
                 type={loginMode ? "text" : "email"}
+                // الإيميل ورقم الموبايل اتجاههم ltr دايمًا — في حقل RTL الكيبورد/اللصق بيضيفوا حروف اتجاه مخفية.
+                // الدخول (رقم أو إيميل) من غير inputMode عشان اللي بيكتب رقم ياخد الكيبورد العادي.
+                dir="ltr"
+                inputMode={loginMode ? undefined : "email"}
+                autoComplete={loginMode ? "username" : "email"}
+                autoCapitalize="none"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 onFocus={handleEmailFieldFocus}
@@ -989,7 +998,7 @@ export default function RegisterForm({
 
             {/* استرجاع الباسورد بإيميل فعلي بس — مش متاح لمستخدم بيدخل برقم تليفون لأن
                 الإيميل الداخلي اللي بنستخدمه وهمي، ومحدش يقدر يستلم إيميل عليه أصلًا. */}
-            {(!loginMode || !normalizeEgyptianPhone(email.trim())) && (
+            {(!loginMode || !normalizeEgyptianPhone(normalizeEmail(email))) && (
               <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
                 <button type="button" onClick={handlePasswordReset} style={smallLinkStyle}>
                   نسيت الباسورد؟
