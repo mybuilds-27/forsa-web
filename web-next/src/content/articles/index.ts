@@ -35,10 +35,11 @@ import { article as hrInterviewArticle } from "./hr-interview-questions";
 import { article as oshDecreeArticle } from "./osh-decree-249-2026";
 import { article as workingWomenArticle } from "./working-women-rights-egypt-labor-law";
 import { article as kaabAmalArticle } from "./kaab-amal-egypt";
+import { article as annualRaiseArticle } from "./annual-raise-private-sector-egypt";
 
 // إضافة مقال جديد: اعمل ملف جديد في المجلد ده (انسخ cv-article.ts)، وضيف سطر import فوق
 // وسطر في المصفوفة تحت. الترتيب هنا مش مهم، المقالات بتتعرض الأحدث الأول حسب date.
-const allArticles: Article[] = [cvArticle, interviewArticle, fakeJobsArticle, jobSearchArticle, salaryArticle, jobAdArticle, first90DaysArticle, laborLawArticle, freshGraduatesArticle, socialInsuranceArticle, employmentContractArticle, careerChangeArticle, terminationRightsArticle, resignArticle, linkedinArticle, screeningArticle, onboardingArticle, overtimeArticle, employerObligationsArticle, leaveRightsArticle, endingEmploymentArticle, salesCsInterviewArticle, applicationMessageArticle, fairSalaryArticle, factoryJobsArticle, flexibleWorkArticle, minimumWageArticle, payslipArticle, noticePeriodArticle, insurancePrintArticle, accountantInterviewArticle, factoryInterviewArticle, hrInterviewArticle, oshDecreeArticle, workingWomenArticle, kaabAmalArticle];
+const allArticles: Article[] = [cvArticle, interviewArticle, fakeJobsArticle, jobSearchArticle, salaryArticle, jobAdArticle, first90DaysArticle, laborLawArticle, freshGraduatesArticle, socialInsuranceArticle, employmentContractArticle, careerChangeArticle, terminationRightsArticle, resignArticle, linkedinArticle, screeningArticle, onboardingArticle, overtimeArticle, employerObligationsArticle, leaveRightsArticle, endingEmploymentArticle, salesCsInterviewArticle, applicationMessageArticle, fairSalaryArticle, factoryJobsArticle, flexibleWorkArticle, minimumWageArticle, payslipArticle, noticePeriodArticle, insurancePrintArticle, accountantInterviewArticle, factoryInterviewArticle, hrInterviewArticle, oshDecreeArticle, workingWomenArticle, kaabAmalArticle, annualRaiseArticle];
 
 const slugs = new Set<string>();
 for (const a of allArticles) {
