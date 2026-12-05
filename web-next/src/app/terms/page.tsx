@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { pageSeo } from "@/lib/seoMetadata";
+import { FREE_JOBS_ACC } from "@/lib/planLimits";
 
 export const metadata = pageSeo({
   title: "الشروط والأحكام - موقع الشغل",
@@ -28,8 +29,8 @@ export default function TermsPage() {
 
       <h2 style={{ fontSize: 16, marginBottom: 8 }}>٣. الاستخدام المجاني</h2>
       <p style={{ color: "#4A5568", fontSize: 14, lineHeight: 1.8, marginBottom: 20 }}>
-        التسجيل والتقديم على الوظائف مجاني ١٠٠٪ للباحثين عن عمل، وهيفضل مجاني دائمًا. أصحاب الأعمال
-        عندهم باقة مجانية بحد أقصى للإعلانات الشهرية، وباقة مدفوعة اختيارية بمميزات إضافية.
+        التسجيل والتقديم على الوظائف مجاني ١٠٠٪ للباحثين عن عمل، وهيفضل مجاني دائمًا. ولأصحاب الأعمال
+        باقة مجانية تتيح نشر {FREE_JOBS_ACC} شهريًا، وباقة مدفوعة لنشر عدد أكبر من الوظائف وبمزايا إضافية.
       </p>
 
       <h2 style={{ fontSize: 16, marginBottom: 8 }}>٤. حدود المسؤولية</h2>

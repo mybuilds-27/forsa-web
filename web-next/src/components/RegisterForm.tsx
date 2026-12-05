@@ -27,6 +27,7 @@ import { authErrorMessage } from "@/lib/errorMessages";
 import { logClientError } from "@/lib/errorLog";
 import { logFunnelEvent } from "@/lib/registrationFunnel";
 import { sendVerificationEmailWithContinue } from "@/lib/emailVerificationGate";
+import { FREE_JOBS_ACC, FREE_PLAN_LIMITS } from "@/lib/planLimits";
 
 export type Role = "job_seeker" | "employer";
 
@@ -922,7 +923,12 @@ export default function RegisterForm({
             borderRadius: 999,
           }}
         >
-          {compact ? "🎉 مجاني بالكامل من غير أي مستندات" : "🎉 مجاني بالكامل — لباحثين الشغل وأصحاب الأعمال"}
+          {/* أصحاب الأعمال عندهم باقة مجانية محدودة (lib/planLimits.ts) مش مجاني بالكامل، فالنص بيتغيّر حسب الدور */}
+          {role === "employer"
+            ? "باقة مجانية لأصحاب الأعمال، دون مستندات"
+            : compact
+              ? "🎉 مجاني بالكامل من غير أي مستندات"
+              : "🎉 مجاني بالكامل للباحثين عن شغل"}
         </span>
         {!compact && role === "employer" && (
           <div
@@ -937,8 +943,8 @@ export default function RegisterForm({
               fontWeight: 600,
             }}
           >
-            من غير أي مستندات أو رسوم — انشر لحد 5 وظايف شهريًا مجانًا (كل وظيفة نشطة 30
-            يوم) + 5 دعوات تقديم شهريًا
+            دون مستندات أو رسوم: انشر حتى {FREE_JOBS_ACC} شهريًا (تبقى كل وظيفة نشطة{" "}
+            {FREE_PLAN_LIMITS.activeDays} يومًا)، و{FREE_PLAN_LIMITS.invitationsPerMonth} دعوات تقديم شهريًا
           </div>
         )}
       </div>

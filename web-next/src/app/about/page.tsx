@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { pageSeo } from "@/lib/seoMetadata";
+import { FREE_JOBS_ACC } from "@/lib/planLimits";
 
 export const metadata = pageSeo({
   title: "من نحن - موقع الشغل",
@@ -13,8 +14,8 @@ export default function AboutPage() {
       <h1 style={{ fontSize: 24, marginBottom: 20 }}>من نحن</h1>
       <p style={{ color: "#4A5568", lineHeight: 1.8, marginBottom: 16 }}>
         &quot;الشغل&quot; موقع مصري للتوظيف وأدوات الموارد البشرية، بيوصّل الباحثين عن عمل بأصحاب الأعمال مباشرة، من غير وسيط ومن غير تعقيد.
-        التسجيل والتقديم على الوظايف <strong>مجاني ١٠٠٪ للباحثين عن عمل دائمًا</strong>، وأصحاب الأعمال بينشروا لحد ٥ وظايف
-        شهريًا مجانًا.
+        التسجيل والتقديم على الوظايف <strong>مجاني ١٠٠٪ للباحثين عن عمل دائمًا</strong>. ولأصحاب الأعمال باقة مجانية تتيح
+        نشر {FREE_JOBS_ACC} شهريًا، وباقة مدفوعة لمن يحتاج إلى نشر عدد أكبر من الوظائف.
       </p>
 
       <h2 style={{ fontSize: 16, marginBottom: 8 }}>هدفنا</h2>

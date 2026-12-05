@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FREE_JOBS_ACC, FREE_JOBS_NOM, FREE_PLAN_LIMITS, PREMIUM_JOBS_NOM, PREMIUM_PLAN_LIMITS } from "@/lib/planLimits";
 import { UPGRADE_CONTACT_EMAIL, UPGRADE_WHATSAPP_DISPLAY, upgradeEmailHref, upgradeWhatsAppHref } from "@/lib/upgradeContact";
 
 type Props = {
@@ -12,7 +13,10 @@ type Props = {
 export function PremiumFeaturesList() {
   return (
     <ul style={{ margin: 0, padding: "0 20px", lineHeight: 2, fontSize: 14.5 }}>
-      <li>10 وظائف شهريًا (بدلًا من 5)، وتبقى كل وظيفة نشطة 60 يومًا (بدلًا من 30)</li>
+      <li>
+        {PREMIUM_JOBS_NOM} شهريًا (بدلًا من {FREE_JOBS_ACC})، وتبقى كل وظيفة نشطة {PREMIUM_PLAN_LIMITS.activeDays} يومًا (بدلًا من{" "}
+        {FREE_PLAN_LIMITS.activeDays})
+      </li>
       <li>30 دعوة مباشرة للمرشحين شهريًا (بدلًا من 5)</li>
       <li>إمكانية تمييز وظائفك بشارة <strong>مميزة</strong> لتظهر في مقدمة نتائج بحث الباحثين عن عمل</li>
       <li>
@@ -72,13 +76,15 @@ export default function UpgradeModal({ onClose }: Props) {
 
         <p style={{ color: "#4A5568", fontSize: 13.5, marginBottom: 6, fontWeight: 700 }}>تتضمن الباقة المجانية:</p>
         <ul style={{ margin: "0 0 16px", padding: "0 20px", lineHeight: 1.9, fontSize: 13.5, color: "#4A5568" }}>
-          <li>5 وظائف شهريًا، وتبقى كل وظيفة نشطة 30 يومًا</li>
+          <li>
+            {FREE_JOBS_NOM} شهريًا، وتبقى كل وظيفة نشطة {FREE_PLAN_LIMITS.activeDays} يومًا
+          </li>
           <li>5 دعوات مباشرة للمرشحين شهريًا</li>
           <li>بدون إمكانية التواصل المباشر مع المرشحين</li>
         </ul>
 
         <Link href="/why-free" style={{ display: "inline-block", fontSize: 12.5, color: "#14213D", marginBottom: 16 }}>
-          لماذا النشر مجاني؟
+          عن الباقة المجانية
         </Link>
 
         <p style={{ color: "#4A5568", fontSize: 14, marginBottom: 6, fontWeight: 700 }}>تتضمن الباقة المدفوعة:</p>

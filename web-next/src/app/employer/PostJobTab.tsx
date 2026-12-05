@@ -13,6 +13,10 @@ import EmailVerificationNotice from "@/components/EmailVerificationNotice";
 import KeywordsPicker, { MAX_KEYWORDS } from "@/components/KeywordsPicker";
 import { jobDescriptionWordCount, MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX } from "@/lib/jobCardStyles";
 import { jobContactRef, readPrivateJobContact } from "@/lib/jobContact";
+import { monthlyJobLimit, FREE_JOBS_NOM, PREMIUM_JOBS_NOM } from "@/lib/planLimits";
+import { startOfCairoMonth } from "@/lib/cairoMonth";
+import Link from "next/link";
+import UpgradeModal from "./UpgradeModal";
 
 const AGE_OPTIONS = Array.from({ length: 50 }, (_, i) => 16 + i);
 
@@ -138,6 +142,10 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
   // ريفريش" القديمة اللي كانت بتفترض فشل فوري. مبيتمسحش لوحده بعد فترة ثابتة زي successMessage
   // — بيتقفل بس لما الحفظ يخلص فعليًا (نجاح أو فشل حقيقي)، شوف withGracePeriod/handleSubmit.
   const [slowSaveNotice, setSlowSaveNotice] = useState(false);
+  // وصل للحد الشهري وقت النشر (handleSubmit): رسالة فوق زرار النشر. نافذة الترقية بتتفتح في نفس الصفحة،
+  // وصفحة /pricing في تاب جديد، عشان الفورم ميتقفلش ومفيش بيانات تضيع.
+  const [jobLimitReached, setJobLimitReached] = useState<"free" | "premium" | null>(null);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
   // بيمنع كامل تبويب نشر الوظيفة (مش بس لحظة الحفظ) لو الحساب لسه محتاج تأكيد إيميل —
   // شوف lib/emailVerificationGate.ts. null يعني لسه بنفحص، الفورم مبيتعرضش قبلها عشان
@@ -356,6 +364,7 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
     // ويسبب نشر مكرر. finally تحت بيضمن إعادة فتحه في كل الحالات (نجاح، فشل، أو أي return مبكر).
     setSubmitting(true);
     setSlowSaveNotice(false);
+    setJobLimitReached(null);
     try {
       const user = auth.currentUser;
       if (!user) return;
@@ -404,10 +413,9 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         // مش استهلاك رصيد شخصي فعلي).
         const isAdmin = ADMIN_EMAILS.includes(user.email || "");
         if (!isAdmin) {
-          const monthlyLimit = currentPlan === "premium" ? 10 : 5;
-          const startOfMonth = new Date();
-          startOfMonth.setDate(1);
-          startOfMonth.setHours(0, 0, 0, 0);
+          // الحد من lib/planLimits.ts (نفس مصدر نصوص الموقع)، والشهر بتوقيت القاهرة مش توقيت جهاز صاحب العمل
+          const monthlyLimit = monthlyJobLimit(currentPlan);
+          const startOfMonth = startOfCairoMonth();
 
           // getCountFromServer بدل جلب كل إعلانات صاحب العمل من أول يوم وفلترتها بعد الجلب —
           // استعلام العدّ ده بيرجع الرقم بس من غير ما يجيب أي مستند فعليًا (نفس فكرة لوحة
@@ -420,11 +428,8 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
             )
           );
           if (countSnap.data().count >= monthlyLimit) {
-            alert(
-              currentPlan === "premium"
-                ? `وصلت إلى الحد الأقصى للباقة المدفوعة هذا الشهر (${monthlyLimit} وظائف).`
-                : `تسمح الباقة المجانية بنشر ${monthlyLimit} وظائف جديدة شهريًا بحد أقصى، وقد وصلت إلى هذا الحد هذا الشهر.`
-            );
+            // رسالة ثابتة فوق زرار النشر بدل alert، والفورم زي ما هو (مفيش reset) فمفيش حاجة من اللي اتكتب بتضيع
+            setJobLimitReached(currentPlan === "premium" ? "premium" : "free");
             return;
           }
         }
@@ -690,6 +695,9 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
           {successMessage}
         </div>
       )}
+
+      {/* بره الـform عمدًا: زراير النافذة من غير type، فجوه الفورم كانت هتعمل submit */}
+      {showUpgradeModal && <UpgradeModal onClose={() => setShowUpgradeModal(false)} />}
 
       {slowSaveNotice && (
         <div
@@ -1072,6 +1080,51 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
             </div>
           )}
         </CollapsibleSection>
+
+        {jobLimitReached && (
+          <div
+            role="alert"
+            style={{
+              marginTop: 20,
+              padding: "14px 16px",
+              border: "1px solid #B03A1455",
+              borderRadius: 10,
+              background: "rgba(176,58,20,0.06)",
+              color: "#14213D",
+              fontSize: 14,
+              lineHeight: 1.8,
+            }}
+          >
+            {jobLimitReached === "free" ? (
+              <>
+                <p style={{ margin: "0 0 12px", fontWeight: 700 }}>
+                  وصلت للحد الشهري للباقة المجانية ({FREE_JOBS_NOM} في الشهر). يمكنك نشر وظائف إضافية بالاشتراك في
+                  الباقة المدفوعة، أو الانتظار حتى بداية الشهر القادم.
+                </p>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowUpgradeModal(true)}
+                    style={{ padding: "9px 18px", background: "#B03A14", color: "#fff", border: "none", borderRadius: 8, fontWeight: 700, fontSize: 14, cursor: "pointer" }}
+                  >
+                    الاشتراك في الباقة المدفوعة
+                  </button>
+                  <Link href="/pricing" target="_blank" rel="noopener noreferrer" style={{ color: "#14213D", fontSize: 13.5, fontWeight: 700 }}>
+                    مقارنة الباقات والأسعار
+                  </Link>
+                </div>
+                <p style={{ margin: "10px 0 0", fontSize: 12.5, color: "#4A5568" }}>
+                  بيانات الوظيفة التي أدخلتها محفوظة في هذه الصفحة.
+                </p>
+              </>
+            ) : (
+              <p style={{ margin: 0, fontWeight: 700 }}>
+                وصلت للحد الشهري للباقة المدفوعة ({PREMIUM_JOBS_NOM} في الشهر). يمكنك نشر وظائف إضافية مع بداية الشهر
+                القادم.
+              </p>
+            )}
+          </div>
+        )}
 
         <div style={{ marginTop: 20 }}>{submitButton}</div>
       </form>

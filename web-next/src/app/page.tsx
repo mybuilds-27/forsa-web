@@ -10,6 +10,7 @@ import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import { getLatestArticles } from "@/content/articles";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import { hrTemplates } from "@/content/hr-templates";
+import { FREE_JOBS_ACC } from "@/lib/planLimits";
 
 const COLORS = {
   ink: "#14213D",
@@ -85,7 +86,7 @@ export default async function HomePage() {
                   borderRadius: 999,
                 }}
               >
-                🎉 مجاني للباحثين عن عمل، ونشر الوظائف مجاني لأصحاب الأعمال
+                مجاني للباحثين عن عمل، وباقة مجانية لأصحاب الأعمال
               </span>
             </div>
 
@@ -136,7 +137,7 @@ export default async function HomePage() {
               >
                 <h3 style={{ fontSize: 18, color: COLORS.ink, marginBottom: 14 }}>وظّف الكوادر المناسبة لشركتك</h3>
                 <ul style={{ listStyle: "none", padding: 0, margin: "0 0 20px", display: "flex", flexDirection: "column", gap: 8 }}>
-                  <li style={{ fontSize: 14, color: COLORS.inkSoft }}>• انشر 5 وظائف شهريًا دون رسوم</li>
+                  <li style={{ fontSize: 14, color: COLORS.inkSoft }}>• انشر {FREE_JOBS_ACC} شهريًا دون رسوم</li>
                   <li style={{ fontSize: 14, color: COLORS.inkSoft }}>• ادعُ المرشحين المناسبين مباشرة</li>
                   <li style={{ fontSize: 14, color: COLORS.inkSoft }}>• تسجيل سريع دون مستندات</li>
                 </ul>
@@ -474,7 +475,7 @@ export default async function HomePage() {
             كمان تختار تخفي اسم شركتك لو حبيت.
           </p>
           <p style={{ fontSize: 14, color: COLORS.inkSoft, marginBottom: 6, lineHeight: 1.7 }}>
-            انشر لحد 5 وظائف شهريًا مجانًا واستقبل طلبات المتقدمين.
+            انشر حتى {FREE_JOBS_ACC} شهريًا مجانًا، واستقبل طلبات المتقدمين.
           </p>
           <p style={{ fontSize: 12, color: COLORS.inkSoft, opacity: 0.85, marginBottom: 18 }}>
             بدون بطاقة ائتمان • بدون التزام • انشر في أقل من دقيقتين

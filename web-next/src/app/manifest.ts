@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "الشغل - موقع توظيف مصري",
     short_name: "الشغل",
     description:
-      "موقع الشغل بيساعدك تلاقي وظيفتك المناسبة أو توظف كوادر لشركتك مجانًا بالكامل وبدون أي رسوم.",
+      "موقع الشغل بيساعدك تلاقي وظيفتك المناسبة مجانًا بالكامل، ولأصحاب الأعمال باقة مجانية لنشر الوظائف وباقة مدفوعة لمزايا إضافية.",
     start_url: "/",
     display: "standalone",
     background_color: PAPER_COLOR,
