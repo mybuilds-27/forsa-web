@@ -16,6 +16,7 @@ import {
   ConfirmationResult,
   EmailAuthProvider,
   linkWithCredential,
+  updatePassword,
 } from "firebase/auth";
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
@@ -69,6 +70,13 @@ function phoneToSyntheticEmail(e164Phone: string): string {
 // رسالة auth/email-already-in-use في compact (صفحة /register) — نفس النص بيتقارن بيه في صندوق
 // الخطأ عشان يظهر لينك "سجّل دخول" جنبها بس في الحالة دي (من غير state زيادة).
 const EMAIL_EXISTS_MESSAGE = "الإيميل ده عنده حساب بالفعل —";
+
+// checkPhoneAlreadyRegistered رجّعت true: الرقم ده رقم تواصل في بروفايل حساب تاني اتعمل بجوجل أو
+// بالإيميل. بيظهر في التسجيل الجديد بالتليفون والدخول بالكود، ومعاه زرار "تسجيل الدخول" (نفس فكرة
+// EMAIL_EXISTS_MESSAGE: بنقارن النص في صندوق الخطأ عشان نعرض الزرار).
+const PHONE_OTHER_METHOD_MESSAGE = "الرقم ده متسجل بحساب تاني اتعمل بجوجل أو بالإيميل. سجّل دخولك بنفس الطريقة اللي استخدمتها أول مرة.";
+const PHONE_LOGIN_HINT = "لو كنت سجّلت برقم الموبايل، اكتب رقمك بدل الإيميل، أو جرّب الدخول بجوجل.";
+const MIN_PASSWORD_LENGTH = 6;
 
 type Props = {
   role: Role;
@@ -170,6 +178,16 @@ export default function RegisterForm({
   // القديم بدل ما يتقفل برّه، وبعدين نربطله الباسورد اللي كتبه عشان يستخدمه المرة الجاية.
   const [showOtpFallback, setShowOtpFallback] = useState(false);
   const [pendingLoginPhone, setPendingLoginPhone] = useState<string | null>(null);
+  // نص الخطأ اللي اتعرض بعد فشل دخول بإيميل وباسورد — سطر PHONE_LOGIN_HINT بيظهر تحته بس طول ما
+  // نفس الخطأ ده لسه معروض (أي setError تاني بيخفيه تلقائيًا من غير state زيادة).
+  const [loginHintFor, setLoginHintFor] = useState("");
+  // صندوق "تعيين باسورد جديد" الاختياري بعد دخول ناجح بالكود (صفحة /register بس، شوف handleVerifyCode).
+  // newPasswordPhone = الرقم اللي اتأكد بالكود، للإيميل الداخلي لو الحساب لسه معندوش باسورد خالص.
+  const [newPasswordPhone, setNewPasswordPhone] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+  const [newPasswordSaving, setNewPasswordSaving] = useState(false);
+  const [newPasswordDone, setNewPasswordDone] = useState(false);
   const recaptchaVerifierRef = useRef<RecaptchaVerifier | null>(null);
   // عنصر DOM خاص بهذا الـmount بس (بدل id ثابت زي "recaptcha-container") — الفورم دي بتتحط
   // جوه أكتر من مكان (صفحة /register، مودال التقديم في ApplyButton.tsx، مودال حفظ الوظيفة
@@ -415,7 +433,11 @@ export default function RegisterForm({
     } catch (err: any) {
       console.error("Email login failed", err);
       logClientError("email_login", err);
-      setError(authErrorMessage(err));
+      const message = authErrorMessage(err);
+      setError(message);
+      if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(err?.code)) {
+        setLoginHintFor(message);
+      }
     } finally {
       authInProgressRef.current = false;
       setEmailSaving(false);
@@ -459,13 +481,19 @@ export default function RegisterForm({
 
   // مستخدم قديم اتسجل بالتليفون قبل ما نضيف الباسورد — بنرجّعه لمسار الـOTP القديم عشان
   // يقدر يدخل، وبعد ما يتأكد الكود بنربط نفس الباسورد اللي كان كاتبه فوق (handleVerifyCode).
+  // اللينك بيظهر كمان أول ما حقل الدخول يبقى فيه رقم مصري صحيح (من غير محاولة فاشلة قبله)، فالرقم
+  // المكتوب حاليًا له الأولوية على pendingLoginPhone (رقم آخر محاولة فاشلة).
   function handleOtpFallback() {
-    if (!pendingLoginPhone) return;
+    const phone = normalizeEgyptianPhone(normalizeEmail(email)) || pendingLoginPhone;
+    if (!phone) return;
     setOtpContext("login-fallback");
-    setPhoneNumber(pendingLoginPhone);
+    setPhoneNumber(phone);
+    setPendingLoginPhone(phone);
     setShowOtpFallback(false);
     setError("");
-    handleSendCode(pendingLoginPhone);
+    // السياق بيتبعت صريح: setOtpContext فوق لسه ما اتطبقش جوه handleSendCode في نفس الضغطة، فكانت
+    // بتقرا "signup" القديمة وتطلب الاسم بالكامل.
+    handleSendCode(phone, "login-fallback");
   }
 
   function cancelLoginOtp() {
@@ -492,6 +520,63 @@ export default function RegisterForm({
     } catch (err) {
       console.error("Failed to link password credential to phone account", err);
       logClientError("phone_link_password", err);
+    }
+  }
+
+  // صندوق "تعيين باسورد جديد" بعد دخول بالكود (شوف handleVerifyCode). لو الحساب عنده باسورد بالفعل
+  // بنغيّره بـupdatePassword، ولو لسه معندوش بنربط باسورد على الإيميل الداخلي زي التسجيل بالظبط.
+  async function handleSetNewPassword() {
+    setErrorColor(COLORS.stamp);
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setError(`الباسورد لازم يكون ${MIN_PASSWORD_LENGTH} أحرف على الأقل`);
+      return;
+    }
+    if (newPassword !== newPasswordConfirm) {
+      setError("الباسورد والتأكيد مش زي بعض");
+      return;
+    }
+    const user = auth.currentUser;
+    if (!user || !newPasswordPhone) {
+      await finishAfterNewPasswordBox();
+      return;
+    }
+    setError("");
+    setNewPasswordSaving(true);
+    try {
+      if (user.providerData.some((p) => p.providerId === "password")) {
+        await updatePassword(user, newPassword);
+      } else {
+        await linkWithCredential(user, EmailAuthProvider.credential(phoneToSyntheticEmail(newPasswordPhone), newPassword));
+      }
+      setNewPasswordDone(true);
+      setErrorColor(COLORS.success);
+      setError("تم حفظ الباسورد الجديد. المرة الجاية ادخل برقم موبايلك والباسورد ده.");
+    } catch (err: any) {
+      console.error("Set new password failed", err);
+      logClientError("phone_set_new_password", err);
+      setError(
+        err?.code === "auth/requires-recent-login"
+          ? "لازم تسجّل دخول بالكود مرة تانية قبل تغيير الباسورد."
+          : authErrorMessage(err)
+      );
+    } finally {
+      setNewPasswordSaving(false);
+    }
+  }
+
+  // "تخطي" أو "متابعة" من صندوق الباسورد الجديد: نفس توجيه الدخول بالكود العادي.
+  // (من غير authInProgressRef: فورم الإيميل اللي بيقرأه closeEmailAuth مخفي طول ما الصندوق ظاهر)
+  async function finishAfterNewPasswordBox() {
+    setNewPasswordSaving(true);
+    try {
+      await routeAfterAuth(role);
+    } catch (err) {
+      console.error("Route after new password box failed", err);
+      logClientError("phone_route_after_password_box", err);
+      setErrorColor(COLORS.stamp);
+      setError(authErrorMessage(err));
+    } finally {
+      setNewPasswordSaving(false);
     }
   }
 
@@ -615,12 +700,12 @@ export default function RegisterForm({
 
   // phoneOverride بتتبعت من handleOtpFallback عشان تتفادى قراءة state الـphoneNumber قبل
   // ما يتحدّث فعليًا (setState مش متزامن) — من غيرها هيتبعت الرقم القديم مش الجديد.
-  async function handleSendCode(phoneOverride?: string) {
+  async function handleSendCode(phoneOverride?: string, contextOverride?: "signup" | "login-fallback") {
     if (sendCodeInFlightRef.current) return;
     setError("");
     setErrorColor(COLORS.stamp);
 
-    const isSignup = otpContext === "signup";
+    const isSignup = (contextOverride ?? otpContext) === "signup";
 
     // الباسورد بقى بيتطلب في خطوة الكود (تحت) مش هنا — الشاشة الأولى بقت اسم ورقم بس، عشان
     // تبقى أبسط لمستخدم أقل دراية بالتكنولوجيا. شوف handleVerifyCode للتحقق من الباسورد.
@@ -648,27 +733,23 @@ export default function RegisterForm({
   // باقي handleSendCode بعد التحقق من الاسم والرقم — اتفصلت بس عشان الـfinally فوق يضمن إن
   // sendCodeInFlightRef وphoneLoading يرجعوا false في كل الحالات (نجاح، خطأ، رقم متسجل قبل كده).
   async function sendCodeAfterValidation(normalized: string, isSignup: boolean) {
-    // فحص تضارب الحسابات معناه بس وقت التسجيل الجديد — استرجاع دخول حساب قديم غرضه أصلًا
-    // إن الرقم ده مرتبط بحساب موجود، فمفيش داعي (ولا معنى) نمنعه هنا.
-    if (isSignup) {
-      // بنتأكد الرقم ده مش مرتبط بحساب موجود بالفعل (اتسجل قبل كده بجوجل أو الإيميل) قبل
-      // ما نبعت كود التحقق أصلًا — يمنع حساب مزدوج ويوفّر رسالة SMS مش هتتبعت لو الحساب
-      // موجود بالفعل. لو الفحص نفسه فشل (مشكلة شبكة مثلًا) بنكمّل عادي وميوقفش التسجيل،
-      // لأنه تحقق إضافي مش بوابة أمان أساسية.
-      try {
-        const checkPhone = httpsCallable(functions, "checkPhoneAlreadyRegistered");
-        const result = await checkPhone({ phone: normalized });
-        if ((result.data as any)?.alreadyRegistered) {
-          setError(
-            "الرقم ده متسجل بحساب موجود بالفعل — سجّل دخولك بنفس الطريقة اللي استخدمتها أول مرة (جوجل أو الإيميل) بدل رقم التليفون."
-          );
-          return;
-        }
-      } catch (err) {
-        console.error("Phone conflict check failed", err);
-        logClientError("phone_conflict_check", err);
+    // بنتأكد الرقم ده مش رقم تواصل لحساب تاني اتعمل بجوجل أو الإيميل قبل ما نبعت الكود أصلًا —
+    // في التسجيل الجديد وفي الدخول بالكود الاتنين: الكود لرقم مالوش حساب دخول بالتليفون بيعمل حساب
+    // جديد فاضي حتى من شاشة الدخول. الدالة بترجّع false لو الرقم ده رقم دخول لحساب موجود (الكود
+    // هيدخّله حسابه). لو الفحص نفسه فشل (شبكة مثلًا) بنكمّل عادي، لأنه تحقق إضافي مش بوابة أمان.
+    try {
+      const checkPhone = httpsCallable(functions, "checkPhoneAlreadyRegistered");
+      const result = await checkPhone({ phone: normalized });
+      if ((result.data as { alreadyRegistered?: boolean } | null)?.alreadyRegistered) {
+        setError(PHONE_OTHER_METHOD_MESSAGE);
+        return;
       }
+    } catch (err) {
+      console.error("Phone conflict check failed", err);
+      logClientError("phone_conflict_check", err);
+    }
 
+    if (isSignup) {
       (window as any).fbq?.("trackCustom", "SelectSignupMethod", { method: "phone" });
       logFunnelEvent("method_selected", role, "phone");
     }
@@ -713,6 +794,14 @@ export default function RegisterForm({
       await linkPasswordIfNeeded(isSignup ? phonePassword : password, normalized);
       if (isSignup) {
         await routeAfterAuth(role, fullName.trim());
+      } else if (compact && auth.currentUser?.providerData.some((p) => p.providerId === "phone")) {
+        // دخول بالكود في صفحة /register: صندوق "تعيين باسورد جديد" اختياري قبل التوجيه (زرار
+        // "تخطي" بيكمّل على طول). في المودالات بنكمّل التوجيه زي ما هو، لأن مودال ContactReveal
+        // بيتقفل لوحده أول ما المستخدم يسجّل دخول، فالصندوق مكانش هيلحق يظهر.
+        setPhoneStep("enter-phone");
+        setOtpCode("");
+        setConfirmationResult(null);
+        setNewPasswordPhone(normalized);
       } else {
         await routeAfterAuth(role);
       }
@@ -731,6 +820,11 @@ export default function RegisterForm({
   // بدأت فعليًا، حتى لو فورم الإيميل لسه مفتوح تقنيًا — بعد كده فورم الإيميل، وأخيرًا حقول
   // الاسم/التليفون الافتراضية.
   function finalCta(): { label: string; onClick: () => void; disabled: boolean } {
+    if (newPasswordPhone) {
+      return newPasswordDone
+        ? { label: "متابعة", onClick: finishAfterNewPasswordBox, disabled: newPasswordSaving }
+        : { label: "حفظ الباسورد", onClick: handleSetNewPassword, disabled: newPasswordSaving };
+    }
     if (phoneStep === "enter-code") {
       return {
         label: otpContext === "login-fallback" ? "دخول" : "إنشاء حساب مجانًا",
@@ -749,7 +843,9 @@ export default function RegisterForm({
   const cta = finalCta();
   // شاشة اختيار الطريقة (3 زراير) ظاهرة بس لو لسه مفيش طريقة مختارة ومفيش OTP جاري —
   // بتستخدم كمان لإخفاء زرار الـCTA الأحمر والخطأ وقت ما تكون هي الظاهرة.
-  const showingChooser = selectedMethod === null && phoneStep !== "enter-code";
+  const showingChooser = selectedMethod === null && phoneStep !== "enter-code" && !newPasswordPhone;
+  // لينك "سجّل دخول بالكود" بيظهر بعد محاولة فاشلة، أو أول ما حقل الدخول يبقى فيه رقم مصري صحيح.
+  const showCodeLoginLink = showOtpFallback || (loginMode && !!normalizeEgyptianPhone(normalizeEmail(email)));
 
   // تحذير WebView (فتح الرابط في متصفح حقيقي) — بيظهر في شاشة الاختيار جوه WebView.
   const webViewWarning = (
@@ -852,6 +948,45 @@ export default function RegisterForm({
             جديد بالتليفون (selectedMethod === "phone") واسترجاع دخول مستخدم قديم بالتليفون
             بدأ من جوه قسم الإيميل (handleOtpFallback، selectedMethod ساعتها لسه "email"). لو
             ربطناها بـselectedMethod === "phone" بس، فلو الاسترجاع من الإيميل هيتكسر. */}
+        {/* صندوق "تعيين باسورد جديد" الاختياري بعد دخول ناجح بالكود (صفحة /register بس، شوف
+            handleVerifyCode). الزرار الأحمر تحت بيحفظ، و"تخطي" بيكمّل للحساب على طول. */}
+        {newPasswordPhone && (
+          <div style={{ border: `1px solid ${COLORS.ink}22`, borderRadius: 12, padding: 18, background: "#fff" }}>
+            <div style={{ fontSize: 15, fontWeight: 800, color: COLORS.ink, marginBottom: 4 }}>تعيين باسورد جديد</div>
+            <div style={{ fontSize: 12.5, color: COLORS.inkSoft, marginBottom: 12 }}>
+              اختياري: عشان تدخل المرة الجاية برقم موبايلك والباسورد من غير كود.
+            </div>
+            {!newPasswordDone && (
+              <>
+                <div style={{ marginBottom: 12 }}>
+                  <label style={fieldLabelStyle}>الباسورد الجديد</label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder={`${MIN_PASSWORD_LENGTH} أحرف على الأقل`}
+                    style={fieldInputStyle}
+                  />
+                </div>
+                <div style={{ marginBottom: 8 }}>
+                  <label style={fieldLabelStyle}>تأكيد الباسورد</label>
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={newPasswordConfirm}
+                    onChange={(e) => setNewPasswordConfirm(e.target.value)}
+                    style={fieldInputStyle}
+                  />
+                </div>
+                <button type="button" onClick={finishAfterNewPasswordBox} disabled={newPasswordSaving} style={smallLinkStyle}>
+                  تخطي
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
         {phoneStep === "enter-code" && (
           <div>
             <label style={fieldLabelStyle}>الرقم اللي وصلك</label>
@@ -962,7 +1097,7 @@ export default function RegisterForm({
 
         {/* قسم التسجيل/الدخول بالإيميل — نفس المحتوى اللي كان في بانل الإيميل بالظبط، بس
             دلوقتي جوه زرار "التسجيل بالإيميل" بدل ما يكون بديل تحت خط "أو". */}
-        {selectedMethod === "email" && (
+        {selectedMethod === "email" && !newPasswordPhone && (
           <div style={{ border: `1px solid ${COLORS.ink}22`, borderRadius: 12, padding: 18, background: "#fff" }}>
             <button type="button" onClick={closeEmailAuth} style={{ ...smallLinkStyle, marginBottom: 10, display: "block" }}>
               → رجوع
@@ -1011,7 +1146,7 @@ export default function RegisterForm({
               </div>
             )}
 
-            {showOtpFallback && (
+            {showCodeLoginLink && (
               <div style={{ marginTop: 10 }}>
                 <button type="button" onClick={handleOtpFallback} style={smallLinkStyle}>
                   نسيت الباسورد؟ سجّل دخول بالكود
@@ -1064,6 +1199,31 @@ export default function RegisterForm({
                     </button>
                   </>
                 )}
+                {/* في وضع الدخول (الدخول بالكود) المستخدم أصلًا في فورم الدخول، فمفيش داعي للزرار */}
+                {error === PHONE_OTHER_METHOD_MESSAGE && !loginMode && (
+                  <div style={{ marginTop: 8 }}>
+                    <button
+                      type="button"
+                      onClick={switchToLogin}
+                      style={{
+                        background: "#fff",
+                        border: `1px solid ${COLORS.stamp}`,
+                        borderRadius: 8,
+                        padding: "6px 14px",
+                        font: "inherit",
+                        fontSize: 13,
+                        fontWeight: 800,
+                        color: COLORS.stamp,
+                        cursor: "pointer",
+                      }}
+                    >
+                      تسجيل الدخول
+                    </button>
+                  </div>
+                )}
+                {error === loginHintFor && (
+                  <div style={{ marginTop: 6, fontSize: 12.5, fontWeight: 600, color: COLORS.inkSoft }}>{PHONE_LOGIN_HINT}</div>
+                )}
               </div>
             )}
             <button
@@ -1092,7 +1252,7 @@ export default function RegisterForm({
 
         {/* سطر التبديل بين التسجيل والدخول في compact بس، أصغر من لينكات التليفون/جوجل (12 مقابل
             12.5). مخفي أثناء خطوة كود التحقق (OTP) عشان مانقطعش الخطوة دي. */}
-        {compact && phoneStep !== "enter-code" && (
+        {compact && phoneStep !== "enter-code" && !newPasswordPhone && (
           <div style={{ textAlign: "center", fontSize: 12, color: COLORS.inkSoft }}>
             {loginMode && selectedMethod === "email" ? "مالكش حساب؟" : "عندك حساب؟"}{" "}
             <button

@@ -2429,28 +2429,52 @@ exports.revealSeekerContact = onCall(async (request) => {
 // بيتنادى من غير مصادقة (المستخدم لسه ما دخلش بالتليفون خالص وقت الفحص ده)، فبيرجع
 // boolean بس من غير أي تفاصيل عن الحساب الموجود، تقليلًا لأي تسريب معلومات.
 //
-// ملحوظة: أرقام التليفونات في job_seekers/private/contact وemployers/private/contact اتكتبت يدويًا في
-// حقل نص عادي من غير توحيد صيغة، فالمطابقة هنا بتغطي الصيغتين الأكتر شيوعًا (E.164 زي
-// +201012345678، والصيغة المحلية زي 01012345678) بس مش أي صيغة تانية (مسافات/شرطات).
-// هدف الميزة الحالي منع حسابات مزدوجة جديدة من دلوقتي، مش تنضيف بيانات قديمة.
+// المعنى: "الرقم ده تبع حساب اتعمل بطريقة تانية (جوجل/إيميل)". بيتنادى قبل إرسال الكود في التسجيل
+// الجديد بالتليفون وفي الدخول بالكود (RegisterForm.tsx). لو فيه مستخدم في Auth رقم دخوله هو الرقم ده،
+// الرد false: إرسال الكود هيدخّله حسابه هو نفسه، مش هيعمل حساب جديد. غير كده بندوّر في أرقام
+// التواصل في البروفايلات (private/contact)، ولو فيه تطابق الرد true.
+//
+// ملحوظة: أرقام التواصل في private/contact اتكتبت يدويًا في حقل نص عادي من غير توحيد صيغة، فبنطابق
+// أكتر الصيغ شيوعًا لنفس الرقم (0 / +20 / 20 / 0020، ومسافات وشرطات في أماكنها المعتادة، وأرقام
+// عربية) في استعلام in واحد (حد Firestore 30 قيمة). أي صيغة تانية مش هتتلاقى.
+function phoneContactVariants(e164) {
+  const n = e164.slice(3); // 10 أرقام من غير الصفر: 1012345678
+  const local = "0" + n;
+  const arabic = (s) => s.replace(/\d/g, (d) => String.fromCharCode(0x0660 + Number(d)));
+  const g = (s, sizes, sep) => {
+    const parts = [];
+    let i = 0;
+    for (const size of sizes) { parts.push(s.slice(i, i + size)); i += size; }
+    return parts.join(sep);
+  };
+  return [...new Set([
+    local, e164, "20" + n, "0020" + n, arabic(local),
+    g(local, [3, 4, 4], " "), g(local, [4, 3, 4], " "), g(local, [3, 4, 4], "-"), g(local, [4, 3, 4], "-"),
+    "+20 " + n, "+20 " + g(n, [3, 3, 4], " "), "+20 " + g(n, [2, 4, 4], " "), "+20-" + g(n, [3, 3, 4], "-"),
+    "0020 " + n,
+  ])];
+}
+
 exports.checkPhoneAlreadyRegistered = onCall(async (request) => {
   const rawPhone = typeof request.data?.phone === "string" ? request.data.phone : "";
-  const digits = rawPhone.replace(/[\s-]/g, "");
-
-  const localMatch = digits.match(/^01[0125]\d{8}$/);
-  const e164Match = digits.match(/^\+201[0125]\d{8}$/);
-  if (!localMatch && !e164Match) {
+  // نفس توحيد قايمة الحسابات المشتبه فيها (dupPhoneKey): أرقام عربية، حروف مخفية، مسافات وشرط، 0/+20/20
+  const e164 = dupPhoneKey(rawPhone);
+  if (!/^\+201[0125]\d{8}$/.test(e164)) {
     throw new HttpsError("invalid-argument", "رقم تليفون غير صحيح");
   }
-  const local = localMatch ? digits : "0" + digits.slice(3);
-  const e164 = e164Match ? digits : "+20" + digits.slice(1);
 
   const db = getFirestore();
   try {
+    try {
+      await getAuth().getUserByPhoneNumber(e164);
+      return { alreadyRegistered: false };
+    } catch (err) {
+      if (err?.code !== "auth/user-not-found") throw err;
+    }
     // استعلام واحد بيغطي الباحثين وأصحاب العمل مع بعض (job_seekers/{uid}/private/contact
     // وemployers/{uid}/private/contact). حقل phone اتمسح من مستند job_seekers العام (المرحلة 5ب)،
     // فمبقاش فيه استعلام عليه. محتاج فهرس single-field بنطاق COLLECTION_GROUP لـprivate.phone.
-    const privateContactSnap = await db.collectionGroup("private").where("phone", "in", [local, e164]).limit(1).get();
+    const privateContactSnap = await db.collectionGroup("private").where("phone", "in", phoneContactVariants(e164)).limit(1).get();
     return { alreadyRegistered: !privateContactSnap.empty };
   } catch (err) {
     logger.error("checkPhoneAlreadyRegistered: فشل فحص تضارب رقم التليفون", err);
