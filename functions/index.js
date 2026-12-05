@@ -2970,6 +2970,141 @@ exports.adminListReferralCandidates = onCall({ timeoutSeconds: 300 }, async (req
   });
 });
 
+// ═══ حسابات أصحاب أعمال مشتبه إنها لنفس الشركة (لوحة الأدمن، تاب أصحاب الأعمال) ═══
+// قراءة بس، مفيش أي كتابة. بيجمّع الحسابات اللي بتشترك في: رقم الدخول بالتليفون (Auth، متأكد بالـSMS)،
+// أو رقم التواصل في employers/{uid}/private/contact، أو دومين إيميل شركة (مش دومين عام)، أو اسم الشركة
+// بعد التطبيع ("الاسم فقط" — مؤشر أضعف). الرد ما بيرجّعش أي تليفون ولا إيميل: نوع التطابق والأسماء والأعداد بس.
+const DUP_PUBLIC_EMAIL_DOMAINS = new Set([
+  "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.uk", "ymail.com", "hotmail.com", "hotmail.co.uk",
+  "outlook.com", "outlook.sa", "live.com", "msn.com", "icloud.com", "me.com", "mac.com", "aol.com",
+  "protonmail.com", "proton.me", "mail.com", "gmx.com", "yandex.com", "zoho.com", "elshoghl.internal",
+]);
+const DUP_HIDDEN_CHARS = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+// كلمات عامة في أسماء الشركات بتتشال قبل المقارنة (بعد توحيد الحروف: ة→ه، أ/إ/آ→ا، ى→ي)
+const DUP_NAME_STOPWORDS = new Set([
+  "شركه", "مؤسسه", "موسسه", "مصنع", "مصانع", "للتجاره", "التجاريه", "تجاريه", "للتجاره والتوزيع", "مجموعه",
+  "ش", "م", "ذ", "co", "company", "corp", "ltd", "llc", "inc", "group",
+]);
+
+// نفس منطق normalizeEgyptianPhone في web-next/src/lib/phoneAuth.ts (أرقام عربية، حروف مخفية، مسافات وشرط)،
+// وبعدها لو مش رقم مصري معروف: الأرقام بس (8 أرقام على الأقل) عشان الأرقام الأجنبية والأرضية تتقارن برضه.
+function dupPhoneKey(raw) {
+  if (typeof raw !== "string") return "";
+  const digits = raw
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(DUP_HIDDEN_CHARS, "")
+    .replace(/[\s-]/g, "");
+  if (/^01[0125]\d{8}$/.test(digits)) return "+20" + digits.slice(1);
+  if (/^\+201[0125]\d{8}$/.test(digits)) return digits;
+  if (/^201[0125]\d{8}$/.test(digits)) return "+" + digits;
+  const only = digits.replace(/\D/g, "");
+  return only.length >= 8 ? only : "";
+}
+
+function dupEmailDomain(email) {
+  if (typeof email !== "string") return "";
+  const domain = email.replace(DUP_HIDDEN_CHARS, "").trim().toLowerCase().split("@")[1] || "";
+  return domain && !DUP_PUBLIC_EMAIL_DOMAINS.has(domain) ? domain : "";
+}
+
+function dupNameKey(name) {
+  if (typeof name !== "string") return "";
+  const words = name
+    .replace(DUP_HIDDEN_CHARS, "")
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((w) => w && !DUP_NAME_STOPWORDS.has(w));
+  if (words.length && words[0].length > 3 && words[0].startsWith("ال")) words[0] = words[0].slice(2);
+  const key = words.join(" ");
+  return key.length >= 3 ? key : "";
+}
+
+const DUP_MATCH_LABELS = {
+  auth_phone: "نفس رقم الدخول بالتليفون",
+  contact_phone: "نفس رقم التواصل",
+  email_domain: "نفس دومين البريد الإلكتروني",
+  company_name: "الاسم فقط",
+};
+
+exports.adminListDuplicateEmployers = onCall({ timeoutSeconds: 300 }, async (request) => {
+  assertAdminCaller(request);
+  return guardedAdminAction("adminListDuplicateEmployers", async () => {
+    const db = getFirestore();
+    const employersSnap = await db.collection("employers").select("companyName", "plan").get();
+    const ids = employersSnap.docs.map((d) => d.id);
+    const info = new Map(employersSnap.docs.map((d) => [d.id, { companyName: d.get("companyName") || "", plan: d.get("plan") === "premium" ? "premium" : "free" }]));
+
+    // رقم التواصل الخاص (getAll على دفعات) ورقم الدخول والإيميل من Auth (getUsers بيقبل 100 في النداء)
+    const contactPhone = new Map();
+    for (let i = 0; i < ids.length; i += 300) {
+      const snaps = await db.getAll(...ids.slice(i, i + 300).map((id) => db.collection("employers").doc(id).collection("private").doc("contact")));
+      snaps.forEach((s) => { if (s.exists) contactPhone.set(s.ref.parent.parent.id, s.get("phone")); });
+    }
+    const authPhone = new Map(), emailDomain = new Map();
+    for (let i = 0; i < ids.length; i += 100) {
+      const result = await getAuth().getUsers(ids.slice(i, i + 100).map((uid) => ({ uid })));
+      for (const u of result.users) { authPhone.set(u.uid, u.phoneNumber || ""); emailDomain.set(u.uid, u.email || ""); }
+    }
+
+    // union-find: كل مفتاح مشترك بين حسابين أو أكتر بيربطهم، وأنواع التطابق بتتجمع على المجموعة
+    const parent = new Map(ids.map((id) => [id, id]));
+    const find = (x) => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    const buckets = new Map(); // "type|key" → [uid]
+    const add = (type, key, uid) => { if (!key) return; const k = `${type}|${key}`; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(uid); };
+    for (const id of ids) {
+      add("auth_phone", dupPhoneKey(authPhone.get(id)), id);
+      add("contact_phone", dupPhoneKey(contactPhone.get(id)), id);
+      add("email_domain", dupEmailDomain(emailDomain.get(id)), id);
+      add("company_name", dupNameKey(info.get(id).companyName), id);
+    }
+    const edges = [];
+    for (const [k, members] of buckets) {
+      if (members.length < 2) continue;
+      const type = k.split("|")[0];
+      for (const m of members.slice(1)) parent.set(find(m), find(members[0]));
+      edges.push({ type, members });
+    }
+    const groupsMap = new Map();
+    for (const { type, members } of edges) {
+      const root = find(members[0]);
+      if (!groupsMap.has(root)) groupsMap.set(root, { members: new Set(), types: new Set() });
+      const g = groupsMap.get(root);
+      members.forEach((m) => g.members.add(m));
+      g.types.add(type);
+    }
+
+    // أعداد الوظايف للحسابات اللي في مجموعات بس (count من غير قراءة مستندات)
+    const monthStart = Timestamp.fromDate(startOfCairoMonth());
+    const groups = [];
+    for (const g of groupsMap.values()) {
+      const accounts = [];
+      for (const id of g.members) {
+        const jobs = db.collection("job_posts").where("employerId", "==", id);
+        const [month, total] = await Promise.all([jobs.where("createdAt", ">=", monthStart).count().get(), jobs.count().get()]);
+        accounts.push({ employerId: id, companyName: info.get(id).companyName, plan: info.get(id).plan, jobsThisMonth: month.data().count, totalJobs: total.data().count });
+      }
+      accounts.sort((a, b) => b.jobsThisMonth - a.jobsThisMonth || b.totalJobs - a.totalJobs);
+      const types = [...g.types];
+      groups.push({
+        matches: types.map((t) => DUP_MATCH_LABELS[t]),
+        nameOnly: types.length === 1 && types[0] === "company_name",
+        accountCount: accounts.length,
+        jobsThisMonth: accounts.reduce((s, a) => s + a.jobsThisMonth, 0),
+        totalJobs: accounts.reduce((s, a) => s + a.totalJobs, 0),
+        accounts,
+      });
+    }
+    groups.sort((a, b) => b.jobsThisMonth - a.jobsThisMonth || b.totalJobs - a.totalJobs || b.accountCount - a.accountCount);
+    return { groups, employersScanned: ids.length, monthStartMillis: monthStart.toMillis() };
+  });
+});
+
 // لوحة الأدمن (تاب أصحاب الأعمال): عدد الإحالات لكل صاحب إحالة، وعدد اللي عليها مؤشرات شك منهم. أعداد بس:
 // من غير أي قراءة Auth، ومن غير أي بيانات عن الحسابات المُحالة (ids/تليفونات/إيميلات). بتقرا لحد
 // REFERRAL_COUNTS_READ_LIMIT إحالة (حقلين بس بـselect)، ولو المجموعة أكبر بترجّع truncated: true.

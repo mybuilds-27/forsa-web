@@ -105,6 +105,16 @@ export function adminListReferralCounts(force = false): Promise<ReferralCountsRe
   return referralCountsPromise;
 }
 
+// حسابات مشتبه إنها لنفس الشركة (adminListDuplicateEmployers في functions/index.js) — من غير تليفونات ولا إيميلات
+export type DuplicateEmployerAccount = { employerId: string; companyName: string; plan: "free" | "premium"; jobsThisMonth: number; totalJobs: number };
+export type DuplicateEmployerGroup = { matches: string[]; nameOnly: boolean; accountCount: number; jobsThisMonth: number; totalJobs: number; accounts: DuplicateEmployerAccount[] };
+export type DuplicateEmployersResult = { groups: DuplicateEmployerGroup[]; employersScanned: number; monthStartMillis: number };
+
+export async function adminListDuplicateEmployers(): Promise<DuplicateEmployersResult> {
+  const res = await callable<Record<string, never>, DuplicateEmployersResult>("adminListDuplicateEmployers")({});
+  return res.data;
+}
+
 // رسالة الخطأ اللي بتظهر للأدمن — HttpsError من السيرفر بتوصل هنا بنص عربي جاهز في message.
 export function adminActionErrorMessage(err: unknown): string {
   if (err instanceof Error && err.message) return err.message;
