@@ -15,6 +15,7 @@ import { EXPERIENCE_LEVELS, findGovernorateBySlug, getAreasForGovernorate, slugi
 import { featuredPillStyle, JOB_TYPE_LABELS, salaryDisplay, sanitizeJobDescription, tagStyle, experienceRangeText, isJobDescriptionIndexable } from "@/lib/jobCardStyles";
 import { getActivePublicJobs, getActiveJobsSeoData, MIN_JOBS_FOR_INDEX_BROAD } from "@/lib/publicJobsQuery";
 import { NOINDEX_FOLLOW, pageSeo } from "@/lib/seoMetadata";
+import { isPublicCompanyJob } from "@/lib/companyVisibility";
 import BrowseSidebar from "@/components/BrowseSidebar";
 import PublicJobsList from "@/components/PublicJobsList";
 import { getArticle } from "@/content/articles";
@@ -359,7 +360,17 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             المتصفحات على ويندوز بتفشل تلاقي خط إيموجي مناسب لـTajawal تلقائيًا وترسم
             مربع (tofu) بدل الإيموجي، فبنحدد خطوط الإيموجي الشائعة صراحة كـfallback. */}
         <span style={{ fontFamily: '"Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif' }}>🏢</span>{" "}
-        {job.showCompanyName && job.companyName ? job.companyName : "شركة غير معلنة"}
+        {/* لينك لصفحة الشركة بنفس شرط فتحها بالظبط (isPublicCompanyJob): الوظيفة دي لوحدها بتخلّي الصفحة تفتح،
+            فاللينك مبيوديش على 404. "شركة غير معلنة" والوظيفة المنتهية (ExpiredJobView) بيفضلوا نص عادي. */}
+        {job.showCompanyName && job.companyName && typeof job.employerId === "string" && job.employerId && isPublicCompanyJob(job) ? (
+          <Link href={`/companies/${job.employerId}`} style={companyLinkStyle}>
+            {job.companyName}
+          </Link>
+        ) : job.showCompanyName && job.companyName ? (
+          job.companyName
+        ) : (
+          "شركة غير معلنة"
+        )}
       </div>
 
       {job.featured && (
@@ -548,6 +559,14 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
     </div>
   );
 }
+
+// لينك اسم الشركة: نفس خط وحجم ولون السطر، بخط تحتي خفيف بس — مش زرار، عشان مينافسش زرار التقديم.
+const companyLinkStyle: React.CSSProperties = {
+  color: "inherit",
+  textDecoration: "underline",
+  textDecorationColor: "rgba(20, 33, 61, 0.35)",
+  textUnderlineOffset: 4,
+};
 
 // بيختار مكون الحالة حسب نوع الوظيفة. contactValue (ورقم الواتساب المحسوب منه) مبيتبعتوش كـprops: أي prop
 // لـclient component بيتكتب في HTML الصفحة. ContactRevealProvider بيقرا القيمة من Firestore بعد ما يتأكد إن
