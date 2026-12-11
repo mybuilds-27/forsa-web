@@ -265,7 +265,8 @@ export default function Navbar() {
       }}
     >
       <div className="site-nav-group" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <Link href="/" className="site-nav-brand" style={brandLinkStyle}>
+        {/* aria-label: تحت 360px نص "الشغل" بيستخبى (globals.css) واللوجو aria-hidden، فده اسم اللينك الوحيد ساعتها. */}
+        <Link href="/" className="site-nav-brand" aria-label="الشغل - الرئيسية" style={brandLinkStyle}>
           <LogoMark size={32} />
           <span style={brandTextStyle}>الشغل</span>
         </Link>

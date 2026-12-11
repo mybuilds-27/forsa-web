@@ -250,7 +250,8 @@ a {
 @media (max-width: 760px) {
   .site-nav {
     display: grid !important;
-    grid-template-columns: auto 1fr auto auto;
+    /* minmax(0, 1fr): عمود العنصر الأساسي يقدر يصغر لحد صفر بدل ما يزق زرار القايمة برا الشاشة. */
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
     column-gap: 8px !important;
     row-gap: 0 !important;
@@ -268,6 +269,11 @@ a {
     grid-row: 1;
     grid-column: 2;
     justify-self: end;
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 13px !important;
     padding: 8px 12px !important;
@@ -312,6 +318,21 @@ a {
     border-radius: 0 !important;
     font-size: 15px !important;
     text-align: start;
+  }
+}
+
+/* الشاشات الضيقة جدًا (320-360px): مسافات أقل، ونص "الشغل" جنب اللوجو بيستخبى (اللوجو واللينك فاضلين،
+   واسم اللينك من aria-label في Navbar.tsx)، عشان العنصر الأساسي ياخد مساحة كفاية من غير ما يتقص. */
+@media (max-width: 360px) {
+  .site-nav {
+    padding: 8px 10px !important;
+    column-gap: 6px !important;
+  }
+  .site-nav .site-nav-main {
+    padding: 8px 10px !important;
+  }
+  .site-nav-brand > span {
+    display: none;
   }
 }
 
