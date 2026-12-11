@@ -3,6 +3,15 @@ import * as XLSX from "xlsx";
 import { db } from "@/lib/firebase";
 import { jobContactRef } from "@/lib/jobContact";
 import type { ScreeningQuestion } from "@/components/ScreeningQuestionsModal";
+import { fetchApplicantLiveProfile, mergeApplicantDisplay, type ApplicantDisplay } from "@/lib/applicantLiveProfile";
+
+// بيانات المتقدمين للـExcel من نفس مصدر كارت المتقدم والسيرة التلقائية (lib/applicantLiveProfile.ts): البروفايل
+// الحي لو اتجاب، وإلا الـsnapshot. حد الـ5 نداءات في نفس الوقت والكاش جوه fetchApplicantLiveProfile نفسها.
+async function applicantsDisplayData(applicants: { seekerId?: string; seekerSnapshot?: unknown }[]): Promise<ApplicantDisplay[]> {
+  return Promise.all(
+    applicants.map(async (a) => mergeApplicantDisplay(a.seekerSnapshot, a.seekerId ? await fetchApplicantLiveProfile(a.seekerId) : null))
+  );
+}
 
 // إيقاف الوظيفة (يدوي من الزرار هنا، أو الإغلاق الكسول عند انتهاء expiresAt في
 // CompanyTab.tsx) بيمسح أي تمييز يدوي من الأدمن معاه في نفس الكتابة — التمييز اليدوي مفروض
@@ -63,8 +72,9 @@ export async function exportApplicantsExcel(
   const questionHeaders = screeningQuestions.map((q) => q.text);
   const headers = [...baseHeaders, ...questionHeaders];
 
-  const rows = applicants.map((a) => {
-    const s = a.seekerSnapshot || {};
+  const display = await applicantsDisplayData(applicants);
+  const rows = applicants.map((a, i) => {
+    const s = display[i];
     const baseRow = [
       s.fullName || "",
       s.jobTitle || "",
@@ -89,8 +99,7 @@ export async function exportApplicantsExcel(
 
   // لينك سيرة ذاتية فعلي قابل للدوسة — aoa_to_sheet بيحط نص عادي بس، فبنضيف الـhyperlink
   // على مستوى كل خلية لوحدها (صف الهيدر index 0، فبيانات الصف i بتبدأ من الصف i+1)
-  applicants.forEach((a, i) => {
-    const s = a.seekerSnapshot || {};
+  display.forEach((s, i) => {
     if (!s.cvFileURL) return;
     const cellAddress = XLSX.utils.encode_cell({ r: i + 1, c: cvColumnIndex });
     const cell = worksheet[cellAddress];

@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { doc, getDoc, updateDoc } from "firebase/firestore";
-import { httpsCallable } from "firebase/functions";
-import { db, functions } from "@/lib/firebase";
+import { db } from "@/lib/firebase";
 import { educationDisplay, normalizeEntries, SkillEntry } from "@/lib/profileFields";
 import { MILITARY_STATUS_LABELS, SKILL_LEVELS, LANGUAGE_LEVELS, EDUCATION_LEVEL_LABELS } from "@/lib/constants";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { applicantWhatsAppMessage, buildWhatsAppChatLink, buildWhatsAppLink, whatsappButtonStyle } from "@/lib/whatsappLink";
 import CVPreview from "./CVPreview";
+import { fetchApplicantLiveProfile, formatCityGovernorate, mergeApplicantDisplay } from "@/lib/applicantLiveProfile";
 import {
   jobCardContainerStyle,
   tagStyle,
@@ -79,7 +79,10 @@ export default function ApplicantCard({
   whatsappCompanyName,
   whatsappJobTitle,
 }: Props) {
-  const s = a.seekerSnapshot || {};
+  // لو البروفايل الحي اتجاب (نفس مصدر السيرة التلقائية)، الكارت بيعرض قيمه زي ما هي حتى الفاضية؛ لحد ما يوصل أو لو
+  // الجلب فشل، الـsnapshot المتجمّد وقت التقديم كله زي الأول — شوف lib/applicantLiveProfile.ts.
+  const [live, setLive] = useState<Record<string, unknown> | null>(null);
+  const s = mergeApplicantDisplay(a.seekerSnapshot, live);
   const education = educationDisplay(EDUCATION_LEVEL_LABELS[s.educationLevel] || s.educationLevel || "", s.fieldOfStudy);
   // صاحب العمل: رابط برسالة جاهزة (اسم الشركة والوظيفة). الأدمن (لوحة الإدارة): رابط من غير رسالة.
   const whatsappLink = viewerMode
@@ -97,6 +100,19 @@ export default function ApplicantCard({
   const [statusError, setStatusError] = useState("");
   const [showAutoCV, setShowAutoCV] = useState(false);
   const [lastProfileUpdate, setLastProfileUpdate] = useState<Date | null | undefined>(undefined);
+
+  // وضع "شاف صفحة الوظيفة" (viewerMode) مفيهوش تقديم، فالـcallable هترفض لصاحب العمل — والبيانات هناك
+  // أصلًا مبنية من البروفايل الحي (ContactRevealViewers.tsx).
+  useEffect(() => {
+    if (viewerMode || !a.seekerId) return;
+    let cancelled = false;
+    fetchApplicantLiveProfile(a.seekerId).then((data) => {
+      if (!cancelled && data) setLive(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewerMode, a.seekerId]);
 
   // updatedAt بتتحدث فعليًا في job_seekers/{uid} من كل تابات البروفايل (PersonalInfoTab،
   // JobPreferencesTab، SkillsAndCVTab، إلخ — كلها بتحفظ serverTimestamp() عليها). seekerSnapshot
@@ -194,7 +210,7 @@ export default function ApplicantCard({
 
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }}>
         {s.specialization && <span style={bigTagStyle}><TagIcon size={15} /> التخصص: {s.specialization}</span>}
-        <span style={bigTagStyle}><PinIcon size={15} /> المحافظة: {s.city || ""} - {s.governorate || ""}</span>
+        <span style={bigTagStyle}><PinIcon size={15} /> المحافظة: {formatCityGovernorate(s.city, s.governorate)}</span>
         <span style={bigTagStyle}><BriefcaseIcon size={15} /> سنوات الخبرة: {s.yearsOfExperience || 0} سنوات</span>
         {education && <span style={bigTagStyle}>{education.label}: {education.value}</span>}
         {s.militaryStatus && <span style={bigTagStyle}><ShieldIcon size={15} /> موقف التجنيد: {MILITARY_STATUS_LABELS[s.militaryStatus] || s.militaryStatus}</span>}
@@ -315,9 +331,9 @@ function AutoCVModal({ seekerId, onClose }: { seekerId: string; onClose: () => v
         // مش قراءة مباشرة من job_seekers (قاعدة الأمان بتمنعها لغير الباحث نفسه/الأدمن) —
         // Cloud Function بتتحقق من السيرفر إن صاحب العمل الحالي فعلاً عنده تقديم من الباحث
         // ده على وظايفه قبل ما ترجع أي بيانات.
-        const getProfile = httpsCallable(functions, "getApplicantProfileForAutoCV");
-        const result = await getProfile({ seekerId });
-        const seekerData = result.data as any;
+        // نفس الكاش وحد النداءات اللي الكارت والـExcel بيستخدموه (lib/applicantLiveProfile.ts) — null = الجلب فشل
+        const seekerData = (await fetchApplicantLiveProfile(seekerId)) as any;
+        if (!seekerData) throw new Error("getApplicantProfileForAutoCV: مفيش بروفايل");
         // "empty" هي الحالة الوحيدة اللي بنمنع فيها العرض بالكامل — لما مفيش حتى اسم أو
         // تخصص (أقل حد ممكن نعرض بيه سيرة ذاتية ليها معنى). أي حاجة تحت كده لسه بتتعرض
         // عادي مع تنويه (شوف الـLOW_COMPLETION_WARNING_THRESHOLD وrender الـready تحت).
