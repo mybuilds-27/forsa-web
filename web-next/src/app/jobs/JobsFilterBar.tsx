@@ -20,19 +20,32 @@ export default function JobsFilterBar() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [q, setQ] = useState(searchParams.get("q") || "");
-  const governorate = searchParams.get("governorate") || "";
+  // اختيارات الموبايل (≤760px) اللي لسه متطبّقتش: بتتحفظ هنا لحد ما يدوس "بحث". null = مفيش حاجة معلّقة، والقيم
+  // المعروضة هي اللي في الـURL. بتتصفّر مع كل تطبيق، فبعد التنقل القيم بترجع تيجي من الـURL الجديد.
+  const [pending, setPending] = useState<Record<string, string> | null>(null);
+  const valueOf = (key: string) => (pending && key in pending ? pending[key] : searchParams.get(key) || "");
+  const governorate = valueOf("governorate");
   const cities = governorate ? GOVERNORATE_CITIES[governorate] || [] : [];
 
   // بنعدّل الـURL مباشرة (مش form عادي) عشان الصفحة تفضل قابلة للفهرسة والمشاركة — كل
-  // فلترة بتبقى رابط مستقل بدل ما تتخزن في state داخلي بس.
+  // فلترة بتبقى رابط مستقل بدل ما تتخزن في state داخلي بس. نفس الـquery params في الحالتين (موبايل وديسكتوب).
+  // أي اختيارات معلّقة بتدخل مع التطبيق (لو الشاشة اتوسّعت فوق 760px وهي معلّقة، أول تغيير بيطبّقها كلها).
   function applyFilters(overrides: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(overrides)) {
+    for (const [key, value] of Object.entries({ ...pending, ...overrides })) {
       if (value) params.set(key, value);
       else params.delete(key);
     }
+    setPending(null);
     const qs = params.toString();
     router.push(qs ? `/jobs?${qs}` : "/jobs");
+  }
+
+  // على الموبايل كل قايمة كانت بتعمل تنقل أول ما تختار منها، فالمستخدم مكانش بيلحق يختار باقي الفلاتر.
+  // تحت 760px (نفس breakpoint الـnavbar) الاختيار بيتحفظ في الفورم ويتطبّق مع "بحث"؛ فوقه بيتطبّق على طول زي الأول.
+  function changeFilter(changes: Record<string, string>) {
+    if (window.matchMedia("(max-width: 760px)").matches) setPending((prev) => ({ ...prev, ...changes }));
+    else applyFilters(changes);
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -63,7 +76,7 @@ export default function JobsFilterBar() {
       />
       <select
         value={governorate}
-        onChange={(e) => applyFilters({ governorate: e.target.value, city: "" })}
+        onChange={(e) => changeFilter({ governorate: e.target.value, city: "" })}
         style={selectStyle}
       >
         <option value="">كل المحافظات</option>
@@ -72,8 +85,8 @@ export default function JobsFilterBar() {
         ))}
       </select>
       <select
-        value={searchParams.get("city") || ""}
-        onChange={(e) => applyFilters({ city: e.target.value })}
+        value={valueOf("city")}
+        onChange={(e) => changeFilter({ city: e.target.value })}
         disabled={!governorate}
         style={selectStyle}
       >
@@ -89,8 +102,8 @@ export default function JobsFilterBar() {
         )}
       </select>
       <select
-        value={searchParams.get("jobType") || ""}
-        onChange={(e) => applyFilters({ jobType: e.target.value })}
+        value={valueOf("jobType")}
+        onChange={(e) => changeFilter({ jobType: e.target.value })}
         style={selectStyle}
       >
         <option value="">كل أنواع الدوام</option>
@@ -99,8 +112,8 @@ export default function JobsFilterBar() {
         ))}
       </select>
       <select
-        value={searchParams.get("specialization") || ""}
-        onChange={(e) => applyFilters({ specialization: e.target.value })}
+        value={valueOf("specialization")}
+        onChange={(e) => changeFilter({ specialization: e.target.value })}
         style={selectStyle}
       >
         <option value="">كل التخصصات</option>
