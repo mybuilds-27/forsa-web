@@ -21,6 +21,7 @@ export default function Footer() {
         <Link href="/why-free" style={linkStyle}>ليه مجاني؟</Link>
         <Link href="/pricing" style={linkStyle}>الباقات والأسعار</Link>
         <Link href="/companies" style={linkStyle}>الشركات</Link>
+        <Link href="/tools/insurance-occupation-codes" style={linkStyle}>أكواد المهن في التأمينات</Link>
         <Link href="/privacy" style={linkStyle}>سياسة الخصوصية</Link>
         <Link href="/terms" style={linkStyle}>الشروط والأحكام</Link>
         <Link href="/faq" style={linkStyle}>الأسئلة الشائعة</Link>

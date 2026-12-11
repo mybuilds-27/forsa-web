@@ -45,6 +45,13 @@ export default function HrTemplatesPage() {
         <ArticleBody markdown={HR_TEMPLATES_INTRO} />
       </div>
 
+      {/* أداة أكواد المهن في التأمينات (/tools/insurance-occupation-codes): مكانها هنا وفي الفوتر بدل الـnavbar، لأن
+          لينك زيادة في الـnavbar بيخليه يلف على سطرين عند 1024px. نفس شكل صندوق الأوصاف الوظيفية تحته. */}
+      <div style={{ marginBottom: 12, padding: "14px 16px", background: "#F8F6F0", border: "1px solid #14213D1F", borderRadius: 10, color: "#14213D", lineHeight: 1.8 }}>
+        عند تسجيل العاملين في التأمينات الاجتماعية، يمكنك البحث عن كود أي مهنة في المنظومة الجديدة من خلال{" "}
+        <Link href="/tools/insurance-occupation-codes" style={{ color: "#14213D", fontWeight: 700 }}>أداة أكواد المهن في التأمينات</Link>.
+      </div>
+
       {/* لينك الأوصاف الوظيفية الجاهزة: نفس شكل صندوق "قبل ما تقدّم" في صفحة الوظيفة (app/jobs/[id]/page.tsx) */}
       <div style={{ marginBottom: 20, padding: "14px 16px", background: "#F8F6F0", border: "1px solid #14213D1F", borderRadius: 10, color: "#14213D", lineHeight: 1.8 }}>
         تبحث عن وصف وظيفي مكتوب لوظيفة محددة؟ تصفح{" "}
