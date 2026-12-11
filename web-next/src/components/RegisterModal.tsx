@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import RegisterForm from "./RegisterForm";
+import RegisterForm, { type Role } from "./RegisterForm";
 
 type Props = {
   onClose: () => void;
   // بيتنادى بعد نجاح التسجيل — بيستخدم مع مودال التقديم على وظيفة عشان يكمّل التقديم
-  // فورًا من غير ما يحتاج المستخدم يدوس "قدم الآن" تاني. الدور دايمًا "باحث عن شغل" هنا،
-  // فمفيش داعي يوصلنا في الـcallback.
-  onSuccess: () => void;
+  // فورًا من غير ما يحتاج المستخدم يدوس "قدم الآن" تاني. role هو نوع الحساب الفعلي المحفوظ
+  // (مش الدور اللي المودال بيبعته)، فلو حد دخل بحساب صاحب عمل المستدعي يقدر يوقف التقديم.
+  onSuccess: (role: Role) => void;
 };
 
 export default function RegisterModal({ onClose, onSuccess }: Props) {

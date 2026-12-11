@@ -15,7 +15,8 @@ import RegisterModal from "@/components/RegisterModal";
 import PostApplyProfileNudge from "@/components/PostApplyProfileNudge";
 import EmailVerificationNotice from "@/components/EmailVerificationNotice";
 import SpecializationMismatchModal, { MismatchItem } from "@/components/SpecializationMismatchModal";
-import { JobCtaContext } from "./JobCtaSlot";
+import { EmployerBlockedNotice, JobCtaContext } from "./JobCtaSlot";
+import { readStoredAccountType, type AccountType } from "@/lib/accountType";
 
 // الحالة والمودالات هنا مرة واحدة بس، وشكل الزرار بيتحط في JobCtaContext: كل <JobCtaSlot> جوه children
 // (فوق الوصف وبعد الشروط في page.tsx) بيعرض نفس الزرار بنفس الحالة.
@@ -69,10 +70,17 @@ export default function ApplyButtonProvider({
   // بنفتكر الضغطة بس، وبعد ما الحالة تتحدد بننفّذ نفس اللي كان هيحصل: مودال التسجيل للزائر، أو التقديم
   // العادي (handleApplyClick) للمسجّل لو مقدّمش قبل كده والإيميل مش محتاج تأكيد. ref واحد = ضغطة واحدة بس.
   const pendingClickRef = useRef(false);
+  // حساب صاحب عمل (users/{uid}.userType == "employer") مبيقدّمش: الزرار بيتبدل برسالة في المكانين، ومفيش
+  // أي كتابة في job_seekers ولا applications. accountTypeRef: النوع اللي عرفناه (من الـlistener أو من دور
+  // المودال)، undefined = لسه مااتقراش، وhandleApplyClick بيقراه لو لسه مش معروف.
+  const [blockedAsEmployer, setBlockedAsEmployer] = useState(false);
+  const accountTypeRef = useRef<AccountType | null | undefined>(undefined);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        accountTypeRef.current = undefined;
+        setBlockedAsEmployer(false);
         setLoggedIn(false);
         setLoading(false);
         if (pendingClickRef.current) {
@@ -82,6 +90,17 @@ export default function ApplyButtonProvider({
         return;
       }
       setLoggedIn(true);
+      // نوع الحساب قبل أي قراءة تانية: صاحب العمل مبيحتاجش فحص الإيميل ولا قراءة applications.
+      // (مبنرجّعش blockedAsEmployer لـfalse هنا: لو المودال لسه حاطه true من دور تسجيل دخول جديد، القراءة
+      // دي ممكن تخلص قبل ما مستند users يتعمل وترجع null.)
+      const storedType = await readStoredAccountType(user.uid);
+      if (storedType !== null || accountTypeRef.current === undefined) accountTypeRef.current = storedType;
+      if (storedType === "employer") {
+        pendingClickRef.current = false;
+        setBlockedAsEmployer(true);
+        setLoading(false);
+        return;
+      }
       const gateResult = await checkEmailVerificationGate();
       setEmailVerification(gateResult.blocked ? { blocked: true, email: gateResult.email } : { blocked: false });
       const appId = `${jobId}_${user.uid}`;
@@ -162,6 +181,12 @@ export default function ApplyButtonProvider({
   async function handleApplyClick() {
     const user = auth.currentUser;
     if (!user) return;
+    // حراسة أخيرة قبل أي تقديم: لو النوع لسه مش معروف (الـlistener ماخلصش) بنقراه هنا.
+    if (accountTypeRef.current === undefined) accountTypeRef.current = await readStoredAccountType(user.uid);
+    if (blockedAsEmployer || accountTypeRef.current === "employer") {
+      setBlockedAsEmployer(true);
+      return;
+    }
     if (jobSpecialization || jobLevel || jobMinExperience != null || jobMaxExperience != null) {
       setCheckingMatch(true);
       try {
@@ -225,9 +250,16 @@ export default function ApplyButtonProvider({
   // signIn نفسه، قبل ما listener الأعلى يتفاعل)، فتكملة التقديم بنفس منطق handleApplyClick
   // بتشتغل صح على طول. setLoggedIn(true) هنا بس عشان الزرار يعكس الحالة فورًا من غير
   // انتظار الـlistener، مش لازم لصحة المنطق نفسه.
-  async function handleRegisterSuccess() {
+  // role: نوع الحساب الفعلي المحفوظ (RegisterForm.routeAfterAuth)، مش الدور اللي المودال بعته. حساب صاحب عمل
+  // بيقف هنا قبل أي كتابة في job_seekers أو أي تقديم.
+  async function handleRegisterSuccess(role: AccountType) {
     setShowRegisterModal(false);
     setLoggedIn(true);
+    accountTypeRef.current = role;
+    if (role === "employer") {
+      setBlockedAsEmployer(true);
+      return;
+    }
 
     const user = auth.currentUser;
     if (!user) return;
@@ -328,7 +360,9 @@ export default function ApplyButtonProvider({
     setBusy(false);
   }
 
-  const button = loading ? (
+  const button = loggedIn && blockedAsEmployer ? (
+    <EmployerBlockedNotice />
+  ) : loading ? (
     <button
       onClick={() => {
         pendingClickRef.current = true;

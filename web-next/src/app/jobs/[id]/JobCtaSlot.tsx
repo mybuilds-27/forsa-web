@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 
 // زرار التقديم/التواصل في صفحة الوظيفة بيظهر في مكانين (فوق الوصف، وتاني بعد التفاصيل والشروط)،
@@ -38,6 +39,29 @@ export default function JobCtaSlot({ position }: { position: "top" | "bottom" | 
     </>
   );
 }
+
+// بدل زرار التقديم/التواصل لما الحساب المسجّل دخول نوعه صاحب عمل (users/{uid}.userType == "employer"):
+// مفيش تقديم ولا كتابة في job_seekers ولا عرض وسيلة تواصل. نص رسمي من غير إيموجي.
+export function EmployerBlockedNotice() {
+  return (
+    <div role="status" style={employerNoticeStyle}>
+      <span>هذا الحساب مسجّل كصاحب عمل، ولا يمكن التقديم على الوظائف به.</span>{" "}
+      <Link href="/employer" style={{ color: "#14213D", fontWeight: 700 }}>
+        الذهاب إلى لوحة الشركة
+      </Link>
+    </div>
+  );
+}
+
+const employerNoticeStyle: React.CSSProperties = {
+  background: "#F8F6F0",
+  border: "1px solid #14213D1F",
+  borderRadius: 10,
+  padding: "10px 14px",
+  fontSize: 13.5,
+  color: "#4A5568",
+  lineHeight: 1.8,
+};
 
 const hintStyle: React.CSSProperties = {
   flexBasis: "100%",

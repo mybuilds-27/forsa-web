@@ -18,9 +18,8 @@ import {
   linkWithCredential,
   updatePassword,
 } from "firebase/auth";
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
-import { auth, db, functions } from "@/lib/firebase";
+import { auth, functions } from "@/lib/firebase";
 import { normalizeEgyptianPhone } from "@/lib/phoneAuth";
 import { normalizeEmail } from "@/lib/normalizeInput";
 import { authErrorMessage } from "@/lib/errorMessages";
@@ -28,6 +27,7 @@ import { logClientError } from "@/lib/errorLog";
 import { logFunnelEvent } from "@/lib/registrationFunnel";
 import { sendVerificationEmailWithContinue } from "@/lib/emailVerificationGate";
 import { FREE_JOBS_ACC, FREE_PLAN_LIMITS } from "@/lib/planLimits";
+import { completeSignIn } from "@/lib/accountType";
 
 export type Role = "job_seeker" | "employer";
 
@@ -251,29 +251,22 @@ export default function RegisterForm({
       return;
     }
 
-    const userRef = doc(db, "users", user.uid);
-    const snap = await getDoc(userRef);
-
-    if (!snap.exists()) {
-      await setDoc(userRef, {
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        displayName: displayNameOverride || user.displayName,
-        photoURL: user.photoURL,
-        userType: selectedRole,
-        createdAt: serverTimestamp(),
-        lastLogin: serverTimestamp(),
-        ...(requiresEmailVerification ? { requiresEmailVerification: true } : {}),
-      });
-    } else {
-      const data = snap.data();
-      if (selectedRole !== data.userType) {
-        await updateDoc(userRef, { userType: selectedRole });
-      }
-      await updateDoc(userRef, { lastLogin: serverTimestamp() });
+    // تسجيل الدخول لحساب موجود عمره ما يغيّر users/{uid}.userType (المودال دايمًا بيبعت "job_seeker"،
+    // وتوجل /register ممكن يفضل على الافتراضي). المستند الجديد بس بياخد نوع، مستنتج من employers/job_seekers
+    // قبل selectedRole، ودور onSuccess هو النوع المحفوظ/المستنتج مش اختيار الفورم. شوف lib/accountType.ts.
+    const result = await completeSignIn({
+      user,
+      selectedRole,
+      adminEmails: ADMIN_EMAILS,
+      displayNameOverride,
+      requiresEmailVerification,
+    });
+    if (result.admin) {
+      router.push("/admin");
+      return;
     }
 
-    onSuccess(selectedRole);
+    onSuccess(result.role);
   }
 
   async function handleGoogleSignIn() {

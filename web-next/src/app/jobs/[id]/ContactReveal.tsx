@@ -8,7 +8,8 @@ import { toWhatsAppNumber } from "@/lib/phoneAuth";
 import RegisterModal from "@/components/RegisterModal";
 import { logContactReveal } from "@/lib/contactReveal";
 import { readPrivateJobContact } from "@/lib/jobContact";
-import JobCtaSlot, { JobCtaContext } from "./JobCtaSlot";
+import JobCtaSlot, { EmployerBlockedNotice, JobCtaContext } from "./JobCtaSlot";
+import { readStoredAccountType } from "@/lib/accountType";
 
 const CONTACT_METHOD_LABELS: Record<string, string> = { email: "إيميل", whatsapp: "واتساب", phone: "تليفون" };
 
@@ -27,7 +28,7 @@ type Contact = { value: string; whatsappNumber: string | null; jobTitle: string 
 // التحقق من تسجيل الدخول يخلص (showWhileLoading مش متبعت).
 export default function ContactReveal({ jobId, contactMethod }: Props) {
   return (
-    <ContactRevealProvider jobId={jobId} contactMethod={contactMethod}>
+    <ContactRevealProvider jobId={jobId} contactMethod={contactMethod} blockEmployers={false}>
       <JobCtaSlot position="inline" />
     </ContactRevealProvider>
   );
@@ -41,27 +42,55 @@ export function ContactRevealProvider({
   jobId,
   contactMethod,
   showWhileLoading = false,
+  blockEmployers = true,
   children,
-}: Props & { showWhileLoading?: boolean; children: ReactNode }) {
+}: Props & { showWhileLoading?: boolean; blockEmployers?: boolean; children: ReactNode }) {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
   // undefined = لسه بيتحمّل، null = القراءة فشلت أو مفيش قيمة
   const [contact, setContact] = useState<Contact | null | undefined>(undefined);
   const pendingClickRef = useRef(false);
+  // blockEmployers: حساب صاحب عمل (users/{uid}.userType == "employer"، أو دور المودال) بيشوف رسالة بدل وسيلة
+  // التواصل، ومفيش قراءة لوسيلة التواصل ولا logContactReveal. loggedIn بيتحط بس بعد ما النوع يتعرف، فالـeffects
+  // تحت بتشوف الاتنين مع بعض. وطول ما مودال التسجيل مفتوح، onSuccess (بالنوع الفعلي) هو اللي بيحدد الحالة.
+  const [blockedAsEmployer, setBlockedAsEmployer] = useState(false);
+  const modalOpenRef = useRef(false);
+
+  function openRegisterModal() {
+    modalOpenRef.current = true;
+    setShowRegisterModal(true);
+  }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setLoggedIn(!!user);
-      if (pendingClickRef.current) {
-        pendingClickRef.current = false;
-        if (!user) setShowRegisterModal(true);
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (!blockEmployers) {
+        setLoggedIn(!!user);
+        if (pendingClickRef.current) {
+          pendingClickRef.current = false;
+          if (!user) openRegisterModal();
+        }
+        return;
       }
+      if (!user) {
+        setBlockedAsEmployer(false);
+        setLoggedIn(false);
+        if (pendingClickRef.current) {
+          pendingClickRef.current = false;
+          openRegisterModal();
+        }
+        return;
+      }
+      pendingClickRef.current = false;
+      if (modalOpenRef.current) return;
+      const storedType = await readStoredAccountType(user.uid);
+      if (storedType === "employer") setBlockedAsEmployer(true);
+      setLoggedIn(true);
     });
     return () => unsubscribe();
-  }, []);
+  }, [blockEmployers]);
 
   useEffect(() => {
-    if (!loggedIn) return;
+    if (!loggedIn || blockedAsEmployer) return;
     let cancelled = false;
     Promise.all([readPrivateJobContact(jobId), getDoc(doc(db, "job_posts", jobId))])
       .then(([privateContact, snap]) => {
@@ -80,17 +109,19 @@ export function ContactRevealProvider({
     return () => {
       cancelled = true;
     };
-  }, [loggedIn, jobId, contactMethod]);
+  }, [loggedIn, blockedAsEmployer, jobId, contactMethod]);
 
   // بيتسجّل لحظة ما العرض الحقيقي يظهر لمستخدم مسجّل دخول — أي وسيلة تواصل (واتساب/إيميل/
   // تليفون)، مش بس ضغطة فعلية على زرار (بعض الطرق زي الإيميل/التليفون أصلًا مالهاش زرار
   // يتضغط، النص بيظهر مباشرة). شوف lib/contactReveal.ts لتفاصيل شكل التخزين.
   useEffect(() => {
-    if (loggedIn) logContactReveal(jobId);
-  }, [loggedIn, jobId]);
+    if (loggedIn && !blockedAsEmployer) logContactReveal(jobId);
+  }, [loggedIn, blockedAsEmployer, jobId]);
 
   let button: ReactNode;
-  if (loggedIn === null) {
+  if (loggedIn && blockedAsEmployer) {
+    button = <EmployerBlockedNotice />;
+  } else if (loggedIn === null) {
     button = showWhileLoading ? (
       <button
         onClick={() => {
@@ -103,7 +134,7 @@ export function ContactRevealProvider({
     ) : null;
   } else if (!loggedIn) {
     button = (
-      <button onClick={() => setShowRegisterModal(true)} style={revealButtonStyle}>
+      <button onClick={openRegisterModal} style={revealButtonStyle}>
         📩 قدّم على الوظيفة
       </button>
     );
@@ -148,9 +179,23 @@ export function ContactRevealProvider({
       {children}
       {showRegisterModal && (
         <RegisterModal
-          onClose={() => setShowRegisterModal(false)}
-          onSuccess={() => {
+          onClose={() => {
+            modalOpenRef.current = false;
             setShowRegisterModal(false);
+            // لو الدخول نجح في Firebase بس المودال اتقفل من غير onSuccess (خطأ بعد الدخول)، الـlistener كان
+            // متجاهله طول ما المودال مفتوح، فبنحدد الحالة هنا بنفس الطريقة.
+            const user = auth.currentUser;
+            if (blockEmployers && user) {
+              readStoredAccountType(user.uid).then((storedType) => {
+                if (storedType === "employer") setBlockedAsEmployer(true);
+                setLoggedIn(true);
+              });
+            }
+          }}
+          onSuccess={(role) => {
+            modalOpenRef.current = false;
+            setShowRegisterModal(false);
+            if (blockEmployers && role === "employer") setBlockedAsEmployer(true);
             setLoggedIn(true);
           }}
         />
