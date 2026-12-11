@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -37,6 +37,31 @@ export default function Navbar() {
   // null يعني "لسه معرفناش" (مش باحث عن عمل أصلًا، أو لسه بيحمّل) — مبيظهرش أي شارة في
   // الحالة دي، بس لو رقم فعلي وأقل من 100 هيظهر تنبيه الاستكمال.
   const [profileCompletion, setProfileCompletion] = useState<number | null>(null);
+  // قايمة الموبايل (≤760px، شوف .site-nav في globals.css): مفتوحة بس على نفس المسار اللي اتفتحت عليه،
+  // فأي تنقل لصفحة تانية بيقفلها لوحده من غير effect. على الديسكتوب الزرار مخفي والقايمة مالهاش أي تأثير.
+  const [menuOpenPath, setMenuOpenPath] = useState<string | null>(null);
+  const menuOpen = menuOpenPath === pathname;
+  const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  // قفل القايمة بضغطة برا الـnav أو بـEscape (والتركيز يرجع لزرار القايمة).
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handlePointerDown(e: PointerEvent) {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) setMenuOpenPath(null);
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setMenuOpenPath(null);
+      menuButtonRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     let unsubscribeUserDoc: (() => void) | null = null;
@@ -199,8 +224,34 @@ export default function Navbar() {
   const showEmployerItems = userType === "employer" && !isSeekerContext;
   const showAdminLink = isAdmin && !isSeekerContext;
 
+  // العنصر الأساسي اللي بيفضل ظاهر في صف الموبايل الواحد (الباقي بيروح في القايمة بنفس ترتيبه):
+  // زائر: "سجل كباحث عن شغل" — أدمن: "لوحة الإدارة" — صاحب عمل: "لوحة الشركة" — باحث: "تصفح الوظائف".
+  const mobileMain = !signedIn
+    ? "seeker-cta"
+    : showAdminLink
+      ? "admin"
+      : showEmployerItems
+        ? "employer"
+        : showSeekerItems
+          ? "seeker"
+          : null;
+  const mainClass = (key: string) => (mobileMain === key ? "site-nav-main" : undefined);
+
+  // أي لينك أو زرار جوه القايمة المفتوحة بيقفلها (زرار القايمة نفسه ليه onClick لوحده).
+  function handleNavClick(e: React.MouseEvent<HTMLElement>) {
+    if (!menuOpen) return;
+    const target = e.target as Element;
+    if (target.closest(".site-nav-menu-button")) return;
+    if (target.closest("a, button")) setMenuOpenPath(null);
+  }
+
   return (
     <nav
+      ref={navRef}
+      id="site-nav"
+      className="site-nav"
+      data-menu-open={menuOpen ? "true" : "false"}
+      onClick={handleNavClick}
       dir="rtl"
       style={{
         display: "flex",
@@ -213,14 +264,14 @@ export default function Navbar() {
         background: "#fff",
       }}
     >
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-        <Link href="/" style={brandLinkStyle}>
+      <div className="site-nav-group" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <Link href="/" className="site-nav-brand" style={brandLinkStyle}>
           <LogoMark size={32} />
           <span style={brandTextStyle}>الشغل</span>
         </Link>
         {showSeekerItems && (
           <>
-            <Link href="/seeker?tab=jobs" style={linkStyle}>تصفح الوظائف</Link>
+            <Link href="/seeker?tab=jobs" className={mainClass("seeker")} style={linkStyle}>تصفح الوظائف</Link>
             <Link href="/seeker?tab=saved" style={linkStyle}>الوظائف المحفوظة</Link>
             <Link href="/seeker?tab=profile" style={linkStyle}>حسابي</Link>
             <Link href="/seeker?tab=cv" style={linkStyle}>السيرة الذاتية</Link>
@@ -248,7 +299,7 @@ export default function Navbar() {
         )}
         {showEmployerItems && (
           <>
-            <Link href="/employer?tab=company" style={linkStyle}>لوحة الشركة</Link>
+            <Link href="/employer?tab=company" className={mainClass("employer")} style={linkStyle}>لوحة الشركة</Link>
             <Link href="/employer?tab=postjob" style={linkStyle}>نشر وظيفة جديدة</Link>
             <Link href="/employer?tab=talent" style={linkStyle}>البحث عن كوادر</Link>
           </>
@@ -262,14 +313,16 @@ export default function Navbar() {
         {!(userType === "job_seeker" && !isAdmin) && <Link href="/hr-templates" style={linkStyle}>نماذج HR</Link>}
         {/* الأوصاف الوظيفية الجاهزة: جنب النماذج وبنفس شرطها */}
         {!(userType === "job_seeker" && !isAdmin) && <Link href="/job-descriptions" style={linkStyle}>نماذج وصف وظيفي</Link>}
-        {showAdminLink && <Link href="/admin" style={linkStyle}>لوحة الإدارة</Link>}
-        {signedIn && <NotificationBell />}
-        {signedIn && <EnableNotificationsButton />}
-        {signedIn && <EnablePushNudge />}
+        {showAdminLink && <Link href="/admin" className={mainClass("admin")} style={linkStyle}>لوحة الإدارة</Link>}
+        {/* أغلفة display: contents (globals.css): على الديسكتوب كأنها مش موجودة. على الموبايل الجرس بيفضل في
+            الصف الأول، وزرار تفعيل الإشعارات بيروح في القايمة، والتنبيه العائم (fixed) بيفضل زي ما هو. */}
+        {signedIn && <span className="site-nav-bell"><NotificationBell /></span>}
+        {signedIn && <span className="site-nav-contents"><EnableNotificationsButton /></span>}
+        {signedIn && <span className="site-nav-keep"><EnablePushNudge /></span>}
       </div>
 
       {signedIn && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div className="site-nav-auth" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <span style={{ fontSize: 13, color: "#4A5568" }}>{userLabel}</span>
           <button onClick={handleSignOut} style={signOutStyle}>خروج</button>
         </div>
@@ -278,11 +331,29 @@ export default function Navbar() {
       {/* زراير الدخول للزوار مش المسجلين — منقولة من هيدر page.tsx القديم عشان منعملش هيدرين
           فوق بعض على الصفحة الرئيسية. */}
       {!signedIn && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div className="site-nav-auth" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <Link href="/register?role=employer" style={employerCtaStyle}>سجّل بشركتك</Link>
-          <Link href="/register" style={seekerCtaStyle}>سجل كباحث عن شغل</Link>
+          <Link href="/register" className={mainClass("seeker-cta")} style={seekerCtaStyle}>سجل كباحث عن شغل</Link>
         </div>
       )}
+
+      {/* زرار قايمة الموبايل — مخفي على الديسكتوب (.site-nav-menu-button في globals.css). اللينكات كلها بتفضل في
+          HTML السيرفر وهي مقفولة (CSS بس، مش شرط render)، فالحالة المقفولة هي نفس الـHTML اللي بيتبعت. */}
+      <button
+        ref={menuButtonRef}
+        type="button"
+        className="site-nav-menu-button"
+        aria-label="القائمة"
+        aria-expanded={menuOpen}
+        aria-controls="site-nav"
+        onClick={() => setMenuOpenPath(menuOpen ? null : pathname)}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <rect x="2" y="4" width="16" height="2" rx="1" fill="currentColor" />
+          <rect x="2" y="9" width="16" height="2" rx="1" fill="currentColor" />
+          <rect x="2" y="14" width="16" height="2" rx="1" fill="currentColor" />
+        </svg>
+      </button>
     </nav>
   );
 }

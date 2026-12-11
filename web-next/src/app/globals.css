@@ -234,6 +234,87 @@ a {
   display: none;
 }
 
+/* الـnavbar (components/Navbar.tsx). فوق 760px: الأغلفة دي display: contents (كأنها مش موجودة) وزرار القايمة
+   مخفي، فالديسكتوب زي ما هو بالظبط. من 760px وأقل: صف واحد (اللوجو، العنصر الأساسي، الجرس، زرار القايمة)
+   والباقي بنفس ترتيبه صفوف بعرض كامل تحت الـnav لما القايمة تتفتح. الـ!important عشان الـinline styles. */
+.site-nav-bell,
+.site-nav-contents,
+.site-nav-keep {
+  display: contents;
+}
+
+.site-nav-menu-button {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .site-nav {
+    display: grid !important;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    column-gap: 8px !important;
+    row-gap: 0 !important;
+    padding: 8px 14px !important;
+  }
+  .site-nav-group,
+  .site-nav-auth {
+    display: contents !important;
+  }
+  .site-nav-brand {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .site-nav .site-nav-main {
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    white-space: nowrap;
+    font-size: 13px !important;
+    padding: 8px 12px !important;
+  }
+  .site-nav-bell > * {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .site-nav-menu-button {
+    display: inline-flex;
+    grid-row: 1;
+    grid-column: 4;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #14213d22;
+    border-radius: 8px;
+    background: #fff;
+    color: #14213d;
+    cursor: pointer;
+  }
+  /* عناصر القايمة: كل حاجة في الـnav غير اللوجو والعنصر الأساسي والجرس والتنبيه العائم. موجودة في HTML ومخفية بـCSS. */
+  .site-nav-group > :not(.site-nav-brand):not(.site-nav-main):not(.site-nav-bell):not(.site-nav-keep),
+  .site-nav-auth > :not(.site-nav-main) {
+    display: none !important;
+    grid-column: 1 / -1;
+  }
+  /* :not(:empty): غلاف زرار تفعيل الإشعارات بيفضل موجود حتى لو الزرار نفسه رجّع null، فمن غيره كان هيبقى صف فاضي. */
+  .site-nav[data-menu-open="true"] .site-nav-group > :not(.site-nav-brand):not(.site-nav-main):not(.site-nav-bell):not(.site-nav-keep):not(:empty),
+  .site-nav[data-menu-open="true"] .site-nav-auth > :not(.site-nav-main):not(:empty) {
+    display: flex !important;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 0 !important;
+    padding: 10px 6px !important;
+    border: none !important;
+    border-top: 1px solid #14213d14 !important;
+    border-radius: 0 !important;
+    font-size: 15px !important;
+    text-align: start;
+  }
+}
+
 @media (max-width: 640px) {
   .notification-backdrop {
     display: flex;
