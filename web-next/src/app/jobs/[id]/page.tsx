@@ -2,8 +2,9 @@ import Link from "next/link";
 import { doc, getDoc } from "firebase/firestore";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/firebase";
-import ApplyButton from "./ApplyButton";
-import ContactReveal from "./ContactReveal";
+import ApplyButtonProvider from "./ApplyButton";
+import { ContactRevealProvider } from "./ContactReveal";
+import JobCtaSlot from "./JobCtaSlot";
 import { isContactJob } from "@/lib/jobContact";
 import JobMatchBadge from "./JobMatchBadge";
 import ShareButton from "@/components/ShareButton";
@@ -403,22 +404,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         }}
       />
 
+      {/* زرار التقديم (أو التواصل) بيظهر مرتين: هنا، وتاني بعد التفاصيل والشروط. JobCtaProvider فيه الحالة
+          والمودالات مرة واحدة، وكل JobCtaSlot بيعرض نفس الزرار بنفس الحالة (شوف JobCtaSlot.tsx). */}
+      <JobCtaProvider job={job}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
-        {isContactJob(job) ? (
-          // contactValue (ورقم الواتساب المحسوب منه) مبيتبعتوش كـprops: أي prop لـclient component
-          // بيتكتب في HTML الصفحة. ContactReveal بيقرا القيمة من Firestore بعد ما يتأكد إن الزائر مسجل دخول.
-          <ContactReveal jobId={job.id} contactMethod={job.contactMethod} />
-        ) : (
-          <ApplyButton
-            jobId={job.id}
-            employerId={job.employerId}
-            jobSpecialization={job.specialization}
-            jobLevel={job.jobLevel}
-            jobMinExperience={job.minExperience}
-            jobMaxExperience={job.maxExperience}
-            screeningQuestions={job.screeningQuestions || []}
-          />
-        )}
+        <JobCtaSlot position="top" />
         <ShareButton
           jobId={job.id}
           title={job.title}
@@ -545,6 +535,9 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <p style={{ marginBottom: 20, whiteSpace: "pre-wrap" }}><strong>مزايا إضافية:</strong> {additionalBenefits}</p>
       )}
 
+      <JobCtaSlot position="bottom" />
+      </JobCtaProvider>
+
       <BeforeApplyArticles specialization={job.specialization} />
 
       <RelatedJobs jobId={job.id} specialization={job.specialization} governorate={job.governorate} />
@@ -553,6 +546,33 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <BrowseSidebar combos={seoData.combos} />
       </div>
     </div>
+  );
+}
+
+// بيختار مكون الحالة حسب نوع الوظيفة. contactValue (ورقم الواتساب المحسوب منه) مبيتبعتوش كـprops: أي prop
+// لـclient component بيتكتب في HTML الصفحة. ContactRevealProvider بيقرا القيمة من Firestore بعد ما يتأكد إن
+// الزائر مسجل دخول. children (التفاصيل والوصف) بتفضل server-rendered زي ما هي.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- نفس نوع job في الصفحة كلها (getJob)
+function JobCtaProvider({ job, children }: { job: any; children: React.ReactNode }) {
+  if (isContactJob(job)) {
+    return (
+      <ContactRevealProvider jobId={job.id} contactMethod={job.contactMethod} showWhileLoading>
+        {children}
+      </ContactRevealProvider>
+    );
+  }
+  return (
+    <ApplyButtonProvider
+      jobId={job.id}
+      employerId={job.employerId}
+      jobSpecialization={job.specialization}
+      jobLevel={job.jobLevel}
+      jobMinExperience={job.minExperience}
+      jobMaxExperience={job.maxExperience}
+      screeningQuestions={job.screeningQuestions || []}
+    >
+      {children}
+    </ApplyButtonProvider>
   );
 }
 

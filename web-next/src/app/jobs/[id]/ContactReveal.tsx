@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
@@ -8,6 +8,7 @@ import { toWhatsAppNumber } from "@/lib/phoneAuth";
 import RegisterModal from "@/components/RegisterModal";
 import { logContactReveal } from "@/lib/contactReveal";
 import { readPrivateJobContact } from "@/lib/jobContact";
+import JobCtaSlot, { JobCtaContext } from "./JobCtaSlot";
 
 const CONTACT_METHOD_LABELS: Record<string, string> = { email: "إيميل", whatsapp: "واتساب", phone: "تليفون" };
 
@@ -22,14 +23,40 @@ type Contact = { value: string; whatsappNumber: string | null; jobTitle: string 
 // وبعد النجاح بيتفعل العرض الحقيقي فورًا من غير إعادة تحميل. contactValue مبقاش بيتبعت من page.tsx
 // (كان بيتكتب في HTML الصفحة لأي زائر)؛ بيتقري هنا بعد تسجيل الدخول بس: من job_posts/{jobId}/private/contact
 // الأول (lib/jobContact.ts)، ولو مش موجود أو فاضي أو اترفض، من contactValue على المستند العام زي الأول.
+// الاستخدام العادي برا صفحة الوظيفة (seeker/JobsTab.tsx): نفس السلوك القديم بالظبط، ومفيش حاجة بتظهر لحد ما
+// التحقق من تسجيل الدخول يخلص (showWhileLoading مش متبعت).
 export default function ContactReveal({ jobId, contactMethod }: Props) {
+  return (
+    <ContactRevealProvider jobId={jobId} contactMethod={contactMethod}>
+      <JobCtaSlot position="inline" />
+    </ContactRevealProvider>
+  );
+}
+
+// صفحة الوظيفة: الحالة (تسجيل الدخول، وسيلة التواصل، مودال التسجيل) هنا مرة واحدة بس، وشكل الزرار في
+// JobCtaContext، فالنسختين (فوق الوصف وبعد الشروط) بيعرضوا نفس الحالة، وقراءة وسيلة التواصل وتسجيل
+// logContactReveal بيحصلوا مرة واحدة. showWhileLoading: الزرار بيظهر من أول رسم بدل مساحة فاضية، ولو اتداس
+// عليه قبل ما التحقق يخلص بنفتكر الضغطة: الزائر بيتفتحله مودال التسجيل، والمسجّل بتظهرله وسيلة التواصل لوحدها.
+export function ContactRevealProvider({
+  jobId,
+  contactMethod,
+  showWhileLoading = false,
+  children,
+}: Props & { showWhileLoading?: boolean; children: ReactNode }) {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
   // undefined = لسه بيتحمّل، null = القراءة فشلت أو مفيش قيمة
   const [contact, setContact] = useState<Contact | null | undefined>(undefined);
+  const pendingClickRef = useRef(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => setLoggedIn(!!user));
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setLoggedIn(!!user);
+      if (pendingClickRef.current) {
+        pendingClickRef.current = false;
+        if (!user) setShowRegisterModal(true);
+      }
+    });
     return () => unsubscribe();
   }, []);
 
@@ -62,49 +89,30 @@ export default function ContactReveal({ jobId, contactMethod }: Props) {
     if (loggedIn) logContactReveal(jobId);
   }, [loggedIn, jobId]);
 
-  if (loggedIn === null) return null;
-
-  if (!loggedIn) {
-    return (
-      <>
-        <button
-          onClick={() => setShowRegisterModal(true)}
-          style={{
-            padding: "14px 30px",
-            fontSize: 15.5,
-            fontWeight: 700,
-            background: "#14213D",
-            color: "#fff",
-            border: "none",
-            borderRadius: 8,
-            cursor: "pointer",
-          }}
-        >
-          🔒 سجّل عشان تشوف وسيلة التواصل
-        </button>
-        {showRegisterModal && (
-          <RegisterModal
-            onClose={() => setShowRegisterModal(false)}
-            onSuccess={() => {
-              setShowRegisterModal(false);
-              setLoggedIn(true);
-            }}
-          />
-        )}
-      </>
+  let button: ReactNode;
+  if (loggedIn === null) {
+    button = showWhileLoading ? (
+      <button
+        onClick={() => {
+          pendingClickRef.current = true;
+        }}
+        style={revealButtonStyle}
+      >
+        📩 قدّم على الوظيفة
+      </button>
+    ) : null;
+  } else if (!loggedIn) {
+    button = (
+      <button onClick={() => setShowRegisterModal(true)} style={revealButtonStyle}>
+        📩 قدّم على الوظيفة
+      </button>
     );
-  }
-
-  if (contact === undefined) {
-    return <p style={{ color: "#4A5568", margin: 0 }}>جاري التحميل...</p>;
-  }
-
-  if (contact === null) {
-    return <p style={{ color: "#B42318", margin: 0 }}>تعذّر تحميل وسيلة التواصل. أعد تحميل الصفحة وحاول مرة أخرى.</p>;
-  }
-
-  if (contactMethod === "whatsapp" && contact.whatsappNumber) {
-    return (
+  } else if (contact === undefined) {
+    button = <p style={{ color: "#4A5568", margin: 0 }}>جاري التحميل...</p>;
+  } else if (contact === null) {
+    button = <p style={{ color: "#B42318", margin: 0 }}>تعذّر تحميل وسيلة التواصل. أعد تحميل الصفحة وحاول مرة أخرى.</p>;
+  } else if (contactMethod === "whatsapp" && contact.whatsappNumber) {
+    button = (
       <a
         href={`https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
           `مرحبًا، شفت إعلان وظيفة ${contact.jobTitle} على موقع الشغل وحابب أتقدملها`
@@ -127,14 +135,40 @@ export default function ContactReveal({ jobId, contactMethod }: Props) {
         <WhatsAppIcon size={18} /> تواصل عبر واتساب
       </a>
     );
+  } else {
+    button = (
+      <p style={{ color: "#4A5568", margin: 0 }}>
+        <strong>التواصل ({CONTACT_METHOD_LABELS[contactMethod] || contactMethod}):</strong> {contact.value}
+      </p>
+    );
   }
 
   return (
-    <p style={{ color: "#4A5568", margin: 0 }}>
-      <strong>التواصل ({CONTACT_METHOD_LABELS[contactMethod] || contactMethod}):</strong> {contact.value}
-    </p>
+    <JobCtaContext.Provider value={{ button, showSignupHint: loggedIn === false }}>
+      {children}
+      {showRegisterModal && (
+        <RegisterModal
+          onClose={() => setShowRegisterModal(false)}
+          onSuccess={() => {
+            setShowRegisterModal(false);
+            setLoggedIn(true);
+          }}
+        />
+      )}
+    </JobCtaContext.Provider>
   );
 }
+
+const revealButtonStyle: React.CSSProperties = {
+  padding: "14px 30px",
+  fontSize: 15.5,
+  fontWeight: 700,
+  background: "#14213D",
+  color: "#fff",
+  border: "none",
+  borderRadius: 8,
+  cursor: "pointer",
+};
 
 // نفس أيقونة WhatsAppFloatingButton.tsx بالظبط، بس بحجم قابل للتحكم عشان تتحط جوه زرار
 // التواصل هنا (مش عائمة).

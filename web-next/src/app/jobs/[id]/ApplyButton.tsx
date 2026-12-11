@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc, setDoc, deleteDoc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
@@ -15,8 +15,12 @@ import RegisterModal from "@/components/RegisterModal";
 import PostApplyProfileNudge from "@/components/PostApplyProfileNudge";
 import EmailVerificationNotice from "@/components/EmailVerificationNotice";
 import SpecializationMismatchModal, { MismatchItem } from "@/components/SpecializationMismatchModal";
+import { JobCtaContext } from "./JobCtaSlot";
 
+// الحالة والمودالات هنا مرة واحدة بس، وشكل الزرار بيتحط في JobCtaContext: كل <JobCtaSlot> جوه children
+// (فوق الوصف وبعد الشروط في page.tsx) بيعرض نفس الزرار بنفس الحالة.
 type Props = {
+  children: ReactNode;
   jobId: string;
   employerId: string;
   jobSpecialization?: string;
@@ -26,7 +30,8 @@ type Props = {
   screeningQuestions?: ScreeningQuestion[];
 };
 
-export default function ApplyButton({
+export default function ApplyButtonProvider({
+  children,
   jobId,
   employerId,
   jobSpecialization,
@@ -60,21 +65,31 @@ export default function ApplyButton({
   // بيمنع زرار "قدم الآن" (يستبدل بـEmailVerificationNotice) لو الحساب لسه محتاج تأكيد
   // إيميل — شوف lib/emailVerificationGate.ts. null يعني لسه بنفحص (زي loading).
   const [emailVerification, setEmailVerification] = useState<{ blocked: boolean; email?: string } | null>(null);
+  // الزرار بيظهر من أول رسم (قبل ما التحقق من تسجيل الدخول يخلص) بشكله العادي. لو اتداس عليه في الوقت ده
+  // بنفتكر الضغطة بس، وبعد ما الحالة تتحدد بننفّذ نفس اللي كان هيحصل: مودال التسجيل للزائر، أو التقديم
+  // العادي (handleApplyClick) للمسجّل لو مقدّمش قبل كده والإيميل مش محتاج تأكيد. ref واحد = ضغطة واحدة بس.
+  const pendingClickRef = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setLoggedIn(false);
         setLoading(false);
+        if (pendingClickRef.current) {
+          pendingClickRef.current = false;
+          setShowRegisterModal(true);
+        }
         return;
       }
       setLoggedIn(true);
       const gateResult = await checkEmailVerificationGate();
       setEmailVerification(gateResult.blocked ? { blocked: true, email: gateResult.email } : { blocked: false });
       const appId = `${jobId}_${user.uid}`;
+      let alreadyApplied = false;
       try {
         const appSnap = await getDoc(doc(db, "applications", appId));
-        setApplied(appSnap.exists());
+        alreadyApplied = appSnap.exists();
+        setApplied(alreadyApplied);
       } catch (err) {
         // قواعد Firestore بترفض قراءة مستند applications/{id} لما لسه مش موجود (أول تقديم
         // من المستخدم ده على الوظيفة دي) بـpermission-denied بدل ما ترجعه "مش موجود" —
@@ -84,8 +99,15 @@ export default function ApplyButton({
         setApplied(false);
       }
       setLoading(false);
+      if (pendingClickRef.current) {
+        pendingClickRef.current = false;
+        if (!gateResult.blocked && !alreadyApplied) handleApplyClick();
+      }
     });
     return () => unsubscribe();
+    // handleApplyClick مش في الـdeps عمدًا: إضافتها هتعيد الاشتراك في onAuthStateChanged مع كل رسم. نسخة أول رسم
+    // آمنة هنا لأنها بتقرا props وsetters وauth.currentUser بس (مش state).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId]);
 
   async function handleApply(answers: Record<string, string> = {}) {
@@ -306,9 +328,16 @@ export default function ApplyButton({
     setBusy(false);
   }
 
-  if (loading) return null;
-
-  return (
+  const button = loading ? (
+    <button
+      onClick={() => {
+        pendingClickRef.current = true;
+      }}
+      style={{ padding: "14px 30px", fontSize: 15.5, fontWeight: 700, background: "#14213D", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}
+    >
+      📩 قدم الآن
+    </button>
+  ) : (
     <>
       {!loggedIn && (
         <button
@@ -342,6 +371,12 @@ export default function ApplyButton({
           </button>
         )
       )}
+    </>
+  );
+
+  return (
+    <JobCtaContext.Provider value={{ button, showSignupHint: !loading && loggedIn === false }}>
+      {children}
 
       {showRegisterModal && (
         <RegisterModal onClose={() => setShowRegisterModal(false)} onSuccess={handleRegisterSuccess} />
@@ -451,6 +486,6 @@ export default function ApplyButton({
       {nudgePercent !== null && (
         <PostApplyProfileNudge percent={nudgePercent} onClose={() => setNudgePercent(null)} />
       )}
-    </>
+    </JobCtaContext.Provider>
   );
 }
