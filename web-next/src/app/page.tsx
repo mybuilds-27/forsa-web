@@ -12,6 +12,9 @@ import HrTemplateCard from "@/components/HrTemplateCard";
 import { hrTemplates } from "@/content/hr-templates";
 import { FREE_JOBS_ACC } from "@/lib/planLimits";
 
+// روابط فقرة «عن الشغل»: نفس لون روابط صفحة /about
+const homeAboutLinkStyle = { color: "#14213D" };
+
 const COLORS = {
   ink: "#14213D",
   inkSoft: "#4A5568",
@@ -229,6 +232,22 @@ export default async function HomePage() {
                 🔍 بحث
               </button>
             </form>
+
+            <section style={{ marginBottom: 40 }}>
+              <h2 style={{ fontSize: 19, color: COLORS.ink, marginBottom: 12 }}>عن الشغل</h2>
+              <p style={{ fontSize: 14, color: COLORS.inkSoft, lineHeight: 1.8, marginBottom: 10 }}>
+                الشغل (elshoghl.com) موقع توظيف مصري مجاني، بيوصّل الباحثين عن عمل بأصحاب الشغل في كل المحافظات. لو بتدور على شغل، تقدر تتصفح الوظايف حسب المحافظة أو التخصص، وتعمل سيرة ذاتية من بياناتك، وتقدّم على الوظيفة من غير ما تدفع ولا جنيه.
+              </p>
+              <p style={{ fontSize: 14, color: COLORS.inkSoft, lineHeight: 1.8, marginBottom: 10 }}>
+                ولو إنت صاحب شغل أو مسؤول موارد بشرية، تقدر تنشر وظيفتك وتستقبل المتقدمين وتراجع بياناتهم من لوحة واحدة، وكمان تستخدم <Link href="/hr-templates" style={homeAboutLinkStyle}>نماذج الموارد البشرية الجاهزة</Link> و<Link href="/job-descriptions" style={homeAboutLinkStyle}>الأوصاف الوظيفية</Link> اللي بنجهزها وفق قانون العمل المصري.
+              </p>
+              <p style={{ fontSize: 14, color: COLORS.inkSoft, lineHeight: 1.8, marginBottom: 10 }}>
+                التقديم على الوظايف مجاني دايمًا، و<Link href="/why-free" style={homeAboutLinkStyle}>ليه الموقع مجاني</Link> مشروحة بالتفصيل. وأي وظيفة فيها حاجة غلط تقدر تبلّغ عنها من زرار &quot;فيه مشكلة في الوظيفة دي؟&quot; في صفحتها، وبنراجع البلاغات ونوقف الحسابات المخالفة. ولو حد طلب منك فلوس مقابل شغل، اقرأ <Link href="/articles/avoid-fake-job-scams" style={homeAboutLinkStyle}>إزاي تتجنب نصب الوظايف</Link>.
+              </p>
+              <p style={{ fontSize: 14, color: COLORS.inkSoft, lineHeight: 1.8, marginBottom: 0 }}>
+                وفي <Link href="/articles" style={homeAboutLinkStyle}>دليل الباحث عن عمل</Link> هتلاقي مقالات عن حقوقك في قانون العمل، والتأمينات، وكتابة السي في، والتحضير للانترفيو. واعرف أكتر <Link href="/about" style={homeAboutLinkStyle}>عن الموقع ومين بيديره</Link>.
+              </p>
+            </section>
 
             {topCompanies.length > 0 && (
               <div style={{ marginBottom: 40 }}>

@@ -23,18 +23,12 @@ export default function ContactPage() {
         لأي شكوى، اقتراح، أو لو محتاج استشارة في الموارد البشرية، تواصل معانا بأي طريقة تناسبك:
       </p>
 
-      <h2 style={{ fontSize: 16, marginBottom: 8 }}>نقدر نساعدك في إيه؟</h2>
-      <ul style={{ color: "#4A5568", fontSize: 14, lineHeight: 1.8, marginBottom: 20, paddingInlineStart: 20 }}>
-        <li>للباحثين عن عمل: مشاكل في التسجيل أو التقديم أو بروفايلك.</li>
-        <li>لأصحاب الأعمال: نشر الوظايف، والباقة المدفوعة، وطلب الترقية.</li>
-        <li>للإبلاغ عن إعلان مشبوه أو استخدام غير مناسب للموقع.</li>
-        <li>لطلبات الاطلاع على بياناتك أو حذف حسابك (اكتب لنا من الإيميل المسجّل على الموقع).</li>
-        <li>للاقتراحات والملاحظات على الموقع.</li>
-      </ul>
-
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <a href="mailto:elshoghl27@gmail.com" style={linkBtnStyle}>
+          📧 الإيميل: <span style={{ fontSize: 12.5 }}>elshoghl27@gmail.com</span>
+        </a>
         <button onClick={copyEmail} style={btnStyle}>
-          📧 انسخ الإيميل: <span style={{ fontSize: 12.5 }}>elshoghl27@gmail.com</span>
+          انسخ الإيميل
         </button>
         <a href="https://wa.me/201012735333" target="_blank" rel="noopener noreferrer" style={linkBtnStyle}>
           💬 تواصل واتساب: 01012735333
@@ -53,9 +47,25 @@ export default function ContactPage() {
         </Link>{" "}
         الأول.
       </p>
+
+      <h2 style={{ fontSize: 16, marginBottom: 8, marginTop: 24 }}>تتواصل معانا في إيه؟</h2>
+      <ul style={{ color: "#4A5568", fontSize: 14, lineHeight: 1.8, marginBottom: 20, paddingInlineStart: 20 }}>
+        <li><strong>لو بتدور على شغل:</strong> مشكلة في التسجيل أو الدخول، أو في التقديم على وظيفة، أو في السيرة الذاتية.</li>
+        <li><strong>لو صاحب شغل:</strong> نشر وظيفة، أو مراجعة المتقدمين، أو استفسار عن <Link href="/pricing" style={contactLinkStyle}>الباقات</Link>.</li>
+        <li><strong>بلاغ عن وظيفة:</strong> لو وظيفة طلبت منك فلوس أو بياناتها غلط، أسرع طريقة إنك تستخدم زرار &quot;فيه مشكلة في الوظيفة دي؟&quot; في صفحة الوظيفة نفسها، أو تبعتلنا رابطها هنا.</li>
+        <li><strong>اقتراح أو تصحيح:</strong> لو لقيت معلومة محتاجة تتعدل في مقال أو نموذج.</li>
+        <li>لطلبات الاطلاع على بياناتك أو حذف حسابك (اكتب لنا من الإيميل المسجّل على الموقع).</li>
+      </ul>
+
+      <h2 style={{ fontSize: 16, marginBottom: 8 }}>عشان نقدر نساعدك أسرع</h2>
+      <p style={{ color: "#4A5568", fontSize: 14, lineHeight: 1.8, marginBottom: 16 }}>
+        اكتب لنا الإيميل أو رقم الموبايل اللي مسجّل بيه، ورابط الوظيفة لو الموضوع عن وظيفة معينة، ووصف قصير للمشكلة، وصورة شاشة لو فيه رسالة خطأ. وبنرد على الرسائل في أقرب وقت. ومتبعتلناش أبدًا كلمة السر أو أي كود بيوصلك على الموبايل، لأننا عمرنا ما هنطلبهم منك.
+      </p>
     </div>
   );
 }
+
+const contactLinkStyle = { color: "#14213D" };
 
 const btnStyle: React.CSSProperties = {
   padding: "12px 16px",

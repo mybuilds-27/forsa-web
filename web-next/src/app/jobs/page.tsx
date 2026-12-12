@@ -38,6 +38,9 @@ type Props = {
   searchParams: Promise<{ q?: string; governorate?: string; jobType?: string; specialization?: string; city?: string }>;
 };
 
+// نفس ستايل فقرة مقدمة صفحات المحافظة (jobs/[id]/page.tsx)
+const listingIntroStyle: React.CSSProperties = { color: "#37414F", fontSize: 15.5, lineHeight: 1.9, maxWidth: 760, margin: "-8px 0 24px" };
+
 export default async function JobsListPage({ searchParams }: Props) {
   const { q, governorate, jobType, specialization, city } = await searchParams;
   const hasFilters = !!(q || governorate || jobType || specialization || city);
@@ -53,6 +56,7 @@ export default async function JobsListPage({ searchParams }: Props) {
   return (
     <div dir="rtl" style={{ maxWidth: 800, margin: "0 auto", padding: "40px 20px" }}>
       <h1 style={{ fontSize: 26, marginBottom: 20 }}>تصفح الوظائف</h1>
+      <p style={listingIntroStyle}>كل الوظايف المتاحة على الشغل في مكان واحد. تقدر تدوّر باسم الوظيفة أو الشركة، أو تفلتر حسب المحافظة والتخصص عشان توصل للأنسب ليك. كل وظيفة فيها الوصف والمتطلبات ومكان الشغل وطريقة التقديم، والتقديم مجاني دايمًا. ولو لقيت وظيفة بتطلب منك فلوس، متدفعش وبلّغنا من صفحة الوظيفة.</p>
 
       <Suspense fallback={null}>
         <JobsFilterBar />

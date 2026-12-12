@@ -16,7 +16,7 @@ export function sanitizeJobDescription(text: string): string {
 // شرط الفهرسة الوحيد لصفحة الوظيفة: الوصف (بعد sanitizeJobDescription) فيه MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX كلمة
 // أو أكتر. أقل من كده: noindex,follow في الصفحة (jobs/[id]/page.tsx) ومش في الـsitemap (getActiveJobsSeoData)،
 // والصفحة نفسها شغالة عادي للزوار. رموز "•" مش بتتحسب كلمات (بتتعرض كنقط قايمة مش نص).
-export const MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX = 80;
+export const MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX = 120;
 
 export function jobDescriptionWordCount(description: unknown): number {
   if (typeof description !== "string") return 0;
