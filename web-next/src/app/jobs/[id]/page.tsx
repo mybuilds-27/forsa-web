@@ -431,6 +431,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         <ReportJobButton jobId={job.id} employerId={job.employerId} jobTitle={job.title} />
       </div>
 
+      {/* تنبيه ثابت ضد النصب (الوظايف النشطة بس، مش العرض المنتهي): نفس ألوان صندوق "قبل ما تقدّم"، صغير
+          وهادي عشان ميزاحمش زرار التقديم. */}
+      <p style={{ margin: "0 0 20px", padding: "10px 14px", background: "#F8F6F0", border: "1px solid #14213D1F", borderRadius: 10, fontSize: 13.5, color: "#4A5568", lineHeight: 1.8 }}>
+        ⚠️ التقديم على الوظايف مجاني. لو أي حد طلب منك فلوس (رسوم ورق، كود، تدريب، كشف)، متدفعش وبلّغنا من &quot;فيه مشكلة في الوظيفة دي؟&quot;. اعرف أكتر:{" "}
+        <Link href="/articles/avoid-fake-job-scams" style={{ color: "#14213D", fontWeight: 700 }}>إزاي تتجنب نصب الوظايف الوهمية</Link>
+      </p>
+
       <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 16 }}>وصف الوظيفة</h2>
 
       {/* مقدمة قبل أول "•": نفس ستايل فقرة الوصف العادية تحت بالظبط */}
