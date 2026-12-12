@@ -5,16 +5,20 @@ import type { HrTemplate } from "@/content/hr-templates/types";
 // كارت نموذج (قايمة /hr-templates، ونماذج أخرى، ونماذج ذات صلة في صفحة المقال) — نفس شكل ArticleCard،
 // والشبكة نفسها articleGridStyle.
 // basePath (اختياري): قسم الكارت، والافتراضي /hr-templates. الأوصاف الوظيفية بتبعت /job-descriptions بنفس الكارت.
+// searchText (اختياري): نص مطبّع بيتحط في data-search لصندوق البحث فوق القايمة (components/ListSearch.tsx).
 export default function HrTemplateCard({
   template,
   basePath = "/hr-templates",
+  searchText,
 }: {
   template: Pick<HrTemplate, "slug" | "title" | "description" | "date">;
   basePath?: string;
+  searchText?: string;
 }) {
   return (
     <Link
       href={`${basePath}/${template.slug}`}
+      data-search={searchText}
       style={{
         display: "flex",
         flexDirection: "column",

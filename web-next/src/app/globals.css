@@ -390,3 +390,15 @@ a {
 .job-post-collapsible[open] .chevron {
   transform: rotate(180deg);
 }
+
+/* بحث القوايم (components/ListSearch.tsx): العنصر أو القسم المستخبي لازم يستخبى حتى لو عليه display inline
+   (كارت HrTemplateCard عليه display:flex)، وزرار المسح الافتراضي بتاع type="search" مخفي عشان عندنا × خاص بينا. */
+[data-search][hidden],
+[data-search-section][hidden] {
+  display: none !important;
+}
+
+.list-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}

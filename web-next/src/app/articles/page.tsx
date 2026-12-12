@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { articles, formatArticleDate } from "@/content/articles";
+import type { ArticleCategory } from "@/content/articles/types";
+import ListSearch from "@/components/ListSearch";
+import { listSearchText } from "@/lib/listSearch";
 
 const TITLE = "مقالات - الشغل";
 const DESCRIPTION = "مقالات ونصايح عن التوظيف والبحث عن شغل في مصر: السيرة الذاتية، والمقابلات الشخصية، والمرتبات، وحقوق العامل في قانون العمل.";
@@ -18,6 +21,12 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+};
+
+// تصنيف المقال بيدخل في نص البحث بس (مش ظاهر في الكارت)
+const CATEGORY_SEARCH_LABEL: Record<ArticleCategory, string> = {
+  seekers: "للباحثين عن عمل",
+  employers: "لأصحاب العمل",
 };
 
 export default function ArticlesPage() {
@@ -69,11 +78,17 @@ export default function ArticlesPage() {
       {articles.length === 0 ? (
         <p style={{ color: "#4A5568" }}>مفيش مقالات لسه.</p>
       ) : (
+        <ListSearch
+          placeholder="ابحث في المقالات... مثلًا: إجازة، فترة الاختبار"
+          ariaLabel="ابحث في المقالات"
+          emptyText="مفيش نتايج. جرّب كلمة تانية."
+        >
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           {articles.map((a) => (
             <Link
               key={a.slug}
               href={`/articles/${a.slug}`}
+              data-search={listSearchText(a.title, a.description, a.category && CATEGORY_SEARCH_LABEL[a.category])}
               style={{
                 display: "block",
                 border: "1px solid #14213D22",
@@ -91,6 +106,7 @@ export default function ArticlesPage() {
             </Link>
           ))}
         </div>
+        </ListSearch>
       )}
     </div>
   );

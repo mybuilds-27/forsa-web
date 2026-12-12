@@ -4,6 +4,8 @@ import { HR_TEMPLATES_INTRO, hrTemplates } from "@/content/hr-templates";
 import ArticleBody from "@/lib/articleMarkdown";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import { articleGridStyle } from "@/components/ArticleCard";
+import ListSearch from "@/components/ListSearch";
+import { listSearchText } from "@/lib/listSearch";
 
 const SITE_URL = "https://www.elshoghl.com";
 const TITLE = "نماذج الموارد البشرية - الشغل";
@@ -62,11 +64,17 @@ export default function HrTemplatesPage() {
       {hrTemplates.length === 0 ? (
         <p style={{ color: "#4A5568" }}>مفيش نماذج لسه.</p>
       ) : (
-        <div style={articleGridStyle}>
-          {hrTemplates.map((t) => (
-            <HrTemplateCard key={t.slug} template={t} />
-          ))}
-        </div>
+        <ListSearch
+          placeholder="ابحث في النماذج، مثل: عقد عمل، إنذار"
+          ariaLabel="ابحث في النماذج"
+          emptyText="لا توجد نتائج. جرّب كلمة أخرى."
+        >
+          <div style={articleGridStyle}>
+            {hrTemplates.map((t) => (
+              <HrTemplateCard key={t.slug} template={t} searchText={listSearchText(t.title, t.description)} />
+            ))}
+          </div>
+        </ListSearch>
       )}
     </div>
   );

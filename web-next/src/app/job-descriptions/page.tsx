@@ -5,6 +5,8 @@ import ArticleBody from "@/lib/articleMarkdown";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import { articleGridStyle } from "@/components/ArticleCard";
 import { NOINDEX_FOLLOW } from "@/lib/seoMetadata";
+import ListSearch from "@/components/ListSearch";
+import { listSearchText } from "@/lib/listSearch";
 
 const SITE_URL = "https://www.elshoghl.com";
 const TITLE = "نماذج وصف وظيفي جاهزة لأهم الوظائف (Word) - الشغل";
@@ -57,16 +59,27 @@ export default function JobDescriptionsPage() {
         <ArticleBody markdown={INTRO} />
       </div>
 
-      {groups.map((g) => (
-        <section key={g.department} style={{ marginBottom: 28 }}>
-          <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", marginBottom: 14 }}>{g.department}</h2>
-          <div style={articleGridStyle}>
-            {g.items.map((d) => (
-              <HrTemplateCard key={d.slug} template={d} basePath="/job-descriptions" />
-            ))}
-          </div>
-        </section>
-      ))}
+      <ListSearch
+        placeholder="ابحث في الأوصاف الوظيفية، مثل: محاسب"
+        ariaLabel="ابحث في الأوصاف الوظيفية"
+        emptyText="لا توجد نتائج. جرّب كلمة أخرى."
+      >
+        {groups.map((g) => (
+          <section key={g.department} data-search-section="" style={{ marginBottom: 28 }}>
+            <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", marginBottom: 14 }}>{g.department}</h2>
+            <div style={articleGridStyle}>
+              {g.items.map((d) => (
+                <HrTemplateCard
+                  key={d.slug}
+                  template={d}
+                  basePath="/job-descriptions"
+                  searchText={listSearchText(d.title, d.description, g.department)}
+                />
+              ))}
+            </div>
+          </section>
+        ))}
+      </ListSearch>
     </div>
   );
 }
