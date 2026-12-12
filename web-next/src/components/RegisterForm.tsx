@@ -1056,9 +1056,9 @@ export default function RegisterForm({
               </>
             ) : (
               <>
-                <AuthOptionButton onClick={selectPhoneMethod} icon="📱" label="التسجيل بالتليفون" />
                 <AuthOptionButton onClick={handleGoogleSignIn} disabled={googleLoading} icon={<GoogleIcon />} label="المتابعة بجوجل" />
                 <AuthOptionButton onClick={openEmailAuth} icon="✉️" label="التسجيل بالإيميل" />
+                <AuthOptionButton onClick={selectPhoneMethod} icon="📱" label="التسجيل بالتليفون" />
               </>
             )}
           </>
