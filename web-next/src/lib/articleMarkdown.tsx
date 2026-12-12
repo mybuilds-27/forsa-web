@@ -117,7 +117,11 @@ const bodyColor = "#2D3748";
 const h2Style: CSSProperties = { fontSize: 22, fontWeight: 800, color: "#14213D", margin: "32px 0 12px", lineHeight: 1.5 };
 const h3Style: CSSProperties = { fontSize: 18, fontWeight: 700, color: "#14213D", margin: "24px 0 10px", lineHeight: 1.5 };
 const pStyle: CSSProperties = { fontSize: 16.5, color: bodyColor, lineHeight: 2, margin: "0 0 16px" };
-const listStyle: CSSProperties = { fontSize: 16.5, color: bodyColor, lineHeight: 2, margin: "0 0 16px", paddingInlineStart: 24 };
+// Tailwind preflight بيشيل علامات القوايم (list-style: none) من كل ul/ol، فلازم نرجّعها هنا صراحة.
+// paddingInlineStart بدل left/right عشان العلامة تفضل على اليمين في RTL ومتداخلش مع النص.
+const listStyle: CSSProperties = { fontSize: 16.5, color: bodyColor, lineHeight: 2, margin: "0 0 16px", paddingInlineStart: "1.5em" };
+const ulStyle: CSSProperties = { ...listStyle, listStyleType: "disc" };
+const olStyle: CSSProperties = { ...listStyle, listStyleType: "decimal" };
 const figureStyle: CSSProperties = { margin: "8px 0 20px" };
 
 export default function ArticleBody({ markdown }: { markdown: string }) {
@@ -133,13 +137,13 @@ export default function ArticleBody({ markdown }: { markdown: string }) {
             return <p key={i} style={pStyle}>{renderInline(block.text)}</p>;
           case "ul":
             return (
-              <ul key={i} style={listStyle}>
+              <ul key={i} style={ulStyle}>
                 {block.items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}
               </ul>
             );
           case "ol":
             return (
-              <ol key={i} style={listStyle}>
+              <ol key={i} style={olStyle}>
                 {block.items.map((item, j) => <li key={j}>{renderInline(item)}</li>)}
               </ol>
             );
