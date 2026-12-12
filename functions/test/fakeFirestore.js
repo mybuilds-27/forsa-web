@@ -1,0 +1,163 @@
+// Firestore وهمي في الذاكرة للاختبارات بس (من غير emulator ولا أي بيانات حقيقية). بيدعم اللي submitJobPost.js
+// بيستخدمه: doc/collection/get/getAll، where (== و>=) مع count()، وrunTransaction بتحقق تفاؤلي: كل مستند اتقرا
+// جوه الـtransaction (حتى لو مش موجود) بيتسجل برقم نسخته، ولو اتغيّر قبل الـcommit الـtransaction بتتعاد (زي
+// Firestore الحقيقي: محاولتين متزامنتين على نفس العداد عمرهم ما يكتبوا نفس القيمة).
+const tick = () => new Promise((r) => setImmediate(r));
+
+function cmp(a, b) {
+  const av = a && typeof a.toMillis === "function" ? a.toMillis() : a;
+  const bv = b && typeof b.toMillis === "function" ? b.toMillis() : b;
+  return av < bv ? -1 : av > bv ? 1 : 0;
+}
+
+class Snapshot {
+  constructor(ref, data) {
+    this.ref = ref;
+    this.id = ref.id;
+    this.exists = data !== undefined;
+    this._data = data;
+  }
+  data() {
+    return this._data === undefined ? undefined : { ...this._data };
+  }
+  get(field) {
+    return this._data === undefined ? undefined : this._data[field];
+  }
+}
+
+class DocRef {
+  constructor(db, path) {
+    this._db = db;
+    this.path = path;
+    this.id = path.split("/").pop();
+  }
+  collection(name) {
+    return new CollectionRef(this._db, `${this.path}/${name}`);
+  }
+  async get() {
+    await tick();
+    return new Snapshot(this, this._db._read(this.path));
+  }
+}
+
+class Query {
+  constructor(db, path, filters = []) {
+    this._db = db;
+    this.path = path;
+    this._filters = filters;
+  }
+  where(field, op, value) {
+    return new Query(this._db, this.path, [...this._filters, { field, op, value }]);
+  }
+  _matches() {
+    const out = [];
+    for (const [p, entry] of this._db._docs) {
+      if (entry.data === undefined) continue;
+      const parent = p.slice(0, p.lastIndexOf("/"));
+      if (parent !== this.path) continue;
+      const ok = this._filters.every(({ field, op, value }) => {
+        const v = entry.data[field];
+        if (v === undefined || v === null) return false;
+        if (op === "==") return cmp(v, value) === 0;
+        if (op === ">=") return cmp(v, value) >= 0;
+        throw new Error(`fake: op ${op} مش مدعوم`);
+      });
+      if (ok) out.push(p);
+    }
+    return out;
+  }
+  count() {
+    return {
+      get: async () => {
+        await tick();
+        const n = this._matches().length;
+        return { data: () => ({ count: n }) };
+      },
+    };
+  }
+}
+
+class CollectionRef extends Query {
+  doc(id) {
+    return new DocRef(this._db, `${this.path}/${id}`);
+  }
+}
+
+class Transaction {
+  constructor(db) {
+    this._db = db;
+    this._reads = new Map();
+    this._writes = [];
+  }
+  async get(ref) {
+    await tick();
+    const entry = this._db._docs.get(ref.path);
+    this._reads.set(ref.path, entry ? entry.version : 0);
+    return new Snapshot(ref, entry ? entry.data : undefined);
+  }
+  create(ref, data) {
+    this._writes.push({ type: "create", path: ref.path, data });
+    return this;
+  }
+  set(ref, data) {
+    this._writes.push({ type: "set", path: ref.path, data });
+    return this;
+  }
+}
+
+class FakeFirestore {
+  constructor() {
+    this._docs = new Map();
+    this.transactionAttempts = 0;
+  }
+  collection(name) {
+    return new CollectionRef(this, name);
+  }
+  doc(path) {
+    return new DocRef(this, path);
+  }
+  async getAll(...refs) {
+    await tick();
+    return refs.map((r) => new Snapshot(r, this._read(r.path)));
+  }
+  _read(path) {
+    const e = this._docs.get(path);
+    return e && e.data !== undefined ? { ...e.data } : undefined;
+  }
+  _write(path, data) {
+    const e = this._docs.get(path);
+    this._docs.set(path, { data: data === undefined ? undefined : { ...data }, version: (e ? e.version : 0) + 1 });
+  }
+  async runTransaction(fn) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      this.transactionAttempts += 1;
+      const tx = new Transaction(this);
+      const result = await fn(tx); // أي error من جوه بيطلع زي ما هو (زي Admin SDK)
+      await tick();
+      const conflict = [...tx._reads].some(([p, v]) => (this._docs.get(p)?.version || 0) !== v);
+      if (conflict) continue;
+      for (const w of tx._writes) {
+        if (w.type === "create" && this._read(w.path) !== undefined) {
+          const err = new Error(`ALREADY_EXISTS: ${w.path}`);
+          err.code = 6;
+          throw err;
+        }
+      }
+      tx._writes.forEach((w) => this._write(w.path, w.data));
+      return result;
+    }
+    throw new Error("fake: transaction اتعادت 5 مرات");
+  }
+  // أدوات للاختبار
+  seed(path, data) {
+    this._write(path, data);
+  }
+  remove(path) {
+    this._write(path, undefined);
+  }
+  data(path) {
+    return this._read(path);
+  }
+}
+
+module.exports = { FakeFirestore };

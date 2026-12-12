@@ -10,6 +10,7 @@ const { getAuth } = require("firebase-admin/auth");
 const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
 const { runArticlePush, isDeadTokenError } = require("./articlePush");
+const { createSubmitJobPost } = require("./submitJobPost");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -3230,3 +3231,15 @@ exports.adminGrantReferralReward = onCall({ timeoutSeconds: 120 }, async (reques
     });
   });
 });
+
+// نشر وظيفة جديدة من السيرفر بحد شهري على مستوى الشركة (المرحلة 2). المنطق كله في submitJobPost.js، والوضع الافتراضي
+// "ظل": بيسجّل submitJobPost_would_block في اللوج من غير ما يرفض — الرفض بيتفعّل بـSUBMIT_JOB_ENFORCE=true في functions/.env.
+// نفس خيارات callables أصحاب العمل التانية (من غير خيارات زيادة). الوظيفة بتتكتب بنفس شكل PostJobTab.tsx، فـ
+// onNewJobPostMatchSeekers وonNewJobPostNotifyAdmins بيشتغلوا عليها عادي.
+const submitJobPostHandler = createSubmitJobPost({
+  getDb: () => getFirestore(),
+  startOfCairoMonth,
+  adminEmails: ADMIN_EMAILS,
+  logger,
+});
+exports.submitJobPost = onCall(async (request) => submitJobPostHandler(request));
