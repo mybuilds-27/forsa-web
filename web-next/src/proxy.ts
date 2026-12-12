@@ -34,14 +34,23 @@ function cleanListingPath(searchParams: URLSearchParams): string | null {
   return null;
 }
 
-// بيشتغل على /jobs بس (مش /jobs/...) — قبل الرندر، فالتحويل بيطلع 308 حقيقي (من جوه الصفحة كان بيطلع meta refresh
+// صفحات اتشالت ومحتواها اتنقل لصفحة تانية: تحويل دائم (308) للصفحة الجديدة. أي مسار هنا لازم يتضاف للـmatcher تحت.
+// - مقال اختيار كود المهنة اتدمج في صفحة أداة أكواد المهن.
+const MOVED_PATHS: Record<string, string> = {
+  "/articles/choosing-insurance-occupation-code": "/tools/insurance-occupation-codes",
+};
+
+// تنضيف روابط الفلاتر بيشتغل على /jobs بس (مش /jobs/...) — قبل الرندر، فالتحويل بيطلع 308 حقيقي (من جوه الصفحة كان بيطلع meta refresh
 // بـ200 بسبب Suspense بتاع app/loading.tsx). مفيش أي اتصال بقاعدة البيانات هنا.
 export function proxy(request: NextRequest) {
+  const movedTo = MOVED_PATHS[request.nextUrl.pathname];
+  if (movedTo) return NextResponse.redirect(new URL(movedTo, request.url), 308);
+
   const cleanPath = cleanListingPath(request.nextUrl.searchParams);
   if (!cleanPath) return NextResponse.next();
   return NextResponse.redirect(new URL(cleanPath, request.url), 308);
 }
 
 export const config = {
-  matcher: "/jobs",
+  matcher: ["/jobs", "/articles/choosing-insurance-occupation-code"],
 };
