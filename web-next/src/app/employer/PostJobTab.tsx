@@ -1126,7 +1126,23 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
           </div>
         )}
 
-        <div style={{ marginTop: 20 }}>{submitButton}</div>
+        <p
+          style={{
+            marginTop: 20,
+            marginBottom: 0,
+            padding: "10px 12px",
+            border: "1px solid #14213D1F",
+            borderRadius: 8,
+            fontSize: 12.5,
+            color: "#4A5568",
+            lineHeight: 1.8,
+          }}
+        >
+          <strong>تنبيه:</strong> يُمنع طلب أي رسوم أو مبالغ مالية من المتقدمين تحت أي مسمى، مثل رسوم الملف أو التدريب أو
+          الكشف الطبي أو الزي أو التسجيل. وفي حال ثبوت ذلك يُحظر الحساب نهائيًا.
+        </p>
+
+        <div style={{ marginTop: 12 }}>{submitButton}</div>
       </form>
     </div>
   );
