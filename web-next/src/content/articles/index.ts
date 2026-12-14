@@ -42,10 +42,11 @@ import { article as endOfServiceGratuityArticle } from "./end-of-service-gratuit
 import { article as salaryDeductionsArticle } from "./salary-deductions-penalties-egypt";
 import { article as absenceFromWorkArticle } from "./absence-from-work-egypt-labor-law";
 import { article as experienceCertificateArticle } from "./experience-certificate-rights-egypt";
+import { article as pensionTypesArticle } from "./pension-types-egypt-social-insurance";
 
 // إضافة مقال جديد: اعمل ملف جديد في المجلد ده (انسخ cv-article.ts)، وضيف سطر import فوق
 // وسطر في المصفوفة تحت. الترتيب هنا مش مهم، المقالات بتتعرض الأحدث الأول حسب date.
-const allArticles: Article[] = [cvArticle, interviewArticle, fakeJobsArticle, jobSearchArticle, salaryArticle, jobAdArticle, first90DaysArticle, laborLawArticle, freshGraduatesArticle, socialInsuranceArticle, employmentContractArticle, careerChangeArticle, terminationRightsArticle, resignArticle, linkedinArticle, screeningArticle, onboardingArticle, overtimeArticle, employerObligationsArticle, leaveRightsArticle, endingEmploymentArticle, salesCsInterviewArticle, applicationMessageArticle, fairSalaryArticle, factoryJobsArticle, flexibleWorkArticle, minimumWageArticle, payslipArticle, noticePeriodArticle, insurancePrintArticle, accountantInterviewArticle, factoryInterviewArticle, hrInterviewArticle, oshDecreeArticle, workingWomenArticle, kaabAmalArticle, annualRaiseArticle, laborCourtsArticle, workInjuryArticle, endOfServiceGratuityArticle, salaryDeductionsArticle, absenceFromWorkArticle, experienceCertificateArticle];
+const allArticles: Article[] = [cvArticle, interviewArticle, fakeJobsArticle, jobSearchArticle, salaryArticle, jobAdArticle, first90DaysArticle, laborLawArticle, freshGraduatesArticle, socialInsuranceArticle, employmentContractArticle, careerChangeArticle, terminationRightsArticle, resignArticle, linkedinArticle, screeningArticle, onboardingArticle, overtimeArticle, employerObligationsArticle, leaveRightsArticle, endingEmploymentArticle, salesCsInterviewArticle, applicationMessageArticle, fairSalaryArticle, factoryJobsArticle, flexibleWorkArticle, minimumWageArticle, payslipArticle, noticePeriodArticle, insurancePrintArticle, accountantInterviewArticle, factoryInterviewArticle, hrInterviewArticle, oshDecreeArticle, workingWomenArticle, kaabAmalArticle, annualRaiseArticle, laborCourtsArticle, workInjuryArticle, endOfServiceGratuityArticle, salaryDeductionsArticle, absenceFromWorkArticle, experienceCertificateArticle, pensionTypesArticle];
 
 const slugs = new Set<string>();
 for (const a of allArticles) {
