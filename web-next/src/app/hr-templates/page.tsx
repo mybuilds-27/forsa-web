@@ -35,6 +35,27 @@ const breadcrumbJsonLd = {
   ],
 };
 
+// كارت كشف المرتبات (ملفات الـExcel مكانها في /tools/salary-calculator) جوه شبكة النماذج نفسها عشان صندوق البحث
+// يلاقيه (ListSearch بيفلتر أي عنصر عليه data-search جوه القايمة). نفس ألوان صندوق أكواد المهن (9cb556f) عشان
+// يبان إنه أداة مش نموذج. الكلمات الزيادة في البحث (اكسيل، راتب، رواتب) مش مكتوبة في الوصف.
+const SALARY_CARD_TITLE = "كشف المرتبات والحضور وحاسبة المرتب (Excel)";
+const SALARY_CARD_DESCRIPTION =
+  "ملف Excel لكشف مرتبات حتى 100 موظف يشمل الحضور اليومي والإضافي والغياب والجزاءات، ويحسب التأمينات والضريبة وصافي الأجر وتكلفة صاحب العمل، بالإضافة إلى حاسبة المرتب من الإجمالي إلى الصافي والعكس.";
+const salaryCardStyle: React.CSSProperties = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 8,
+  height: "100%",
+  boxSizing: "border-box",
+  padding: "14px 16px",
+  background: "#F8F6F0",
+  border: "1px solid #14213D1F",
+  borderRadius: 10,
+  color: "#14213D",
+  lineHeight: 1.8,
+  textDecoration: "none",
+};
+
 export default function HrTemplatesPage() {
   return (
     <div dir="rtl" style={{ maxWidth: 800, margin: "0 auto", padding: "40px 20px" }}>
@@ -70,6 +91,14 @@ export default function HrTemplatesPage() {
           emptyText="لا توجد نتائج. جرّب كلمة أخرى."
         >
           <div style={articleGridStyle}>
+            <Link
+              href="/tools/salary-calculator"
+              data-search={listSearchText(SALARY_CARD_TITLE, SALARY_CARD_DESCRIPTION, "اكسيل راتب رواتب")}
+              style={salaryCardStyle}
+            >
+              <h3 style={{ fontSize: 16, fontWeight: 800, color: "#14213D", margin: 0, lineHeight: 1.6 }}>{SALARY_CARD_TITLE}</h3>
+              <p style={{ fontSize: 13.5, color: "#4A5568", lineHeight: 1.8, margin: 0 }}>{SALARY_CARD_DESCRIPTION}</p>
+            </Link>
             {hrTemplates.map((t) => (
               <HrTemplateCard key={t.slug} template={t} searchText={listSearchText(t.title, t.description)} />
             ))}
