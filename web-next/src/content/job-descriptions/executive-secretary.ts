@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز للسكرتير التنفيذي أو المساعد الإداري للمدير، يشمل إدارة المواعيد والمراسلات ومحاضر الاجتماعات والأرشيف، مع المهام بنسب الوقت ومؤشرات الأداء والمؤهلات والجدارات وأسئلة المقابلة، جاهز للنسخ والتحميل كملف Word.",
   department: "الإدارة والسكرتارية",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["common-interview-questions", "how-to-write-a-job-ad", "how-to-set-fair-salary-small-business"],
   body: `
 السكرتير التنفيذي أو المساعد الإداري هو من ينظم وقت المدير ومكتبه: يدير مواعيده، ويرتب اجتماعاته ويكتب محاضرها، ويصيغ المراسلات ويتابع الردود عليها، ويحفظ المستندات بحيث تُستخرج في دقيقة. وفي المنشآت الصغيرة يتولى أيضًا مهام إدارية عامة مثل متابعة مستلزمات المكتب والتعامل مع الزوار. ومع أن الوظيفة تبدو بسيطة من الخارج، فإن السكرتير الجيد يوفر على المدير ساعات كل أسبوع، ويمنع مواعيد ومهامًا كثيرة من الضياع. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل.
@@ -47,6 +47,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** مع إقرار السرية.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Executive Secretary Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة السكرتير التنفيذي (Executive Secretary) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -130,4 +134,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: EXECUTIVE SECRETARY
+
+Basic Information
+| Job Title | Executive Secretary | Job Code | [Code, if any] |
+| Department | [General Manager's Office or Department] | Section | Secretariat |
+| Job Level | Specialist | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | General Manager, or the manager he / she supports |
+| Direct Reports | None, or the Receptionist and office assistants |
+| Backup During Absence | An Administrative Secretary or a person assigned by the direct manager |
+| Acts as Backup For | Other departments' secretaries when needed |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Department Managers | Organize meetings and follow up on decisions and correspondence |
+| Internal | HR and Administration | Bookings, supplies and visitor procedures |
+| External | Clients and Government Bodies | Correspondence and scheduling appointments |
+| External | Hotels and Travel Agencies | Travel and accommodation bookings for the manager |
+
+Job Purpose: Organize the manager's time and office, and manage appointments, correspondence, meetings and documents accurately and confidentially, so the manager can focus on core work and decisions are followed through to implementation.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Manages the manager's calendar, arranges meetings and sends invitations and reminders | 25% |
+| 2 | Drafts correspondence, letters and reports, logs incoming and outgoing mail and follows up on replies | 20% |
+| 3 | Attends meetings, takes minutes and follows up on implementing decisions with those responsible | 20% |
+| 4 | Organizes the paper and electronic archive and keeps documents confidential | 15% |
+| 5 | Receives visitors and calls for the manager, and coordinates bookings and travel | 15% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Scheduling conflicts or missed appointments | [e.g. zero] |
+| Sending meeting minutes | [e.g. within one working day of the meeting] |
+| Logging and routing incoming correspondence | [e.g. on the same day] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | University degree | Bachelor of Commerce, Arts or Business Administration |
+| Experience | 2 years in secretarial work | 3 to 5 years as an executive secretary |
+| Languages | Arabic with sound drafting, and English at a good level | Fluent written and spoken English |
+| Computer Skills | Word, Excel and email | PowerPoint and calendar management tools |
+| Licenses or Certificates | None | A course in executive secretarial work or office management |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Confidentiality and trustworthiness | Advanced |
+| Core | Organization and attention to detail | Advanced |
+| Technical | Drafting and formal correspondence | Advanced |
+| Technical | Calendar management and archiving | Intermediate |
+| Managerial | Setting priorities and follow-up | Intermediate |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Occasional flexibility in working hours depending on the manager's commitments
+Authority: Schedules appointments within the priorities set by the manager; cannot respond on the manager's behalf on decisions without delegation
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

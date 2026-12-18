@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لأخصائي المرتبات (Payroll)، يشمل حساب المرتبات من الإجمالي إلى الصافي والتأمينات وضريبة كسب العمل والاستقطاعات، مع المهام بنسب الوقت ومؤشرات الأداء والمؤهلات والجدارات وأسئلة المقابلة، جاهز للتحميل كملف Word.",
   department: "الموارد البشرية",
   date: "2026-11-28",
-  updatedAt: "2026-11-30",
+  updatedAt: "2026-12-18",
   relatedArticles: ["hr-interview-questions", "overtime-pay-egypt-labor-law", "social-insurance-rights"],
   body: `
 أخصائي المرتبات هو المسؤول عن أن يحصل كل موظف على مرتبه الصحيح في موعده: يجمع بيانات الحضور والإجازات والساعات الإضافية والجزاءات، ويحسب المرتب من الإجمالي إلى الصافي، ويطبق التأمينات الاجتماعية وضريبة كسب العمل، ويعد كشوف التحويل للبنك، ويسلم القيود للحسابات. ولا توجد وظيفة يشعر بأخطائها كل الموظفين في اليوم نفسه مثل هذه الوظيفة، ولذلك تُقاس أولًا بالدقة والالتزام بالموعد. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لدورة المرتبات الشهرية.
@@ -47,6 +47,10 @@ export const jobDescription: JobDescription = {
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description). ولوصف الوظيفة الأشمل في الموارد البشرية، راجع [الوصف الوظيفي لأخصائي الموارد البشرية](/job-descriptions/hr-specialist).
 
 وعند تسجيل الموظفين الجدد في التأمينات، تجد كود كل مهنة في المنظومة الجديدة في [أداة أكواد المهن في التأمينات](/tools/insurance-occupation-codes).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Payroll Specialist Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة أخصائي المرتبات (Payroll Specialist) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -132,4 +136,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: PAYROLL SPECIALIST
+
+Basic Information
+| Job Title | Payroll Specialist | Job Code | [Code, if any] |
+| Department | Human Resources | Section | Payroll |
+| Job Level | Specialist | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | HR Manager, or Finance Manager in some companies |
+| Direct Reports | None |
+| Backup During Absence | An HR Specialist assigned by the direct manager |
+| Acts as Backup For | Personnel Affairs Specialist in social insurance procedures during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Department Managers | Receive overtime, penalty and leave data |
+| Internal | Accounts | Submit payroll entries and follow up on social insurance and tax payments |
+| External | Bank | Salary transfer sheets |
+| External | Social Insurance and Tax Authority | Monthly social insurance contributions and withheld taxes |
+
+Job Purpose: Calculate and pay employees' salaries accurately and on time, and apply social insurance, taxes and deductions in line with the law and company regulations, while maintaining the confidentiality of payroll data.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Collects and reviews monthly payroll inputs: attendance, leave, overtime, penalties and advances | 25% |
+| 2 | Calculates salaries from gross to net, applying social insurance and salary income tax | 30% |
+| 3 | Compares the payroll sheet with the previous month and explains variances before approval | 10% |
+| 4 | Prepares bank transfer sheets and employee payslips, and submits payroll entries to Accounts | 15% |
+| 5 | Updates employee data in the payroll system and answers employees' payroll inquiries | 15% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Salaries requiring correction after payment | [e.g. less than 0.5%] |
+| Salaries paid on time | [e.g. 100% on the scheduled day] |
+| Social insurance or tax penalties due to delay | [e.g. zero] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Bachelor of Commerce | Bachelor of Commerce with an HR diploma |
+| Experience | 2 years in payroll or accounting | 3 to 5 years in payroll |
+| Languages | Arabic | English, intermediate level |
+| Computer Skills | Advanced Excel | A payroll or HR system |
+| Licenses or Certificates | None | A course in social insurance and salary income tax |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Data confidentiality | Advanced |
+| Core | Accuracy and meeting deadlines | Advanced |
+| Technical | Social insurance and salary income tax | Advanced |
+| Technical | Excel and payroll formulas | Advanced |
+| Managerial | Handling employee inquiries calmly and clearly | Intermediate |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Heavy workload in the days before the payroll date
+Authority: Calculates salaries and prepares payroll sheets; does not approve payment or change any employee's pay without an approved decision
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

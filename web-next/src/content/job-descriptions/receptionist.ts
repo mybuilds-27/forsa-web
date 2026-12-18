@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لموظف الاستقبال في الشركات والمكاتب، يشمل استقبال الزوار والرد على المكالمات وتنظيم البريد وقاعات الاجتماعات، مع المهام بنسب الوقت ومؤشرات الأداء والمؤهلات والجدارات وأسئلة المقابلة، جاهز للنسخ والتحميل كملف Word.",
   department: "الإدارة والسكرتارية",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["common-interview-questions", "how-to-write-a-job-ad", "how-to-set-fair-salary-small-business"],
   body: `
 موظف الاستقبال هو أول شخص يقابله أي زائر أو عميل أو مرشح لوظيفة، وأول صوت يسمعه من يتصل بالشركة. ومن هذه الدقيقة الأولى يتكون انطباع عن المنشأة كلها: هل هي منظمة؟ وهل تحترم وقت زوارها؟ ولذلك فإن الوظيفة، رغم بساطتها الظاهرة، تحتاج إلى لباقة وتنظيم وقدرة على التعامل مع أكثر من شيء في الوقت نفسه. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم ما يميز الوظيفة.
@@ -44,6 +44,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** ووقّع الموظف عليه بالعلم.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Receptionist Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة موظف الاستقبال (Receptionist) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -127,4 +131,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: RECEPTIONIST
+
+Basic Information
+| Job Title | Receptionist | Job Code | [Code, if any] |
+| Department | Administration | Section | Reception |
+| Job Level | Officer | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Administration Officer, or Office Manager |
+| Direct Reports | None |
+| Backup During Absence | Administrative Secretary or another receptionist |
+| Acts as Backup For | Administrative Secretary in simple tasks during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | All Departments | Direct visitors and calls, and deliver messages and mail |
+| Internal | Security | Coordinate visitor entry and passes |
+| External | Visitors, Clients and Candidates | Reception, guidance and hospitality |
+| External | Mail and Courier Companies | Receive and send correspondence and parcels |
+
+Job Purpose: Present a professional and welcoming image of the company to every visitor and caller, direct them quickly and accurately, and organize mail, meeting rooms and the visitor log.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Receives and registers visitors, verifies their appointments and directs them to the right person | 30% |
+| 2 | Answers general calls and transfers them, or takes messages and delivers them | 30% |
+| 3 | Receives, logs and distributes mail and parcels, and sends outgoing correspondence | 15% |
+| 4 | Manages meeting room bookings, prepares the rooms and follows up on hospitality | 10% |
+| 5 | Keeps the reception area clean and organized, and reports any needs | 10% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Calls answered before the fourth ring | [e.g. 90% or more] |
+| Messages not delivered | [e.g. zero] |
+| Meeting room booking conflicts | [e.g. zero] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Intermediate qualification (diploma) | University degree |
+| Experience | Not required | 1 year in reception or customer service |
+| Languages | Arabic with clear pronunciation | English, good level |
+| Computer Skills | Email and Word | Excel and room booking systems |
+| Licenses or Certificates | None | A course in professional etiquette or customer service |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Courtesy and professional appearance | Advanced |
+| Core | Punctuality | Advanced |
+| Technical | Phone communication and message taking | Intermediate |
+| Technical | Organizing logs and bookings | Intermediate |
+| Managerial | Handling several tasks at the same time | Intermediate |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Must be present at the reception area throughout working hours, with cover arranged during breaks
+Authority: Admits visitors after verifying their appointments; may not share information about employees or the company beyond what is permitted
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

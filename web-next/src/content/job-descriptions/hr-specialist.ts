@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لأخصائي الموارد البشرية (HR Generalist)، يشمل التوظيف وشئون العاملين والتأمينات والمرتبات وتطبيق لائحة العمل، مع المهام بنسب الوقت ومؤشرات قياس الأداء والمؤهلات والجدارات وأسئلة مقترحة للمقابلة، جاهز للتحميل كملف Word.",
   department: "الموارد البشرية",
   date: "2026-11-28",
-  updatedAt: "2026-11-30",
+  updatedAt: "2026-12-18",
   relatedArticles: ["hr-interview-questions", "employer-obligations-egypt-labor-law", "ending-employment-employer-guide"],
   body: `
 أخصائي الموارد البشرية في المنشآت الصغيرة والمتوسطة يكون غالبًا مسؤولًا عن كل ما يخص الموظف من أول يوم إلى آخر يوم: التوظيف، وأوراق التعيين، والتأمينات، والإجازات، والحضور والانصراف، والمرتبات، وتطبيق لائحة الجزاءات، وإجراءات انتهاء الخدمة. وهذا ما يسمى أحيانًا HR Generalist، على عكس الشركات الكبيرة التي يتخصص فيها كل موظف في جزء واحد. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم ما يميز الوظيفة وكيف تقيس أداء شاغلها.
@@ -47,6 +47,10 @@ export const jobDescription: JobDescription = {
 - **نسبة إتمام فترة الاختبار:** الموظفون الجدد الذين أتموا فترة الاختبار بنجاح ÷ إجمالي المعينين.
 - **دقة المرتبات:** عدد الأخطاء أو التصحيحات في كشوف المرتبات الشهرية، والمستهدف صفر.
 - **معدل دوران الموظفين:** عدد من تركوا العمل ÷ متوسط عدد الموظفين × 100. فإذا ترك 6 موظفين خلال السنة ومتوسط العدد 60، يكون المعدل 10%.
+
+## النسخة الإنجليزية من الوصف الوظيفي (HR Specialist Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة أخصائي الموارد البشرية (HR Specialist) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -132,4 +136,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: HR SPECIALIST
+
+Basic Information
+| Job Title | HR Specialist | Job Code | [Code, if any] |
+| Department | Human Resources | Section | Human Resources |
+| Job Level | Specialist | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | HR Manager, or General Manager in small companies |
+| Direct Reports | None, or an HR Assistant |
+| Backup During Absence | A person assigned by the direct manager |
+| Acts as Backup For | HR Manager in day-to-day procedures during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Department Managers | Hiring needs, performance appraisals, violations and leave |
+| Internal | Accounts | Submit and review payroll data and deductions |
+| External | Social Insurance Office | Register employees, end their subscriptions and update their data |
+| External | Job Sites and Candidates | Post job ads and communicate with applicants |
+
+Job Purpose: Carry out HR procedures from hiring to end of service accurately and in line with the law and company regulations, in order to safeguard employees' rights, protect the company and support managers in managing their teams.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Carries out recruitment: advertising, screening, coordinating interviews and issuing job offers | 25% |
+| 2 | Prepares new employees' files and contracts, registers them with social insurance and ends the subscription of leavers | 20% |
+| 3 | Monitors attendance, leave and leave balances, and prepares monthly payroll data | 20% |
+| 4 | Applies the disciplinary regulations: preparing violation notices, investigations and absence warnings | 10% |
+| 5 | Coordinates annual appraisals and probation reviews, and follows up on training needs | 15% |
+| 6 | Carries out end-of-service procedures and performs any other related tasks assigned by the direct manager | 10% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Average time to fill a vacancy | [e.g. 30 days for non-supervisory jobs] |
+| Errors in monthly payroll sheets | [e.g. zero] |
+| Registration of new employees with social insurance | [e.g. 100% within the legal period] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | University degree | A diploma in Human Resources |
+| Experience | 1 year in Human Resources | 2 to 4 years as an HR generalist |
+| Languages | Arabic, and English at a basic level | English, good level |
+| Computer Skills | Excel, intermediate level | Advanced Excel and an HR or payroll system |
+| Licenses or Certificates | None | A course in labor law and social insurance |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Integrity and confidentiality of employee data | Advanced |
+| Core | Communication and interpersonal skills | Advanced |
+| Technical | Labor law and social insurance | Intermediate |
+| Technical | Payroll, attendance and leave | Intermediate |
+| Managerial | Time management and following procedures through to completion | Intermediate |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Higher workload during payroll preparation and the annual appraisal period
+Authority: Prepares procedures and proposes decisions; does not approve hiring, disciplinary penalties or terminations, and refers them to the direct manager
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };
