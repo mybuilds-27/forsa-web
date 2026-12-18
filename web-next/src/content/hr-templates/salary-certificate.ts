@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج شهادة مرتب (مفردات مرتب) للبنك Word",
   description: "نموذج شهادة مرتب أو مفردات مرتب للبنك والجهات الرسمية، جاهز للطباعة والتحميل Word، يوضح الأجر الأساسي والبدلات والإجمالي والاستقطاعات والصافي.",
   date: "2026-11-16",
-  updatedAt: "2026-11-21",
+  updatedAt: "2026-12-18",
   relatedArticles: ["minimum-wage-private-sector-egypt", "employer-obligations-egypt-labor-law", "how-to-set-fair-salary-small-business"],
   body: `
 شهادة التعريف بالمرتب، أو مفردات المرتب كما يسميها كثيرون، من أكثر المستندات التي يطلبها الموظفون من إدارة الموارد البشرية. يحتاجها الموظف لفتح حساب بنكي، أو طلب قرض أو بطاقة ائتمان، أو استخراج تأشيرة سفر، أو تقديمها لمالك سكن أو لمدرسة الأبناء. ومع ذلك تكتبها كثير من المنشآت الصغيرة بشكل مختلف في كل مرة، فتأتي ناقصة أحيانًا وترفضها الجهة الطالبة. يقدم هذا الدليل نموذجًا ثابتًا يمكن استخدامه في كل مرة، مع شرح ما يجب أن تتضمنه الشهادة.
@@ -61,6 +61,12 @@ export const hrTemplate: HrTemplate = {
 - كتابة أرقام لا تطابق كشف المرتب أو بيانات التأمينات.
 - إرسال الشهادة لجهة خارجية دون طلب مكتوب من الموظف.
 
+## النسخة الإنجليزية من شهادة المرتب (Salary Certificate)
+
+تطلب السفارات عند التقديم على التأشيرة، وكثير من البنوك والجهات الأجنبية، شهادة المرتب باللغة الإنجليزية. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس الجدول والبنود، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+احرص على أن تكون الأرقام في النسختين متطابقة، وأن يُكتب اسم الموظف كما هو في جواز السفر إذا كانت الشهادة ستُقدَّم إلى سفارة، وأن تُوقَّع الشهادة وتُختم من المسؤول المختص.
+
 ## أسئلة شائعة
 
 **هل يجوز تحصيل رسوم مقابل الشهادة؟**
@@ -111,4 +117,40 @@ export const hrTemplate: HrTemplate = {
 التوقيع: ....................
 ختم المنشأة
 للتحقق: [رقم هاتف إدارة الموارد البشرية]`,
+  templateEn: `SALARY CERTIFICATE
+
+Date: [Issue Date]
+Ref. No.: [Reference number, if any]
+
+To: [Bank or Authority Name / To Whom It May Concern]
+
+[Company Name as per Commercial Register], located at [Address], hereby certifies that the employee whose details are shown below is employed by the company:
+
+| Name | [Name as per National ID] |
+| National ID No. | [National ID Number] |
+| Job Title | [Job Title] |
+| Department | [Department Name] |
+| Joining Date | [Joining Date] to date |
+| Contract Type | ( ) Indefinite term   ( ) Fixed term until: [Date] |
+
+and receives a monthly salary as follows:
+| Item | Amount (EGP) |
+|---|---|
+| Basic Salary | [Amount] |
+| Fixed Allowances | [Amount] |
+| Fixed Incentives or Commissions (if any) | [Amount] |
+| Total Monthly Salary | [Amount in figures] ([Amount in words]) |
+| Less: Employee Social Insurance Share | [Amount] |
+| Less: Income Tax | [Amount] |
+| Net Monthly Salary | [Amount in figures] ([Amount in words]) |
+
+Payment Method: ( ) Bank transfer to: [Bank Name]   ( ) Cash
+
+This certificate has been issued upon his / her request for submission to the above-mentioned party, without any liability on the company towards third parties.
+
+Name: [Authorized Signatory Name]
+Position: [HR Manager / Finance Manager]
+Signature: ....................
+Company Stamp
+For verification: [HR Department Phone Number]`,
 };

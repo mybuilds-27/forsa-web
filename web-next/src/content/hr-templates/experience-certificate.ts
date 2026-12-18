@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج شهادة خبرة عمل جاهز (Word) مع طريقة كتابتها",
   description: "شكل شهادة الخبرة الصحيح ونموذج جاهز للطباعة والتحميل Word، بالبيانات التي يجب أن تتضمنها والأخطاء الشائعة عند كتابتها، وفق قانون العمل الجديد رقم 14 لسنة 2025.",
   date: "2026-11-14",
-  updatedAt: "2026-11-14",
+  updatedAt: "2026-12-18",
   relatedArticles: ["ending-employment-employer-guide", "employer-obligations-egypt-labor-law"],
   body: `
 شهادة الخبرة من أكثر المستندات التي يطلبها الموظفون من أصحاب العمل، سواء أثناء العمل للتقديم على فرصة أخرى أو استكمال دراسة، أو عند انتهاء علاقة العمل. وقد جعلها قانون العمل حقًا للعامل والتزامًا على صاحب العمل، وحدد بياناتها الأساسية والمدة التي يجب أن تُسلَّم خلالها. يقدم هذا الدليل نموذجًا جاهزًا، مع شرح لما يجب أن تتضمنه الشهادة وكيف تُكتب بشكل صحيح.
@@ -57,6 +57,12 @@ export const hrTemplate: HrTemplate = {
 - أخطاء في الاسم أو رقم البطاقة أو التواريخ، قد تجعل الشهادة غير مقبولة لدى جهة أخرى.
 - استخدام ألفاظ عامة لا تصف العمل، مثل كان يعمل لدينا، دون ذكر المسمى أو المهام.
 
+## النسخة الإنجليزية من شهادة الخبرة (Experience Certificate)
+
+بعض الجهات تطلب شهادة الخبرة باللغة الإنجليزية، مثل الشركات متعددة الجنسيات، وجهات العمل خارج مصر، والسفارات، وبرامج المنح الدراسية. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس البيانات، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+ويُنصح بأن تكون البيانات في النسختين متطابقة تمامًا، خاصة اسم الموظف كما هو مكتوب في جواز السفر، والتواريخ، والمسمى الوظيفي. وإذا كانت الشهادة ستُقدَّم إلى جهة حكومية داخل مصر، فالأصل أن تُقدَّم النسخة العربية.
+
 ## أسئلة شائعة
 
 **هل يجوز رفض إعطاء شهادة خبرة لموظف ترك العمل بشكل غير ودي؟**
@@ -106,4 +112,31 @@ export const hrTemplate: HrTemplate = {
 التوقيع: ....................
 
 ختم المنشأة`,
+  templateEn: `EXPERIENCE CERTIFICATE
+
+[Company Name], located at [Company Address],
+hereby certifies that Mr. / Ms. [Full Name]
+National ID No.: [National ID Number]
+
+has worked with us as [Job Title] in the [Department Name] Department,
+during the period from [Joining Date] to [End Date / and is still employed with us to date].
+
+His / Her main responsibilities included:
+- [First responsibility]
+- [Second responsibility]
+- [Third responsibility]
+
+[Upon end of employment: He / She received the following benefits: [Benefits, e.g. medical insurance or transportation allowance]]
+[Only at the employee's request: His / Her last total monthly salary was EGP [Amount].]
+[Only at the employee's request: Reason for end of employment: [Reason].]
+
+This certificate has been issued upon his / her request, without any liability on the company towards third parties.
+
+Issued on: [Date]
+
+Name: [Authorized Signatory Name]
+Position: [General Manager / HR Manager]
+Signature: ....................
+
+Company Stamp`,
 };
