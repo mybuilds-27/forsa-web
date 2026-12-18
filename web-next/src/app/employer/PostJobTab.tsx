@@ -1126,21 +1126,24 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
           </div>
         )}
 
-        <p
+        <div
+          role="note"
           style={{
             marginTop: 20,
             marginBottom: 0,
-            padding: "10px 12px",
-            border: "1px solid #14213D1F",
+            padding: "12px 14px",
+            background: "#FFF5F5",
+            border: "1px solid #FEB2B2",
+            borderInlineStart: "4px solid #C53030",
             borderRadius: 8,
-            fontSize: 12.5,
-            color: "#4A5568",
-            lineHeight: 1.8,
           }}
         >
-          <strong>تنبيه:</strong> يُمنع طلب أي رسوم أو مبالغ مالية من المتقدمين تحت أي مسمى، مثل رسوم الملف أو التدريب أو
-          الكشف الطبي أو الزي أو التسجيل. وفي حال ثبوت ذلك يُحظر الحساب نهائيًا.
-        </p>
+          <div style={{ fontWeight: 700, color: "#C53030", fontSize: 15 }}>تنبيه مهم</div>
+          <div style={{ fontSize: 14, color: "#2D3748", lineHeight: 1.8 }}>
+            يُمنع طلب أي رسوم أو مبالغ مالية من المتقدمين تحت أي مسمى، مثل رسوم الملف أو التدريب أو الكشف الطبي أو
+            الزي أو التسجيل. وفي حال ثبوت ذلك <strong>يُحظر الحساب نهائيًا</strong>.
+          </div>
+        </div>
 
         <div style={{ marginTop: 12 }}>{submitButton}</div>
       </form>
