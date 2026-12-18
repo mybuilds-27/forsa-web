@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لأمين المخزن، يشمل استلام وصرف الأصناف والجرد ومتابعة حد الطلب، مع المهام بنسب الوقت ومؤشرات قياس الأداء والمؤهلات والجدارات وأسئلة مقترحة للمقابلة، جاهز للنسخ والتعديل والتحميل كملف Word.",
   department: "المخازن والمشتريات",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["factory-jobs-industrial-zones-egypt", "how-to-write-a-job-ad", "how-to-set-fair-salary-small-business"],
   body: `
 أمين المخزن هو المسؤول عن كل صنف يدخل المخزن أو يخرج منه: يستلم البضاعة ويطابقها مع أمر الشراء، ويصرفها بإذن معتمد، ويحافظ عليها من التلف والضياع، ويضمن أن الرصيد الفعلي على الرف هو نفسه الرصيد في الدفاتر أو على النظام. وأي فرق بين الرصيدين يعني خسارة مباشرة للمنشأة، أو توقف الإنتاج والمبيعات بسبب صنف كان يُظن أنه موجود. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم ما يميز الوظيفة وكيف تقيس أداء شاغلها.
@@ -46,6 +46,10 @@ export const jobDescription: JobDescription = {
 ## المسار الوظيفي
 
 يبدأ كثيرون كمساعد أمين مخزن أو عامل مخزن، ثم أمين مخزن، ثم مشرف مخازن أو رئيس مخازن، ومنها إلى مدير مخازن أو لوجستيات في الشركات الأكبر. ومن المهارات التي تسرّع هذا التدرج: إتقان Excel أو برامج المخازن، وفهم طرق تسعير المخزون، والقدرة على قيادة فريق عمال المخزن.
+
+## النسخة الإنجليزية من الوصف الوظيفي (Storekeeper Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والمصانع التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة أمين المخزن (Storekeeper) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -129,4 +133,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: STOREKEEPER
+
+Basic Information
+| Job Title | Storekeeper | Job Code | [Code, if any] |
+| Department | Supply Chain or Finance | Section | Warehouses |
+| Job Level | Storekeeper | Work Location | [Warehouse Name and Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Warehouse Head, or Purchasing Manager or Chief Accountant in small companies |
+| Direct Reports | Warehouse workers |
+| Backup During Absence | Assistant Storekeeper, or a person assigned by the direct manager |
+| Acts as Backup For | Another storekeeper during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Purchasing | Follow up on orders, reorder levels and receiving issues |
+| Internal | Production or Sales | Issue required items against approved issue vouchers |
+| Internal | Accounts | Send vouchers and reconcile balances and stock counts |
+| External | Suppliers and Transport Companies | Receive shipments and match them with documents |
+
+Job Purpose: Receive, store and issue items according to documented procedures, protect them from damage and loss, and ensure physical stock matches book balances, so that items are available when needed.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Receives incoming items, matches them with the purchase order and specifications, and issues the goods received note | 25% |
+| 2 | Issues items only against approved issue vouchers, and records every movement on time | 25% |
+| 3 | Organizes the warehouse, arranges and labels items, and applies storage and safety rules | 15% |
+| 4 | Monitors item balances and reorder levels, and notifies Purchasing before key items run out | 10% |
+| 5 | Takes part in periodic and annual stock counts, and prepares reports on differences and their causes | 15% |
+| 6 | Supervises warehouse workers and performs any other related tasks assigned by the direct manager | 10% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Stock count accuracy (matching items ÷ counted items) | [e.g. 98% or more] |
+| Value of count differences as % of inventory value | [e.g. less than 0.5%] |
+| Stock-outs of key items | [e.g. zero] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Intermediate qualification (diploma) | Bachelor of Commerce |
+| Experience | 1 year in warehouses | 2 to 4 years as a storekeeper |
+| Languages | Arabic | Reading item names in English |
+| Computer Skills | Excel, basic level | A warehouse or ERP system |
+| Licenses or Certificates | None | A forklift license or a warehouse safety course |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Honesty and safeguarding entrusted stock | Advanced |
+| Core | Accuracy and organization | Advanced |
+| Technical | Warehouse documentary cycle and stock counting | Intermediate |
+| Technical | Storage and safety rules | Intermediate |
+| Managerial | Directing warehouse workers and assigning work | Basic |
+
+Work Environment: ( ) Office   ( ) Field   (✓) Factory or worksite   ( ) Shift work
+Special Conditions: Standing and moving most of the time, and working outside normal hours on stock count days when needed
+Authority: Receives and issues items only against approved vouchers; may not issue any item without authorization or adjust balances without an approved report
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

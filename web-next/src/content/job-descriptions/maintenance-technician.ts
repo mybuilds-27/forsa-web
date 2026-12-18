@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لفني الصيانة في المصانع والمنشآت، يشمل الصيانة الوقائية والإصلاح وأوامر الشغل وعزل مصادر الطاقة، مع المهام بنسب الوقت ومؤشرات الأداء مثل متوسط زمن الإصلاح، والمؤهلات والجدارات وأسئلة المقابلة، جاهز للتحميل كملف Word.",
   department: "الإنتاج والتشغيل",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["factory-worker-interview-questions", "overtime-pay-egypt-labor-law", "factory-jobs-industrial-zones-egypt"],
   body: `
 فني الصيانة هو المسؤول عن أن تبقى الماكينات والمعدات تعمل: يصلح الأعطال عند حدوثها، ويجري الصيانة الوقائية حتى لا تحدث من الأساس، ويسجل ما يفعله بحيث يُعرف تاريخ كل ماكينة. وفي المصنع، كل ساعة توقف تعني إنتاجًا ضائعًا، ولذلك يُقاس فني الصيانة بسرعة إعادة الماكينة للعمل، وبقلة تكرار الأعطال نفسها، وقبل ذلك كله بالعمل بأمان. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأنواع الصيانة ومؤشرات أدائها.
@@ -45,6 +45,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** ووقّع الموظف عليه بالعلم.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Maintenance Technician Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والمصانع التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة فني الصيانة (Maintenance Technician) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -128,4 +132,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: MAINTENANCE TECHNICIAN
+
+Basic Information
+| Job Title | Maintenance Technician | Job Code | [Code, if any] |
+| Department | Maintenance | Section | [Mechanical or Electrical] |
+| Job Level | Technician | Work Location | [Factory or Site] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Maintenance Supervisor or Maintenance Engineer |
+| Direct Reports | Assistant Technician |
+| Backup During Absence | Another maintenance technician on the shift |
+| Acts as Backup For | Technicians on other shifts when needed |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Production | Receive breakdown reports and coordinate preventive maintenance schedules |
+| Internal | Warehouses | Withdraw spare parts and consumables |
+| Internal | Safety | Comply with safe work procedures |
+| External | Suppliers and Agents | Technical support for machines and special spare parts |
+
+Job Purpose: Keep machines and equipment ready for operation by carrying out preventive maintenance on schedule and repairing breakdowns quickly and to a high standard, with full compliance with safety procedures and documentation of all work.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Responds to breakdown reports, diagnoses and repairs faults, and returns the machine to operation after confirming it is safe | 35% |
+| 2 | Carries out preventive maintenance according to the approved schedule | 25% |
+| 3 | Applies energy isolation and lockout/tagout (LOTO) procedures before any work | 10% |
+| 4 | Records every breakdown, repair and spare part used in the work order or machine log | 15% |
+| 5 | Monitors critical spare parts stock, reports needs, and takes care of tools and equipment | 10% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Mean Time To Repair (MTTR) | [e.g. less than 2 hours] |
+| Compliance with the preventive maintenance plan | [e.g. 95% or more] |
+| Work injuries during maintenance | [e.g. zero] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Industrial secondary diploma | Industrial technical institute |
+| Experience | 2 years in maintenance | 3 to 5 years in the same industry |
+| Languages | Arabic | Reading machine manuals in English |
+| Computer Skills | Not required | A maintenance management system or Excel at a basic level |
+| Licenses or Certificates | None | A course in industrial electricity or occupational safety |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Commitment to safety | Advanced |
+| Core | Honesty in taking care of tools and spare parts | Advanced |
+| Technical | Diagnosing mechanical or electrical faults | Advanced |
+| Technical | Reading technical drawings and manuals | Intermediate |
+| Managerial | Recording work and managing time | Basic |
+
+Work Environment: ( ) Office   ( ) Field   (✓) Factory or worksite   (✓) Shift work
+Special Conditions: Working with moving equipment and electricity, and being called in for urgent breakdowns according to company policy
+Authority: Stops the machine for repair after informing the production supervisor, and withdraws spare parts with approved authorization; may not modify machine design without the engineer's approval
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

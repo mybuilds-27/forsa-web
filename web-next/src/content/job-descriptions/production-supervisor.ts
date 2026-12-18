@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لمشرف الإنتاج في المصانع، يشمل تنفيذ خطة الإنتاج وإدارة عمال الوردية والجودة والسلامة، مع المهام بنسب الوقت ومؤشرات الأداء مثل الكفاءة الكلية للمعدات، والمؤهلات والجدارات وأسئلة المقابلة، جاهز للتحميل كملف Word.",
   department: "الإنتاج والتشغيل",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["factory-worker-interview-questions", "overtime-pay-egypt-labor-law", "factory-jobs-industrial-zones-egypt"],
   body: `
 مشرف الإنتاج هو حلقة الوصل بين خطة الإنتاج المكتوبة وما يحدث فعلًا على الخط: يوزع العمال على الماكينات، ويتابع الكميات والجودة طوال الوردية، ويتصرف عند توقف ماكينة أو غياب عامل أو نقص خامة، ويضمن أن يعمل الجميع بأمان. ونجاحه يظهر في ثلاثة أرقام: هل خرجت الكمية المطلوبة؟ وبالجودة المطلوبة؟ ودون إصابات؟ ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم مؤشرات الأداء وطريقة حسابها.
@@ -43,6 +43,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** ووقّع الموظف عليه بالعلم.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Production Supervisor Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والمصانع التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة مشرف الإنتاج (Production Supervisor) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -126,4 +130,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: PRODUCTION SUPERVISOR
+
+Basic Information
+| Job Title | Production Supervisor | Job Code | [Code, if any] |
+| Department | Production | Section | [Line or Hall Name] |
+| Job Level | Supervisor | Work Location | [Factory] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Production Section Head or Plant Manager |
+| Direct Reports | Production workers and machine operators on his / her shift |
+| Backup During Absence | Another shift supervisor, or the most senior operator assigned by the direct manager |
+| Acts as Backup For | Other shift supervisors during their absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Maintenance | Report breakdowns, follow up on repairs and the preventive maintenance schedule |
+| Internal | Quality | Product inspection and handling rejects |
+| Internal | Warehouses | Request raw materials and hand over finished goods |
+| Internal | Human Resources | Absence, leave, violations and worker training |
+
+Job Purpose: Execute the shift production plan in the required quantity and quality with minimum waste, while keeping workers and equipment safe and managing the shift team effectively.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Assigns workers to lines and machines and follows up on executing the shift plan | 30% |
+| 2 | Monitors quality during operation and coordinates with Quality to isolate defective products and address root causes | 15% |
+| 3 | Follows up on breakdowns with Maintenance and minimizes downtime | 15% |
+| 4 | Enforces safety instructions, ensures the use of PPE, and reports any incident | 15% |
+| 5 | Records production, downtime and scrap, and hands over and takes over the shift with a signed log | 15% |
+| 6 | Trains new workers, monitors attendance and discipline, and performs any other tasks assigned by the direct manager | 10% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Production plan achievement | [e.g. 98% or more] |
+| Scrap and reject rate | [e.g. less than 2%] |
+| Work injuries on the shift | [e.g. zero] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Industrial secondary diploma or technical qualification | Bachelor of Engineering or industrial technical institute |
+| Experience | 3 years in production, including 1 year in supervision | 5 years in the same industry |
+| Languages | Arabic | Reading technical terms in English |
+| Computer Skills | Excel, basic level | A production planning or ERP system |
+| Licenses or Certificates | None | A course in occupational health and safety |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Commitment to safety and discipline | Advanced |
+| Core | Working under pressure | Advanced |
+| Technical | Operating production lines and machine knowledge | Advanced |
+| Technical | Performance measurement and downtime root-cause analysis | Intermediate |
+| Managerial | Leading the workers' team and assigning work | Intermediate |
+
+Work Environment: ( ) Office   ( ) Field   (✓) Factory or worksite   (✓) Shift work
+Special Conditions: Standing and moving for most of the shift, with exposure to noise and heat depending on the industry
+Authority: May stop any unsafe machine or process and assign workers within the shift; proposes disciplinary penalties but does not sign them
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };
