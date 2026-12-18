@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لمسؤول المشتريات، يشمل طلب عروض الأسعار والمقارنة بينها وإصدار أوامر الشراء ومتابعة التوريد وتقييم الموردين، مع المهام بنسب الوقت ومؤشرات الأداء والمؤهلات والجدارات وأسئلة المقابلة، جاهز للتحميل كملف Word.",
   department: "المخازن والمشتريات",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["how-to-write-a-job-ad", "how-to-set-fair-salary-small-business", "employer-obligations-egypt-labor-law"],
   body: `
 مسؤول المشتريات هو من يحوّل احتياجات المنشأة إلى أصناف تصل في موعدها وبالجودة والسعر المناسبين: يستلم طلبات الشراء من الإدارات، ويطلب عروض الأسعار، ويقارن بينها، ويصدر أوامر الشراء، ويتابع التوريد حتى الاستلام. وتأثيره على التكلفة كبير: فكل نسبة يوفرها في سعر الشراء تنعكس مباشرة على ربح المنشأة، وكل تأخير في التوريد قد يوقف الإنتاج أو المبيعات. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لدورة الشراء ومؤشرات الأداء.
@@ -43,6 +43,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** مع إقرار تضارب المصالح.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Purchasing Officer Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة مسؤول المشتريات (Purchasing Officer) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -124,4 +128,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: PURCHASING OFFICER
+
+Basic Information
+| Job Title | Purchasing Officer | Job Code | [Code, if any] |
+| Department | Supply Chain | Section | Purchasing |
+| Job Level | Specialist | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Purchasing Manager, or General Manager in small companies |
+| Direct Reports | None |
+| Backup During Absence | A person assigned by the direct manager |
+| Acts as Backup For | Other purchasing officers during their absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Production and Requesting Departments | Understand needs, specifications and required dates |
+| Internal | Warehouses and Accounts | Follow up on receiving and submit purchasing documents for payment |
+| External | Existing Suppliers | Negotiate, follow up on deliveries and resolve issues |
+| External | New Suppliers | Request quotations and evaluate suppliers |
+
+Job Purpose: Provide the company's needs of raw materials and supplies at the right time, at the required quality and at the best total cost, through documented and transparent purchasing procedures.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Receives approved purchase requisitions and requests quotations from suppliers | 20% |
+| 2 | Compares offers technically and financially, and negotiates price, payment and delivery terms | 25% |
+| 3 | Issues purchase orders after approval and follows up on deliveries until receipt | 25% |
+| 4 | Resolves delivery issues and rejected items with suppliers, Warehouses and Quality | 10% |
+| 5 | Updates the supplier and price database and evaluates suppliers periodically | 15% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| On-time delivery rate | [e.g. 95% or more] |
+| Cost savings | [e.g. 3% annually on key items] |
+| Rejection rate at receipt | [e.g. less than 1%] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | University degree | Bachelor of Commerce or Engineering |
+| Experience | 2 years in purchasing | 3 to 5 years in the same industry |
+| Languages | Arabic, and English at an intermediate level | English, good level for correspondence |
+| Computer Skills | Excel, intermediate level | An ERP system |
+| Licenses or Certificates | None | A course in purchasing and supply chain management |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Integrity and transparency | Advanced |
+| Core | Compliance with procedures and deadlines | Advanced |
+| Technical | Negotiation and comparing offers | Advanced |
+| Technical | Knowledge of materials, market and suppliers | Intermediate |
+| Managerial | Coordination between departments and following up on priorities | Intermediate |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Visits to suppliers or markets when needed
+Authority: Issues purchase orders up to EGP [Amount] after the purchase requisition is approved; amounts above that are referred to the direct manager. Has no authority to receive goods or approve payment
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

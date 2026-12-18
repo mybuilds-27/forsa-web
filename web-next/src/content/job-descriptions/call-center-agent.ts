@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لموظف خدمة العملاء في الكول سنتر، يشمل الرد على المكالمات وحل الشكاوى وتسجيلها، مع المهام بنسب الوقت ومؤشرات الأداء مثل متوسط مدة المكالمة والحل من أول اتصال، والمؤهلات والجدارات وأسئلة المقابلة، جاهز للتحميل كملف Word.",
   department: "المبيعات وخدمة العملاء",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["sales-customer-service-interview-questions", "overtime-pay-egypt-labor-law", "how-to-write-a-job-ad"],
   body: `
 موظف خدمة العملاء في الكول سنتر هو أكثر شخص في المنشأة يتحدث مع العملاء يوميًا: يرد على الاستفسارات، ويستقبل الشكاوى، ويسجل الطلبات، ويحوّل ما لا يستطيع حله إلى الجهة المختصة. ومن مكالمة واحدة يكوّن العميل رأيه في الشركة كلها، ولذلك تُقاس هذه الوظيفة بالسرعة والجودة معًا: ألا ينتظر العميل طويلًا، وأن تُحل مشكلته من أول مرة، وأن ينهي المكالمة راضيًا. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم مؤشرات الأداء وطريقة حسابها.
@@ -38,6 +38,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** مع نظام الورديات ومعايير تقييم الجودة.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Customer Service Agent Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة موظف خدمة العملاء (كول سنتر) (Customer Service Agent) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -121,4 +125,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: CUSTOMER SERVICE AGENT (CALL CENTER)
+
+Basic Information
+| Job Title | Customer Service Agent | Job Code | [Code, if any] |
+| Department | Customer Service | Section | Call Center |
+| Job Level | Officer | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Shift Supervisor or Team Leader |
+| Direct Reports | None |
+| Backup During Absence | Any agent on the same shift |
+| Acts as Backup For | Shift colleagues according to the roster |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Technical and Operations Departments | Escalate complaints that need intervention and follow up on their resolution |
+| Internal | Quality | Review call evaluations and improvement plans |
+| External | Customers | Answer inquiries and receive complaints and requests |
+| External | Delivery Companies or Agents | Follow up on customer cases related to them |
+
+Job Purpose: Respond to customers quickly and politely, resolve their inquiries and complaints on the first contact wherever possible, and record every interaction accurately, in order to achieve customer satisfaction and protect the company's image.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Answers incoming customer calls and messages according to approved service scripts and procedures | 50% |
+| 2 | Logs every call, request and complaint in the system accurately, with a clear summary of the action taken | 15% |
+| 3 | Resolves issues within his / her authority, and escalates and follows up on those beyond it with the relevant party | 15% |
+| 4 | Calls customers to follow up on open complaints and inform them of the resolution | 10% |
+| 5 | Adheres to the shift schedule and takes part in training on new products and procedures | 5% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| First Contact Resolution (FCR) | [e.g. 75% or more] |
+| Customer Satisfaction (CSAT) | [e.g. 85% or more] |
+| Call quality score | [e.g. 90% or more] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Intermediate qualification (diploma) | University degree |
+| Experience | Not required | 1 year in customer service or a call center |
+| Languages | Fluent Arabic with clear pronunciation | English, good level |
+| Computer Skills | Acceptable typing speed | CRM systems |
+| Licenses or Certificates | None | A course in customer service or communication skills |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Patience and emotional control | Advanced |
+| Core | Punctuality and shift commitment | Advanced |
+| Technical | Listening and phone communication skills | Advanced |
+| Technical | Product and service procedure knowledge | Intermediate |
+| Managerial | Problem solving and decision-making within authority | Basic |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   (✓) Shift work
+Special Conditions: Working with a screen and headset for most of the shift, and on some holidays according to the schedule
+Authority: Offers the solutions approved in the service guide; cannot grant compensation or exceptions without the supervisor's approval
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لمندوب المبيعات الميداني، يشمل زيارة العملاء وفتح عملاء جدد وتحقيق المستهدف ومتابعة التحصيل، مع المهام بنسب الوقت ومؤشرات قياس الأداء والمؤهلات والجدارات وأسئلة مقترحة للمقابلة، جاهز للنسخ والتحميل كملف Word.",
   department: "المبيعات وخدمة العملاء",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["sales-customer-service-interview-questions", "how-to-write-a-job-ad", "how-to-set-fair-salary-small-business"],
   body: `
 مندوب المبيعات هو واجهة المنشأة أمام عملائها: يزورهم، ويعرض المنتجات، ويأخذ الطلبيات، ويتابع التوريد والتحصيل، ويفتح عملاء جددًا في منطقته. ونجاحه لا يُقاس بحجم المبيعات وحده، وإنما أيضًا بجودة هذه المبيعات: هل يحصّل في الموعد؟ وهل يبيع بالأسعار والخصومات المعتمدة؟ وهل يحافظ على العملاء القدامى وهو يبحث عن الجدد؟ ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم ما يميز الوظيفة وكيف تقيس أداء شاغلها.
@@ -45,6 +45,10 @@ export const jobDescription: JobDescription = {
 - **الالتزام بخطة الزيارات:** الزيارات المنفذة ÷ الزيارات المخططة.
 
 ولمتابعة أرصدة العملاء والتحصيل، ينسق المندوب مع محاسب العملاء، وتجد وصفه في [الوصف الوظيفي لمحاسب حسابات العملاء](/job-descriptions/accounts-receivable-accountant).
+
+## النسخة الإنجليزية من الوصف الوظيفي (Sales Representative Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة مندوب المبيعات (Sales Representative) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -128,4 +132,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: SALES REPRESENTATIVE
+
+Basic Information
+| Job Title | Sales Representative | Job Code | [Code, if any] |
+| Department | Sales | Section | Field Sales |
+| Job Level | Representative | Work Location | [Geographic Area] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Sales Supervisor, or Sales Manager in small companies |
+| Direct Reports | None |
+| Backup During Absence | The representative of the neighboring area, or a person assigned by the direct manager |
+| Acts as Backup For | The representative of the neighboring area during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Accounts | Follow up on customer balances, collections and credit limits |
+| Internal | Warehouses and Distribution | Follow up on item availability and delivery dates |
+| External | Existing Customers | Take orders, collect payments and resolve issues |
+| External | Prospective Customers | Introduce products and open new accounts |
+
+Job Purpose: Achieve the sales and collection targets in the assigned area by serving existing customers and opening new ones, while complying with approved prices, discounts and credit terms.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Visits existing customers according to the visit plan, takes orders and presents new products | 35% |
+| 2 | Looks for new customers in his / her area and presents the approved offers | 20% |
+| 3 | Follows up on collecting customer receivables on time, and deposits collected amounts with the Treasury on the same day | 15% |
+| 4 | Follows up on order delivery and resolves customer issues with Warehouses and Accounts | 10% |
+| 5 | Prepares a daily or weekly visits and sales report, and monitors competitors' prices and activity | 15% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Sales target achievement | [e.g. 100% monthly] |
+| Collection within the credit period | [e.g. 90% or more] |
+| Number of new active customers | [e.g. 4 customers per month] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Intermediate qualification (diploma) | University degree |
+| Experience | 1 year in sales | 2 to 3 years in the same field |
+| Languages | Arabic | English, basic level |
+| Computer Skills | Using a smartphone and ordering apps | Excel, basic level |
+| Licenses or Certificates | A driving license if the job requires a car | A course in sales and negotiation skills |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Honesty in handling money and customers | Advanced |
+| Core | Commitment and endurance | Advanced |
+| Technical | Selling, negotiation and persuasion skills | Intermediate |
+| Technical | Knowledge of products, market and competitors | Intermediate |
+| Managerial | Planning time and visits | Intermediate |
+
+Work Environment: ( ) Office   (✓) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Daily travel between customers, and occasional travel within the area
+Authority: Sells at approved prices and may grant a discount of up to [Percentage]%; anything above that is referred to the direct manager, and may not extend a customer's credit period without approval
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };
