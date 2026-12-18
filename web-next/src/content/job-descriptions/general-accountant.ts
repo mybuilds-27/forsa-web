@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز للمحاسب العام في المنشآت الصغيرة والمتوسطة، يشمل القيود اليومية والتسويات البنكية والعهد النقدية وتجهيز الضرائب، مع المهام بنسب الوقت ومؤشرات الأداء والمؤهلات والجدارات وأسئلة المقابلة، جاهز للتحميل كملف Word.",
   department: "الحسابات والمالية",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["accountant-interview-questions", "how-to-set-fair-salary-small-business", "how-to-write-a-job-ad"],
   body: `
 المحاسب العام في المنشأة الصغيرة أو المتوسطة هو غالبًا "المحاسب الوحيد" أو أحد اثنين: يسجل كل الحركات اليومية من مبيعات ومشتريات ومصروفات، ويعد التسويات البنكية، ويتابع العهد النقدية، ويجهز بيانات الضرائب والمرتبات، ويعد ميزان المراجعة الشهري. وعلى عكس الشركات الكبيرة التي يتخصص فيها كل محاسب في جزء واحد، يحتاج المحاسب العام إلى أن يفهم الدورة المحاسبية كاملة. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لما يميز الوظيفة وكيف تقيس أداء شاغلها.
@@ -43,6 +43,10 @@ export const jobDescription: JobDescription = {
 4. **أرفقه بعقد العمل:** ووقّع الموظف عليه بالعلم.
 
 ولشرح كل جزء من البطاقة، راجع [نموذج الوصف الوظيفي وطريقة كتابته](/hr-templates/job-description).
+
+## النسخة الإنجليزية من الوصف الوظيفي (General Accountant Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة المحاسب العام (General Accountant) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -126,4 +130,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: GENERAL ACCOUNTANT
+
+Basic Information
+| Job Title | General Accountant | Job Code | [Code, if any] |
+| Department | Finance Department | Section | Accounts |
+| Job Level | Accountant | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Chief Accountant, or General Manager in small companies |
+| Direct Reports | None |
+| Backup During Absence | Another accountant, or a person assigned by the direct manager |
+| Acts as Backup For | Accounts Receivable, Accounts Payable or Treasury accountants during their absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Treasury and Departments | Receive documents and settle cash advances and expenses |
+| Internal | Human Resources | Payroll data, deductions and their journal entries |
+| External | Banks | Bank statements, transfers and cheques |
+| External | External Accountant | Provide data for tax returns and the annual audit |
+
+Job Purpose: Record all of the company's financial transactions accurately and on time, follow up on cash, cash advances and reconciliations, and prepare the data needed for reports and taxes, so that management has an accurate financial picture at any time.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Records daily journal entries for sales, purchases, expenses, collections and payments, supported by documents | 35% |
+| 2 | Prepares monthly bank reconciliations for all accounts and follows up on outstanding items | 15% |
+| 3 | Disburses cash advances against approved authorization and follows up on their settlement with documents | 10% |
+| 4 | Prepares VAT and withholding tax data, and reconciles e-invoices | 15% |
+| 5 | Prepares month-end entries, the trial balance and monthly management reports | 20% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Recording daily transactions | [e.g. on the same day or the next day] |
+| Bank reconciliations | [e.g. before the 7th of each month] |
+| Cash advances overdue for settlement | [e.g. zero] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Bachelor of Commerce | Bachelor of Commerce, Accounting major |
+| Experience | 2 years | 3 to 5 years as a general accountant |
+| Languages | Arabic | English, intermediate level |
+| Computer Skills | Excel, intermediate level, and an accounting system | Advanced Excel and an ERP system |
+| Licenses or Certificates | None | A course in Egyptian taxation |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Integrity and data confidentiality | Advanced |
+| Core | Accuracy and time management | Advanced |
+| Technical | Full accounting cycle and reconciliations | Intermediate |
+| Technical | VAT and e-invoicing | Intermediate |
+| Managerial | Working independently and setting priorities | Intermediate |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Higher workload at month end and around tax return deadlines
+Authority: Records entries and prepares reconciliations; does not approve payments or disburse cash advances without approved authorization
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

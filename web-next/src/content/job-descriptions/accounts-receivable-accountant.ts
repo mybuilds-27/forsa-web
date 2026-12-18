@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لمحاسب حسابات العملاء (Accounts Receivable)، يشمل الهدف من الوظيفة والمهام بنسب الوقت ومؤشرات قياس الأداء والمؤهلات والجدارات، مع أسئلة مقترحة للمقابلة، جاهز للنسخ والتعديل والتحميل كملف Word.",
   department: "الحسابات والمالية",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["accountant-interview-questions", "how-to-write-a-job-ad", "how-to-set-fair-salary-small-business"],
   body: `
 محاسب حسابات العملاء هو المسؤول عن متابعة ما للمنشأة لدى عملائها: تسجيل فواتير البيع الآجل، ومتابعة التحصيل، ومطابقة الأرصدة، والتنبيه المبكر إلى الديون المتأخرة. وفي المنشآت التي تبيع بالأجل، تؤثر هذه الوظيفة مباشرة على السيولة، لأن المبيعات التي لا تُحصَّل في موعدها تتحول إلى عبء على الشركة. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم ما يميز الوظيفة وكيف تقيس أداء شاغلها.
@@ -38,6 +38,10 @@ export const jobDescription: JobDescription = {
 ## المسار الوظيفي
 
 يبدأ شاغل الوظيفة غالبًا كمحاسب عملاء، ثم يتدرج إلى محاسب أول أو مشرف حسابات العملاء، ومنها إلى رئيس حسابات أو مدير ائتمان وتحصيل في المنشآت الأكبر. ومن المهارات التي تسرّع هذا التدرج: إتقان Excel، والعمل على برامج ERP، وفهم إدارة الائتمان وتقييم ملاءة العملاء.
+
+## النسخة الإنجليزية من الوصف الوظيفي (Accounts Receivable Accountant Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة محاسب حسابات العملاء (Accounts Receivable Accountant) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -121,4 +125,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: ACCOUNTS RECEIVABLE ACCOUNTANT
+
+Basic Information
+| Job Title | Accounts Receivable Accountant | Job Code | [Code, if any] |
+| Department | Finance Department | Section | Accounts |
+| Job Level | Accountant | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Chief Accountant |
+| Direct Reports | None |
+| Backup During Absence | Accounts Payable Accountant or a General Accountant assigned by the Chief Accountant |
+| Acts as Backup For | Accounts Payable Accountant during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Sales Department | Follow up on credit limits and overdue balances, and resolve customer issues |
+| Internal | Treasury | Record cash collections and cheques |
+| External | Customers | Reconcile balances, send statements of account and follow up on payments |
+| External | Banks | Follow up on deposits and returned cheques |
+
+Job Purpose: Monitor customer balances and record their transactions accurately, and ensure receivables are collected on time, in order to maintain liquidity and reduce overdue debts.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Records credit sales invoices, returns and collections on customer accounts daily | 30% |
+| 2 | Prepares statements of account for key customers, reconciles them monthly and resolves balance differences | 20% |
+| 3 | Prepares the weekly aging report and informs Sales and management of overdue balances | 20% |
+| 4 | Follows up on cheques under collection and returned cheques with banks and the Treasury | 10% |
+| 5 | Prepares monthly collection and balance reports and supports the monthly closing | 15% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Average collection period | [e.g. not more than the credit period + 10 days] |
+| Balances overdue by more than 90 days | [e.g. less than 5% of total balances] |
+| Reconciliation of key customer balances | [e.g. 100% before the 10th of each month] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Bachelor of Commerce | Bachelor of Commerce, Accounting major |
+| Experience | 1 year | 2 to 3 years in accounts receivable |
+| Languages | Arabic | English, intermediate level |
+| Computer Skills | Excel, intermediate level | Advanced Excel and an ERP system |
+| Licenses or Certificates | None | A course in financial accounting or credit management |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Accuracy and attention to detail | Advanced |
+| Core | Integrity and data confidentiality | Advanced |
+| Technical | Accounting entries and reconciliations | Intermediate |
+| Technical | Aging analysis and reporting in Excel | Intermediate |
+| Managerial | Communicating with customers and negotiating payment | Basic |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Higher workload during monthly closing and at the end of the financial year
+Authority: Has no authority to grant discounts or extend credit periods; refers such matters to the Chief Accountant
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };

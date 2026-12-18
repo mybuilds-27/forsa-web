@@ -6,7 +6,7 @@ export const jobDescription: JobDescription = {
   description: "وصف وظيفي جاهز لمحاسب الموردين (Accounts Payable)، يشمل الهدف من الوظيفة والمهام بنسب الوقت ومؤشرات قياس الأداء والمؤهلات والجدارات، مع شرح المطابقة الثلاثية وأسئلة مقترحة للمقابلة، جاهز للنسخ والتعديل والتحميل كملف Word.",
   department: "الحسابات والمالية",
   date: "2026-11-28",
-  updatedAt: "2026-11-28",
+  updatedAt: "2026-12-18",
   relatedArticles: ["accountant-interview-questions", "how-to-write-a-job-ad", "how-to-set-fair-salary-small-business"],
   body: `
 محاسب الموردين هو المسؤول عن كل ما على المنشأة لمورديها: مراجعة فواتير الشراء قبل تسجيلها، والتأكد من أن ما سيُدفع استُلم فعلًا وبالسعر المتفق عليه، وإعداد جداول السداد، ومطابقة الأرصدة مع الموردين. وأخطاء هذه الوظيفة مكلفة مباشرة: فاتورة تُدفع مرتين، أو سعر أعلى من أمر الشراء يمر دون ملاحظة، أو مورد مهم يتوقف عن التوريد بسبب تأخر السداد. ستجد أدناه وصفًا وظيفيًا كاملًا جاهزًا للتعديل، مع شرح لأهم ما يميز الوظيفة وكيف تقيس أداء شاغلها.
@@ -46,6 +46,10 @@ export const jobDescription: JobDescription = {
 ## المسار الوظيفي
 
 يتدرج محاسب الموردين عادة إلى محاسب أول، ثم إلى رئيس حسابات أو مسؤول خزينة. ومن المهارات التي تسرّع هذا التدرج: فهم الضرائب المرتبطة بالمشتريات، والعمل على برامج ERP، وإعداد التدفقات النقدية.
+
+## النسخة الإنجليزية من الوصف الوظيفي (Accounts Payable Accountant Job Description)
+
+تكتب كثير من الشركات، خاصة الشركات متعددة الجنسيات والشركات التي تستخدم أنظمة موارد بشرية باللغة الإنجليزية، الأوصاف الوظيفية وإعلانات التوظيف بالإنجليزية. لذلك تجد أسفل البطاقة العربية نسخة إنجليزية من الوصف الوظيفي لوظيفة محاسب الموردين (Accounts Payable Accountant) بنفس البنود والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word، واستخدامها في إعلان الوظيفة أو في ملف الموظف.
 
 ## أسئلة مقترحة لمقابلة المرشحين
 
@@ -129,4 +133,74 @@ export const jobDescription: JobDescription = {
 | المدير المباشر | [الاسم] |  |  |
 | مدير الإدارة | [الاسم] |  |  |
 | الموارد البشرية | [الاسم] |  |  |`,
+  templateEn: `JOB DESCRIPTION CARD: ACCOUNTS PAYABLE ACCOUNTANT
+
+Basic Information
+| Job Title | Accounts Payable Accountant | Job Code | [Code, if any] |
+| Department | Finance Department | Section | Accounts |
+| Job Level | Accountant | Work Location | [Location] |
+| Issue Date | [Date] | Version No. | [Number] |
+
+Reporting Lines
+| Direct Manager | Chief Accountant |
+| Direct Reports | None |
+| Backup During Absence | Accounts Receivable Accountant or a General Accountant assigned by the Chief Accountant |
+| Acts as Backup For | Accounts Receivable Accountant during absence |
+
+Working Relationships
+| Type | Party | Purpose |
+|---|---|---|
+| Internal | Purchasing Department | Match purchase orders and prices, and resolve invoice differences |
+| Internal | Warehouses | Match goods received notes with invoices |
+| External | Suppliers | Reconcile balances, settle differences and follow up on payment due dates |
+| External | Banks | Execute transfers and follow up on issued cheques |
+
+Job Purpose: Record the company's obligations to suppliers accurately, and ensure they are paid on time and at the correct amount, in order to maintain good supplier relationships and prevent overpayments or duplicate payments.
+
+Duties and Responsibilities
+| No. | Duty or Responsibility | Approx. % of Time |
+|---|---|---|
+| 1 | Matches supplier invoices with purchase orders and goods received notes before recording them, and holds mismatched invoices until differences are resolved | 30% |
+| 2 | Records purchase invoices, returns and debit/credit notes on supplier accounts | 20% |
+| 3 | Prepares the weekly payment schedule based on due dates and submits it for approval | 15% |
+| 4 | Reconciles statements of account for key suppliers monthly and resolves balance differences | 15% |
+| 5 | Prepares supplier aging reports and upcoming payables reports, and supports the monthly closing | 15% |
+| 6 | Any other job-related tasks assigned by the direct manager | 5% |
+
+Key Performance Indicators
+| Indicator | Target |
+|---|---|
+| Invoices paid on time | [e.g. 95% or more] |
+| Duplicate or incorrect payments | [e.g. zero] |
+| Reconciliation of key supplier balances | [e.g. 100% before the 10th of each month] |
+
+Job Requirements
+| Item | Minimum | Preferred |
+|---|---|---|
+| Education | Bachelor of Commerce | Bachelor of Commerce, Accounting major |
+| Experience | 1 year | 2 to 3 years in accounts payable |
+| Languages | Arabic | English, intermediate level |
+| Computer Skills | Excel, intermediate level | Advanced Excel and an ERP system |
+| Licenses or Certificates | None | A course in taxation or financial accounting |
+
+Required Competencies
+| Type | Competency | Required Level (Basic / Intermediate / Advanced) |
+|---|---|---|
+| Core | Accuracy and attention to detail | Advanced |
+| Core | Integrity and compliance with control procedures | Advanced |
+| Technical | Three-way matching and invoice recording | Intermediate |
+| Technical | Preparing payment schedules and reports in Excel | Intermediate |
+| Managerial | Coordination with Purchasing, Warehouses and suppliers | Basic |
+
+Work Environment: (✓) Office   ( ) Field   ( ) Factory or worksite   ( ) Shift work
+Special Conditions: Higher workload during monthly closing and major payment dates
+Authority: Prepares payments but does not approve them, and cannot change agreed prices or payment terms; refers such matters to the Chief Accountant
+
+Approvals
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Job Holder (acknowledged) | [Name] |  |  |
+| Direct Manager | [Name] |  |  |
+| Department Manager | [Name] |  |  |
+| Human Resources | [Name] |  |  |`,
 };
