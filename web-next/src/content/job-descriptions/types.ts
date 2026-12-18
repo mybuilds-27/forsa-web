@@ -27,6 +27,8 @@ export type JobDescription = {
   body: string;
   // بطاقة الوصف الوظيفي: نص عادي فيه جداول | | (lib/hrTemplateBlocks.ts)، وهو اللي بيتنسخ وبيتطبع وبيتحمّل Word.
   template: string;
+  // اختياري: نسخة إنجليزية من البطاقة بنفس صيغة template، بتتعرض تحت العربية (زي HrTemplate.templateEn).
+  templateEn?: string;
   // slugs مقالات مرتبطة (content/articles): بتظهر في "مقالات ذات صلة".
   relatedArticles?: string[];
 };

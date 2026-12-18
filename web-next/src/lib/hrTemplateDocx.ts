@@ -7,6 +7,8 @@
 //   كل خانة فقرة RTL بـArial 11، والـheader bold بخلفية F3F4F6، والخانة الفاضية فقرة فاضية، وكل صف ارتفاعه 400 twip على الأقل.
 // الصفحة A4 بهوامش 2 سم، وفي الآخر سطر رمادي صغير برابط النموذج على الموقع.
 // بيرجّع Packer مع المستند: المتصفح بيستخدم toBlob، واختبار node بيستخدم toBuffer.
+// lang (اختياري، الافتراضي ar = نفس السلوك ده بالظبط): en للنسخة الإنجليزية (templateEn): فقرات وجداول من الشمال
+// لليمين من غير rightToLeft/bidirectional/visuallyRightToLeft، واللغة en-US، والسطر الرمادي في الآخر بالإنجليزي.
 import { parseHrTemplateBlocks } from "./hrTemplateBlocks";
 
 const SITE_URL = "https://www.elshoghl.com";
@@ -16,7 +18,15 @@ const CONTENT_WIDTH = PAGE_WIDTH - 4 * CM; // عرض المساحة بين ال�
 
 // pagePath: مسار صفحة النموذج على الموقع (للسطر الرمادي في آخر الملف). الافتراضي /hr-templates/{slug}؛
 // الأوصاف الوظيفية بتبعت /job-descriptions/{slug}.
-export async function buildHrTemplateDocx(template: string, slug: string, pagePath = `/hr-templates/${slug}`) {
+export async function buildHrTemplateDocx(
+  template: string,
+  slug: string,
+  pagePath = `/hr-templates/${slug}`,
+  lang: "ar" | "en" = "ar"
+) {
+  const rtl = lang === "ar";
+  // خصائص الاتجاه بتتحط بس في العربي، فملف العربي بيطلع زي الأول بالظبط والإنجليزي مفيهوش w:bidi ولا w:rtl.
+  const paraDir = rtl ? { bidirectional: true } : {};
   const {
     AlignmentType,
     BorderStyle,
@@ -35,14 +45,14 @@ export async function buildHrTemplateDocx(template: string, slug: string, pagePa
   const run = (text: string, opts: { size: number; bold?: boolean; color?: string }) =>
     new TextRun({
       text,
-      rightToLeft: true,
+      ...(rtl ? { rightToLeft: true } : {}),
       font: "Arial",
       size: opts.size,
       sizeComplexScript: opts.size,
       bold: opts.bold,
       boldComplexScript: opts.bold,
       color: opts.color,
-      language: { value: "ar-EG", bidirectional: "ar-EG" },
+      language: rtl ? { value: "ar-EG", bidirectional: "ar-EG" } : { value: "en-US" },
     });
 
   const border = { style: BorderStyle.SINGLE, size: 4, color: "000000" };
@@ -60,12 +70,12 @@ export async function buildHrTemplateDocx(template: string, slug: string, pagePa
             new TableCell({
               width: { size: 100 / columns, type: WidthType.PERCENTAGE },
               shading: isHeader ? { fill: "F3F4F6", type: ShadingType.CLEAR, color: "auto" } : undefined,
-              children: [new Paragraph({ bidirectional: true, children: text ? [run(text, { size: 22, bold: isHeader })] : [] })],
+              children: [new Paragraph({ ...paraDir, children: text ? [run(text, { size: 22, bold: isHeader })] : [] })],
             })
         ),
       });
     return new Table({
-      visuallyRightToLeft: true,
+      ...(rtl ? { visuallyRightToLeft: true } : {}),
       width: { size: 100, type: WidthType.PERCENTAGE },
       columnWidths: Array.from({ length: columns }, () => cellWidth),
       borders,
@@ -84,7 +94,7 @@ export async function buildHrTemplateDocx(template: string, slug: string, pagePa
     for (const line of block.text.split("\n")) {
       children.push(
         new Paragraph({
-          bidirectional: true,
+          ...paraDir,
           alignment: isFirstLine ? AlignmentType.CENTER : undefined,
           children: line ? [run(line, isFirstLine ? { size: 32, bold: true } : { size: 24 })] : [],
         })
@@ -92,11 +102,16 @@ export async function buildHrTemplateDocx(template: string, slug: string, pagePa
       isFirstLine = false;
     }
   }
-  children.push(new Paragraph({ bidirectional: true, children: [] }));
+  children.push(new Paragraph({ ...paraDir, children: [] }));
   children.push(
     new Paragraph({
-      bidirectional: true,
-      children: [run(`نموذج من موقع الشغل: ${SITE_URL}${pagePath}`, { size: 18, color: "808080" })],
+      ...paraDir,
+      children: [
+        run(rtl ? `نموذج من موقع الشغل: ${SITE_URL}${pagePath}` : `Template from Elshoghl: ${SITE_URL}${pagePath}`, {
+          size: 18,
+          color: "808080",
+        }),
+      ],
     })
   );
 

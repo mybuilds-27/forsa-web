@@ -147,6 +147,31 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
             ))}
           </div>
         )}
+        {/* النسخة الإنجليزية (اختيارية، templateEn): بتظهر بس لو الحقل موجود، فباقي الصفحات زي ما هي بالظبط.
+            نفس شكل المربع العربي بس dir="ltr" وlang="en"، وأزرارها لوحدها (نسخ وطباعة وWord إنجليزي). */}
+        {t.templateEn && (
+          <>
+            <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", margin: "32px 0 12px" }}>النسخة الإنجليزية (English Version)</h2>
+            <div
+              data-testid="hr-template-box-en"
+              dir="ltr"
+              lang="en"
+              style={{
+                whiteSpace: "pre-wrap",
+                lineHeight: 2,
+                fontSize: 15,
+                color: "#1A202C",
+                background: "#F8F6F0",
+                border: "1px solid #14213D33",
+                borderRadius: 10,
+                padding: 20,
+              }}
+            >
+              <HrTemplateBlocksView blocks={parseHrTemplateBlocks(t.templateEn, t.slug)} dir="ltr" />
+            </div>
+            <HrTemplateActions template={t.templateEn} slug={t.slug} lang="en" />
+          </>
+        )}
       </section>
 
       <SignupCta audience="employer" />

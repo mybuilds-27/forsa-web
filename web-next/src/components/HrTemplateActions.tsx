@@ -25,17 +25,23 @@ function trackUsage(slug: string, field: "download" | "copy" | "print") {
 // وبتتنسخ سطور خاناتها مفصولة بمسافات (hrTemplatePlainText).
 // pagePath (اختياري): مسار الصفحة اللي بيتكتب في آخر ملف Word، والافتراضي /hr-templates/{slug}.
 // usageId (اختياري): معرّف مستند template_usage، والافتراضي slug. الأوصاف الوظيفية (/job-descriptions) بتبعت الاتنين.
+// lang (اختياري، الافتراضي ar): en لأزرار النسخة الإنجليزية (templateEn): Word من الشمال لليمين باسم {slug}-en.docx،
+// وطباعة LTR، وعدّاد منفصل في مستند {usageId}-en (نفس حقول download/copy/print، فمفيش تغيير في قواعد Firestore).
 export default function HrTemplateActions({
   template,
   slug,
   pagePath,
-  usageId = slug,
+  usageId: baseUsageId = slug,
+  lang = "ar",
 }: {
   template: string;
   slug: string;
   pagePath?: string;
   usageId?: string;
+  lang?: "ar" | "en";
 }) {
+  const isEn = lang === "en";
+  const usageId = isEn ? `${baseUsageId}-en` : baseUsageId;
   const blocks = parseHrTemplateBlocks(template, slug);
   const [copied, setCopied] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -46,12 +52,12 @@ export default function HrTemplateActions({
     setPreparingWord(true);
     setWordError(false);
     try {
-      const { doc, Packer } = await buildHrTemplateDocx(template, slug, pagePath);
+      const { doc, Packer } = await buildHrTemplateDocx(template, slug, pagePath, lang);
       const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${slug}.docx`;
+      a.download = isEn ? `${slug}-en.docx` : `${slug}.docx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -103,13 +109,13 @@ export default function HrTemplateActions({
     <>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
         <button onClick={handleCopy} style={primaryButtonStyle}>
-          {copied ? "تم النسخ" : "نسخ النموذج"}
+          {copied ? "تم النسخ" : isEn ? "نسخ النسخة الإنجليزية" : "نسخ النموذج"}
         </button>
         <button onClick={() => setPrinting(true)} style={ghostButtonStyle}>
-          طباعة النموذج
+          {isEn ? "طباعة النسخة الإنجليزية" : "طباعة النموذج"}
         </button>
         <button onClick={handleWordDownload} disabled={preparingWord} style={ghostButtonStyle}>
-          {preparingWord ? "جارٍ التحضير..." : "تحميل Word"}
+          {preparingWord ? "جارٍ التحضير..." : isEn ? "تحميل Word (English)" : "تحميل Word"}
         </button>
       </div>
       {wordError && (
@@ -117,8 +123,8 @@ export default function HrTemplateActions({
       )}
 
       {printing && typeof document !== "undefined" && createPortal(
-        <div className="hr-template-print-view" dir="rtl">
-          <HrTemplateBlocksView blocks={blocks} />
+        <div className="hr-template-print-view" dir={isEn ? "ltr" : "rtl"} lang={isEn ? "en" : undefined}>
+          <HrTemplateBlocksView blocks={blocks} dir={isEn ? "ltr" : "rtl"} />
         </div>,
         document.body
       )}

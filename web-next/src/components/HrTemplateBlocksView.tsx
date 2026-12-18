@@ -7,7 +7,8 @@ import type { HrTemplateBlock } from "@/lib/hrTemplateBlocks";
 // (.hr-template-print-view). من غير hooks، فينفع يتستخدم من server component ومن client component.
 const BORDER_COLOR = "#14213D33"; // نفس لون إطار مربع النموذج
 
-export default function HrTemplateBlocksView({ blocks }: { blocks: HrTemplateBlock[] }) {
+// dir (اختياري، الافتراضي rtl): اتجاه محاذاة خانات الجداول بس — النسخة الإنجليزية (templateEn) بتبعت ltr.
+export default function HrTemplateBlocksView({ blocks, dir = "rtl" }: { blocks: HrTemplateBlock[]; dir?: "rtl" | "ltr" }) {
   return (
     <>
       {blocks.map((b, i) =>
@@ -21,7 +22,7 @@ export default function HrTemplateBlocksView({ blocks }: { blocks: HrTemplateBlo
                 <thead>
                   <tr>
                     {b.header.map((c, j) => (
-                      <th key={j} style={{ ...cellStyle(c), fontWeight: 700, background: "#F3F4F6" }}>
+                      <th key={j} style={{ ...cellStyle(c, dir), fontWeight: 700, background: "#F3F4F6" }}>
                         {c}
                       </th>
                     ))}
@@ -32,7 +33,7 @@ export default function HrTemplateBlocksView({ blocks }: { blocks: HrTemplateBlo
                 {b.rows.map((row, r) => (
                   <tr key={r}>
                     {row.map((c, j) => (
-                      <td key={j} style={cellStyle(c)}>
+                      <td key={j} style={cellStyle(c, dir)}>
                         {c}
                       </td>
                     ))}
@@ -54,11 +55,11 @@ const tableStyle: React.CSSProperties = {
 };
 
 // الخانة الفاضية ارتفاعها مايقلش عن 28px (height في خانة الجدول بيشتغل كحد أدنى) عشان تتكتب فيها بخط اليد
-function cellStyle(text: string): React.CSSProperties {
+function cellStyle(text: string, dir: "rtl" | "ltr"): React.CSSProperties {
   return {
     border: `1px solid ${BORDER_COLOR}`,
     padding: "6px 8px",
-    textAlign: "right",
+    textAlign: dir === "ltr" ? "left" : "right",
     verticalAlign: "top",
     fontSize: "inherit",
     ...(text ? {} : { height: 28 }),

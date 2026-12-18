@@ -137,6 +137,31 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
           <HrTemplateBlocksView blocks={parseHrTemplateBlocks(d.template, d.slug)} />
         </div>
         <HrTemplateActions template={d.template} slug={d.slug} pagePath={`/job-descriptions/${d.slug}`} usageId={`jd-${d.slug}`} />
+        {/* النسخة الإنجليزية (اختيارية، templateEn): بتظهر بس لو الحقل موجود، فباقي الصفحات زي ما هي بالظبط.
+            نفس شكل المربع العربي بس dir="ltr" وlang="en"، وأزرارها لوحدها (نسخ وطباعة وWord إنجليزي). */}
+        {d.templateEn && (
+          <>
+            <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", margin: "32px 0 12px" }}>النسخة الإنجليزية (English Version)</h2>
+            <div
+              data-testid="hr-template-box-en"
+              dir="ltr"
+              lang="en"
+              style={{
+                whiteSpace: "pre-wrap",
+                lineHeight: 2,
+                fontSize: 15,
+                color: "#1A202C",
+                background: "#F8F6F0",
+                border: "1px solid #14213D33",
+                borderRadius: 10,
+                padding: 20,
+              }}
+            >
+              <HrTemplateBlocksView blocks={parseHrTemplateBlocks(d.templateEn, d.slug)} dir="ltr" />
+            </div>
+            <HrTemplateActions template={d.templateEn} slug={d.slug} pagePath={`/job-descriptions/${d.slug}`} usageId={`jd-${d.slug}`} lang="en" />
+          </>
+        )}
       </section>
 
       <SignupCta audience="employer" />
