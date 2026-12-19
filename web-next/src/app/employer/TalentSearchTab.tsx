@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { collection, getDocs, limit, query, startAfter, where, QueryDocumentSnapshot, Timestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { collection, doc, getDoc, getDocs, limit, query, startAfter, where, QueryDocumentSnapshot, Timestamp } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 import { withoutSeekerContact } from "@/lib/seekerContact";
 import {
   GOVERNORATES,
@@ -48,6 +48,17 @@ function getActivityLabel(updatedAt: Timestamp | undefined): "recent" | "inactiv
   return null;
 }
 
+// تعبئة الفلاتر من الوظيفة اللي اتنشرت لسه (?justPosted): التخصص والمحافظة بس، وبس لو القيمة موجودة بالظبط في
+// اختيارات الفلتر (نفس القوائم اللي في فورم نشر الوظيفة) — غير كده الفلتر يفضل "الكل".
+export function prefillFromJob(job: { specialization?: unknown; governorate?: unknown }): { spec: string; gov: string } {
+  const spec = typeof job.specialization === "string" ? job.specialization.trim() : "";
+  const gov = typeof job.governorate === "string" ? job.governorate.trim() : "";
+  return {
+    spec: SPECIALIZATION_OPTIONS.includes(spec) ? spec : "",
+    gov: GOVERNORATES.includes(gov) ? gov : "",
+  };
+}
+
 type Props = {
   employerPlan: string;
   // اسم الشركة لرسالة زرار واتساب في SeekerDetailModal (بيتبعت من employer/page.tsx).
@@ -66,6 +77,12 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
   const [jobTypeFilter, setJobTypeFilter] = useState("");
   const [jobLevelFilter, setJobLevelFilter] = useState("");
   const [minYears, setMinYears] = useState("");
+  // سطر «تم ضبط البحث...» تحت الفلاتر (النص حسب اللي اتملى فعلًا): بيظهر بعد التعبئة التلقائية، وبيختفي مع أول
+  // تغيير من المستخدم أو قفل البانر. null = مفيش سطر.
+  const [prefillNote, setPrefillNote] = useState<string | null>(null);
+  // التعبئة مرة واحدة لكل justPosted، ولو المستخدم غيّر أي فلتر قبل ما المستند يرجع منلمسش اختياره
+  const prefillDoneFor = useRef<string | null>(null);
+  const userTouchedFilters = useRef(false);
 
   const [results, setResults] = useState<any[]>([]);
   const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot | null>(null);
@@ -79,8 +96,50 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
   const hasActiveFilter = !!(specFilter || govFilter || jobTypeFilter || jobLevelFilter);
 
   // البانر بيختفي أوتوماتيك أول ما يبدأ يفلتر (وبالتبعية أي دعوة، لأنها مش متاحة غير بعد
-  // ظهور نتايج بحث فعلية أصلًا)، أو بزرار الإغلاق اليدوي.
-  const showJustPostedBanner = !!justPostedJobId && !bannerDismissed && !hasActiveFilter;
+  // ظهور نتايج بحث فعلية أصلًا)، أو بزرار الإغلاق اليدوي. الفلاتر اللي اتملت تلقائيًا من الوظيفة مبتخفيهوش
+  // (لحد ما المستخدم يغيّر فلتر).
+  const showJustPostedBanner = !!justPostedJobId && !bannerDismissed && (!hasActiveFilter || prefillNote !== null);
+
+  // قراءة واحدة لـjob_posts/{justPosted}: لو موجودة وبتاعة المستخدم الحالي، التخصص والمحافظة بيتملوا والبحث
+  // بيشتغل لوحده من الـeffect اللي تحت (نفس مسار البحث اليدوي). أي حاجة تانية = ولا حاجة (زي الأول).
+  useEffect(() => {
+    const jobId = justPostedJobId;
+    const uid = auth.currentUser?.uid;
+    if (!jobId || !uid || prefillDoneFor.current === jobId) return;
+    prefillDoneFor.current = jobId;
+    getDoc(doc(db, "job_posts", jobId)).then(
+      (snap) => {
+        // نتيجة متأخرة لوظيفة قديمة (justPosted اتغيّر) أو المستخدم سبق واختار فلتر = منلمسش حاجة
+        if (prefillDoneFor.current !== jobId || userTouchedFilters.current || !snap.exists()) return;
+        const job = snap.data();
+        if (job.employerId !== uid) return;
+        const { spec, gov } = prefillFromJob(job);
+        if (!spec && !gov) return;
+        if (spec) setSpecFilter(spec);
+        if (gov) setGovFilter(gov);
+        setPrefillNote(
+          spec && gov
+            ? "تم ضبط البحث على تخصص ومحافظة الوظيفة، ويمكنك تغييرهما."
+            : spec
+              ? "تم ضبط البحث على تخصص الوظيفة، ويمكنك تغييره."
+              : "تم ضبط البحث على محافظة الوظيفة، ويمكنك تغييرها."
+        );
+      },
+      (err) => {
+        // التعبئة اختيارية — الفشل بيسيب الصفحة زي ما هي
+        console.warn("justPosted prefill skipped", err);
+      }
+    );
+  }, [justPostedJobId]);
+
+  // أي تغيير من المستخدم في الفلاتر بيوقف التعبئة ويشيل السطر
+  function userChange(setter: (value: string) => void) {
+    return (e: { target: { value: string } }) => {
+      userTouchedFilters.current = true;
+      setPrefillNote(null);
+      setter(e.target.value);
+    };
+  }
 
   async function fetchSeekers(reset: boolean) {
     if (!hasActiveFilter) {
@@ -195,7 +254,10 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
             </div>
           </div>
           <button
-            onClick={() => setBannerDismissed(true)}
+            onClick={() => {
+              setBannerDismissed(true);
+              setPrefillNote(null);
+            }}
             aria-label="إغلاق"
             style={{
               position: "absolute",
@@ -229,25 +291,25 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginBottom: 20 }}>
         <div>
           <label style={labelStyle}>التخصص</label>
-          <select value={specFilter} onChange={(e) => setSpecFilter(e.target.value)} style={inputStyle}>
+          <select value={specFilter} onChange={userChange(setSpecFilter)} style={inputStyle}>
             <option value="">كل التخصصات</option>
             {SPECIALIZATION_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
         <div>
           <label style={labelStyle}>المحافظة</label>
-          <select value={govFilter} onChange={(e) => setGovFilter(e.target.value)} style={inputStyle}>
+          <select value={govFilter} onChange={userChange(setGovFilter)} style={inputStyle}>
             <option value="">الكل</option>
             {GOVERNORATES.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
         </div>
         <div>
           <label style={labelStyle}>الحد الأدنى لسنوات الخبرة</label>
-          <input type="number" min="0" value={minYears} onChange={(e) => setMinYears(e.target.value)} style={inputStyle} />
+          <input type="number" min="0" value={minYears} onChange={userChange(setMinYears)} style={inputStyle} />
         </div>
         <div>
           <label style={labelStyle}>مستوى الوظيفة المطلوب</label>
-          <select value={jobLevelFilter} onChange={(e) => setJobLevelFilter(e.target.value)} style={inputStyle}>
+          <select value={jobLevelFilter} onChange={userChange(setJobLevelFilter)} style={inputStyle}>
             <option value="">الكل</option>
             {Object.entries(EXPERIENCE_LEVELS).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
@@ -256,7 +318,7 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
         </div>
         <div>
           <label style={labelStyle}>نوع الدوام المطلوب</label>
-          <select value={jobTypeFilter} onChange={(e) => setJobTypeFilter(e.target.value)} style={inputStyle}>
+          <select value={jobTypeFilter} onChange={userChange(setJobTypeFilter)} style={inputStyle}>
             <option value="">الكل</option>
             <option value="full_time">دوام كامل</option>
             <option value="part_time">دوام جزئي</option>
@@ -265,6 +327,8 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
           </select>
         </div>
       </div>
+
+      {prefillNote !== null && <p style={{ margin: "-8px 0 16px", fontSize: 13, color: "#4A5568" }}>{prefillNote}</p>}
 
       {!hasActiveFilter && (
         <div style={{ padding: 30, textAlign: "center", color: "#4A5568", border: "1px dashed #14213D22", borderRadius: 10 }}>
