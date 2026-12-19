@@ -8,13 +8,19 @@
 // - الربط بيكتب employer_company لكل الحسابات (الرئيسي كمان)، وcompanyKey = الحساب الرئيسي اللي الأدمن بيختاره.
 // - العداد الشهري بيزيد بس: عند الربط وفك الربط عداد الشهر الحالي = max(المخزّن، إعادة العد لحسابات الشركة). يعني فك
 //   الربط في نص الشهر مبيرجّعش وظايف للشركة اللي فضلت، والحساب اللي اتفك بيتحسب له اللي نشره هو بس.
-// - الحظر على مستوى الشركة مش هنا (الدفعة B). لحد ما ييجي، الربط بشركة محظورة مرفوض عشان الحظر ميختلفش بين الحسابات.
+// - حظر الشركة (الدفعة B، adminSetCompanyBanned): companies/{key}.banned + نفس حظر الحساب الواحد (employerBan.js) على كل
+//   حساب فيها مش محظور لوحده. bannedByCompany[] (على السيرفر بس) فيها الحسابات اللي حظر الشركة نفسه حظرها، وفك حظر
+//   الشركة بيفك دول بس — حساب كان محظور لوحده قبلها بيفضل محظور. ربط حساب جديد بشركة محظورة بيحظره بنفس الطريقة،
+//   وفك ربط حساب من الـbannedByCompany بيسيبه محظور (لوحده) ويشيله من القايمة.
+// - قواعد Firestore (isBannedEmployer) بتقرا employers/{uid}.banned بس، فحظر الشركة لازم يوصل لكل حساب عشان العميل
+//   ميقدرش ينشر من حساب تاني في نفس الشركة.
 // - القراءات بترجع أسماء وباقات وأعداد بس، أبدًا أرقام تليفون أو إيميلات.
 const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { resolveCompany, companyMonthlyLimit, countMonthJobs, cairoMonthKey } = require("./submitJobPost");
 
 const MAX_LINK_ACCOUNTS = 20;
+const BAN_CHUNK_SIZE = 10;
 const MAX_MONTHLY_OVERRIDE = 500;
 const LIST_COMPANIES_LIMIT = 200;
 
@@ -27,11 +33,12 @@ const MSG = {
   ownCompany: "أحد الحسابات المختارة له سجل شركة خاص به (حسابات مرتبطة أو وكالة أو حد مخصص)، ولا يمكن ربطه إلا كحساب رئيسي.",
   adminAccount: "لا يمكن ربط حساب أدمن بشركة.",
   adminCompany: "لا يمكن تعديل إعدادات الشركة لحساب أدمن.",
-  bannedTarget: "لا يمكن الربط بشركة محظورة. يجب فك حظر الشركة أولًا.",
   notLinked: "هذا الحساب غير مرتبط بأي شركة.",
   primaryWithMembers: "لا يمكن فك ربط الحساب الرئيسي للشركة قبل فك ربط باقي الحسابات.",
   memberNotKey: "هذا الحساب عضو في شركة أخرى. استخدم معرّف الحساب الرئيسي للشركة.",
   badAgency: "قيمة agency يجب أن تكون true أو false.",
+  badBanned: "قيمة banned يجب أن تكون true أو false.",
+  adminInCompany: "لا يمكن حظر شركة تضم حساب أدمن.",
   badLimit: `الحد الشهري يجب أن يكون عددًا صحيحًا من 0 إلى ${MAX_MONTHLY_OVERRIDE}، أو null للعودة إلى القواعد الافتراضية.`,
 };
 
@@ -49,6 +56,8 @@ function createCompanyAdmin({
   assertAdminCaller,
   guardedAdminAction = (name, fn) => fn(),
   isAdminUid,
+  // نفس حظر الحساب الواحد (employerBan.js: setEmployerBannedCore) — index.js بيمرره
+  banEmployer,
   now = () => new Date(),
   serverTimestamp = () => FieldValue.serverTimestamp(),
 }) {
@@ -97,6 +106,7 @@ function createCompanyAdmin({
       agency: !!(company && company.agency === true),
       monthlyJobsOverride: Number.isInteger(override) ? override : null,
       banned: !!(company && company.banned === true),
+      bannedByCompanyCount: company && Array.isArray(company.bannedByCompany) ? company.bannedByCompany.length : 0,
       month,
       limit,
       usedThisMonth,
@@ -139,6 +149,22 @@ function createCompanyAdmin({
       const base = snap.exists ? snap.data() : { members: [companyKey], banned: false, createdAt: serverTimestamp() };
       tx.set(ref, { ...base, ...fields, updatedAt: serverTimestamp(), updatedBy: adminUid });
     });
+  }
+
+  // كل حساب في bannedByCompany لسه مش محظور بيتحظر (على دفعات). الشركة لازم تكون محظورة. بيرجّع عدد اللي اتحظروا.
+  async function enforceCompanyBan(db, companyKey) {
+    const snap = await companyRef(db, companyKey).get();
+    if (!snap.exists || snap.get("banned") !== true) return 0;
+    const list = Array.isArray(snap.get("bannedByCompany")) ? snap.get("bannedByCompany") : [];
+    let banned = 0;
+    for (let i = 0; i < list.length; i += BAN_CHUNK_SIZE) {
+      const chunk = list.slice(i, i + BAN_CHUNK_SIZE);
+      const snaps = await db.getAll(...chunk.map((m) => db.collection("employers").doc(m)));
+      const toBan = snaps.filter((e) => e.exists && e.get("banned") !== true).map((e) => e.id);
+      await Promise.all(toBan.map((m) => banEmployer(m, true)));
+      banned += toBan.length;
+    }
+    return banned;
   }
 
   const adminGetCompany = wrap("adminGetCompany", async (data) => {
@@ -200,12 +226,13 @@ function createCompanyAdmin({
         tx.get(uRef),
         ...accounts.map((u) => tx.get(linkRef(db, u))),
         ...others.map((u) => tx.get(companyRef(db, u))),
+        ...accounts.map((u) => tx.get(db.collection("employers").doc(u))),
       ]);
       const linkSnaps = rest.slice(0, accounts.length);
-      const ownCompanySnaps = rest.slice(accounts.length);
+      const ownCompanySnaps = rest.slice(accounts.length, accounts.length + others.length);
+      const employerSnaps = rest.slice(accounts.length + others.length);
 
       const company = companySnap.exists ? companySnap.data() : null;
-      if (company && company.banned === true) throw new HttpsError("failed-precondition", MSG.bannedTarget);
       for (const s of linkSnaps) {
         if (s.exists && s.get("companyKey") !== primaryUid) throw new HttpsError("failed-precondition", MSG.otherCompany, { employerId: s.id });
       }
@@ -215,8 +242,16 @@ function createCompanyAdmin({
       }
 
       const members = [...new Set([...(company && Array.isArray(company.members) ? company.members : []), primaryUid, ...accounts])];
+      // شركة محظورة: كل حساب جديد مش محظور لوحده بيدخل bannedByCompany (والحظر نفسه بعد الـtransaction)
+      const bannedByCompany = company && Array.isArray(company.bannedByCompany) ? [...company.bannedByCompany] : [];
+      if (company && company.banned === true) {
+        employerSnaps.forEach((e, i) => {
+          if (e.get("banned") !== true && !bannedByCompany.includes(accounts[i])) bannedByCompany.push(accounts[i]);
+        });
+      }
       tx.set(cRef, {
         ...(company || { banned: false, agency: false, monthlyJobsOverride: null, createdAt: serverTimestamp() }),
+        ...(company && company.banned === true ? { bannedByCompany } : {}),
         members,
         updatedAt: serverTimestamp(),
         updatedBy: adminUid,
@@ -232,7 +267,9 @@ function createCompanyAdmin({
         updatedAt: serverTimestamp(),
       });
     });
-    return companySummary(db, primaryUid);
+    // حساب في bannedByCompany ولسه مش محظور (اتضاف دلوقتي، أو محاولة قبلها وقفت في النص) = حظره بنفس حظر الحساب الواحد
+    const membersBanned = await enforceCompanyBan(db, primaryUid);
+    return { ...(await companySummary(db, primaryUid)), membersBanned };
   });
 
   const adminUnlinkEmployer = wrap("adminUnlinkEmployer", async (data, request) => {
@@ -254,7 +291,7 @@ function createCompanyAdmin({
     ]);
     const adminUid = request.auth.uid;
 
-    await db.runTransaction(async (tx) => {
+    const removedFromCompanyBan = await db.runTransaction(async (tx) => {
       const cRef = companyRef(db, companyKey);
       const leftoverUsageRef = usageRef(db, companyKey, month);
       const ownUsageRef = usageRef(db, uid, month);
@@ -266,11 +303,20 @@ function createCompanyAdmin({
       ]);
       if (!again.exists || again.get("companyKey") !== companyKey) throw new HttpsError("failed-precondition", MSG.notLinked);
       tx.delete(linkRef(db, uid));
-      if (uid === companyKey) return; // الحساب الرئيسي لوحده: سجل الشركة (وكالة/حد/حظر) بيفضل على حسابه زي ما هو
+      if (uid === companyKey) return false; // الحساب الرئيسي لوحده: سجل الشركة (وكالة/حد/حظر) بيفضل على حسابه زي ما هو
 
+      let wasCompanyBanned = false;
       if (cSnap.exists) {
         const current = Array.isArray(cSnap.get("members")) ? cSnap.get("members") : [];
-        tx.set(cRef, { ...cSnap.data(), members: current.filter((m) => m !== uid), updatedAt: serverTimestamp(), updatedBy: adminUid });
+        const list = Array.isArray(cSnap.get("bannedByCompany")) ? cSnap.get("bannedByCompany") : [];
+        wasCompanyBanned = list.includes(uid);
+        tx.set(cRef, {
+          ...cSnap.data(),
+          members: current.filter((m) => m !== uid),
+          ...(wasCompanyBanned ? { bannedByCompany: list.filter((m) => m !== uid) } : {}),
+          updatedAt: serverTimestamp(),
+          updatedBy: adminUid,
+        });
       }
       const leftoverStored = leftoverUsage.exists ? Number(leftoverUsage.get("count")) || 0 : 0;
       tx.set(leftoverUsageRef, {
@@ -286,8 +332,17 @@ function createCompanyAdmin({
         month,
         updatedAt: serverTimestamp(),
       });
+      return wasCompanyBanned;
     });
-    return { unlinked: uid, previousCompanyKey: companyKey, account: await companySummary(db, uid) };
+    // حساب كان محظور بحظر الشركة بيفضل محظور (مبيتفكش تلقائيًا) — بقى محظور لوحده، وفكه من بطاقة الحساب
+    const employerAfter = await db.collection("employers").doc(uid).get();
+    return {
+      unlinked: uid,
+      previousCompanyKey: companyKey,
+      removedFromCompanyBan: removedFromCompanyBan === true,
+      remainsBanned: employerAfter.exists && employerAfter.get("banned") === true,
+      account: await companySummary(db, uid),
+    };
   });
 
   const adminSetCompanyAgency = wrap("adminSetCompanyAgency", async (data, request) => {
@@ -307,7 +362,123 @@ function createCompanyAdmin({
     return companySummary(db, companyKey);
   });
 
-  return { adminGetCompany, adminListCompanies, adminLinkEmployers, adminUnlinkEmployer, adminSetCompanyAgency, adminSetCompanyLimit };
+  // حظر الشركة: العلامة الأول (submitJobPost بيرفض فورًا)، وبعدين كل حساب مش محظور لوحده بيدخل bannedByCompany ويتحظر
+  // بنفس حظر الحساب الواحد (على دفعات، والقايمة بتتسجل قبل الحظر فالإعادة بتكمّل). فك الحظر: الحسابات اللي في
+  // bannedByCompany بس، وكل دفعة بتتشال من القايمة بعد ما تتفك، وعلامة الشركة آخر حاجة (لحد ما تخلص الشركة تفضل مقفولة).
+  const adminSetCompanyBanned = wrap("adminSetCompanyBanned", async (data, request) => {
+    const db = getDb();
+    if (typeof data.banned !== "boolean") throw invalid(MSG.badBanned);
+    const { companyKey, companySnap } = await loadCompanyForSettings(db, data.companyKey);
+    const ref = companyRef(db, companyKey);
+    const adminUid = request.auth.uid;
+
+    if (data.banned) {
+      const listed = companySnap.exists && Array.isArray(companySnap.get("members")) ? companySnap.get("members") : [];
+      const members = [...new Set([companyKey, ...listed])];
+      for (const m of members) {
+        if (await isAdminUid(m)) throw new HttpsError("permission-denied", MSG.adminInCompany, { employerId: m });
+      }
+      await db.runTransaction(async (tx) => {
+        const snap = await tx.get(ref);
+        const base = snap.exists ? snap.data() : { members: [companyKey], agency: false, monthlyJobsOverride: null, createdAt: serverTimestamp() };
+        tx.set(ref, {
+          ...base,
+          banned: true,
+          bannedAt: base.banned === true && base.bannedAt ? base.bannedAt : serverTimestamp(),
+          bannedByCompany: Array.isArray(base.bannedByCompany) ? base.bannedByCompany : [],
+          updatedAt: serverTimestamp(),
+          updatedBy: adminUid,
+        });
+      });
+      let alreadyBannedIndividually = 0;
+      for (let i = 0; i < members.length; i += BAN_CHUNK_SIZE) {
+        const chunk = members.slice(i, i + BAN_CHUNK_SIZE);
+        alreadyBannedIndividually += await db.runTransaction(async (tx) => {
+          const [snap, ...employers] = await Promise.all([tx.get(ref), ...chunk.map((m) => tx.get(db.collection("employers").doc(m)))]);
+          const list = Array.isArray(snap.get("bannedByCompany")) ? [...snap.get("bannedByCompany")] : [];
+          let individual = 0;
+          employers.forEach((e, k) => {
+            if (!e.exists || list.includes(chunk[k])) return;
+            if (e.get("banned") === true) individual += 1;
+            else list.push(chunk[k]);
+          });
+          tx.set(ref, { ...snap.data(), bannedByCompany: list });
+          return individual;
+        });
+      }
+      const membersBanned = await enforceCompanyBan(db, companyKey);
+      return { ...(await companySummary(db, companyKey)), membersBanned, alreadyBannedIndividually };
+    }
+
+    // فك الحظر
+    if (!companySnap.exists) return { ...(await companySummary(db, companyKey)), membersUnbanned: 0 };
+    let membersUnbanned = 0;
+    for (;;) {
+      const snap = await ref.get();
+      const list = Array.isArray(snap.get("bannedByCompany")) ? snap.get("bannedByCompany") : [];
+      if (list.length === 0) break;
+      const chunk = list.slice(0, BAN_CHUNK_SIZE);
+      const employers = await db.getAll(...chunk.map((m) => db.collection("employers").doc(m)));
+      const existing = employers.filter((e) => e.exists).map((e) => e.id);
+      await Promise.all(existing.map((m) => banEmployer(m, false)));
+      membersUnbanned += existing.length;
+      await db.runTransaction(async (tx) => {
+        const fresh = await tx.get(ref);
+        const current = Array.isArray(fresh.get("bannedByCompany")) ? fresh.get("bannedByCompany") : [];
+        tx.set(ref, { ...fresh.data(), bannedByCompany: current.filter((m) => !chunk.includes(m)) });
+      });
+    }
+    await db.runTransaction(async (tx) => {
+      const fresh = await tx.get(ref);
+      const rest = { ...fresh.data() };
+      delete rest.bannedAt;
+      tx.set(ref, { ...rest, banned: false, bannedByCompany: [], updatedAt: serverTimestamp(), updatedBy: adminUid });
+    });
+    return { ...(await companySummary(db, companyKey)), membersUnbanned };
+  });
+
+  return {
+    adminGetCompany,
+    adminListCompanies,
+    adminLinkEmployers,
+    adminUnlinkEmployer,
+    adminSetCompanyAgency,
+    adminSetCompanyLimit,
+    adminSetCompanyBanned,
+  };
 }
 
-module.exports = { createCompanyAdmin, MAX_LINK_ACCOUNTS, MAX_MONTHLY_OVERRIDE, COMPANY_ADMIN_MESSAGES: MSG };
+// مسح حساب صاحب عمل (adminDeleteEmployer في index.js): بيشيل employer_company/{uid}، وبيشيل الـuid من members
+// وbannedByCompany في شركته. لو الحساب هو مفتاح الشركة ومفيش أعضاء غيره، سجل الشركة وعدّاداتها بيتمسحوا كمان.
+async function removeEmployerFromCompany(db, uid, serverTimestamp = () => FieldValue.serverTimestamp()) {
+  const linkSnap = await db.collection("employer_company").doc(uid).get();
+  const linkedKey = linkSnap.exists && typeof linkSnap.get("companyKey") === "string" ? linkSnap.get("companyKey") : null;
+  const keys = [...new Set([linkedKey, uid].filter(Boolean))];
+  const result = { linkRemoved: linkSnap.exists, companiesUpdated: 0, companyDeleted: false };
+  for (const key of keys) {
+    const ref = db.collection("companies").doc(key);
+    const deleted = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists) return null;
+      const members = (Array.isArray(snap.get("members")) ? snap.get("members") : []).filter((m) => m !== uid);
+      const list = (Array.isArray(snap.get("bannedByCompany")) ? snap.get("bannedByCompany") : []).filter((m) => m !== uid);
+      if (key === uid && members.length === 0) {
+        tx.delete(ref);
+        return true;
+      }
+      tx.set(ref, { ...snap.data(), members, bannedByCompany: list, updatedAt: serverTimestamp() });
+      return false;
+    });
+    if (deleted === null) continue;
+    result.companiesUpdated += 1;
+    if (deleted) {
+      result.companyDeleted = true;
+      const usage = await ref.collection("job_usage").get();
+      for (const d of usage.docs) await d.ref.delete();
+    }
+  }
+  if (linkSnap.exists) await db.collection("employer_company").doc(uid).delete();
+  return result;
+}
+
+module.exports = { createCompanyAdmin, removeEmployerFromCompany, MAX_LINK_ACCOUNTS, MAX_MONTHLY_OVERRIDE, COMPANY_ADMIN_MESSAGES: MSG };

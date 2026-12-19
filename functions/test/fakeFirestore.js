@@ -1,9 +1,20 @@
 // Firestore وهمي في الذاكرة للاختبارات بس (من غير emulator ولا أي بيانات حقيقية). بيدعم اللي submitJobPost.js
 // وcompanyAdmin.js بيستخدموه: doc/collection/get/getAll، where (== و>=) مع count() وget() وlimit()، وrunTransaction
-// (get/create/set/delete) بتحقق تفاؤلي: كل مستند اتقرا
+// (get/create/set/delete) بتحقق تفاؤلي، وdoc.update/delete وdb.batch() (update/set/delete) لدوال الحظر. DELETE_FIELD بيمثّل
+// FieldValue.delete() (الحقل بيتشال في update). كل مستند اتقرا
 // جوه الـtransaction (حتى لو مش موجود) بيتسجل برقم نسخته، ولو اتغيّر قبل الـcommit الـtransaction بتتعاد (زي
 // Firestore الحقيقي: محاولتين متزامنتين على نفس العداد عمرهم ما يكتبوا نفس القيمة).
 const tick = () => new Promise((r) => setImmediate(r));
+const DELETE_FIELD = Symbol("fake.FieldValue.delete");
+
+function applyUpdate(current, data) {
+  const out = { ...current };
+  for (const [k, v] of Object.entries(data)) {
+    if (v === DELETE_FIELD) delete out[k];
+    else out[k] = v;
+  }
+  return out;
+}
 
 function cmp(a, b) {
   const av = a && typeof a.toMillis === "function" ? a.toMillis() : a;
@@ -38,6 +49,15 @@ class DocRef {
   async get() {
     await tick();
     return new Snapshot(this, this._db._read(this.path));
+  }
+  // زي Admin SDK: update على مستند مش موجود بيرمي NOT_FOUND
+  async update(data) {
+    await tick();
+    this._db._update(this.path, data);
+  }
+  async delete() {
+    await tick();
+    this._db._write(this.path, undefined);
   }
 }
 
@@ -128,12 +148,36 @@ class FakeFirestore {
   constructor() {
     this._docs = new Map();
     this.transactionAttempts = 0;
+    this.batchCommits = 0;
   }
   collection(name) {
     return new CollectionRef(this, name);
   }
   doc(path) {
     return new DocRef(this, path);
+  }
+  batch() {
+    const ops = [];
+    const b = {
+      update: (ref, data) => (ops.push(() => this._update(ref.path, data)), b),
+      set: (ref, data) => (ops.push(() => this._write(ref.path, data)), b),
+      delete: (ref) => (ops.push(() => this._write(ref.path, undefined)), b),
+      commit: async () => {
+        await tick();
+        this.batchCommits += 1;
+        ops.forEach((op) => op());
+      },
+    };
+    return b;
+  }
+  _update(path, data) {
+    const current = this._read(path);
+    if (current === undefined) {
+      const err = new Error(`NOT_FOUND: ${path}`);
+      err.code = 5;
+      throw err;
+    }
+    this._write(path, applyUpdate(current, data));
   }
   async getAll(...refs) {
     await tick();
@@ -179,4 +223,35 @@ class FakeFirestore {
   }
 }
 
-module.exports = { FakeFirestore };
+// Firebase Auth وهمي: المستخدمين اللي في users موجودين، والباقي بيرمي auth/user-not-found زي getAuth() الحقيقي
+class FakeAuth {
+  constructor(users = {}) {
+    this.users = new Map(Object.entries(users).map(([uid, u]) => [uid, { uid, disabled: false, ...u }]));
+    this.calls = [];
+  }
+  _get(uid) {
+    const u = this.users.get(uid);
+    if (!u) {
+      const err = new Error("There is no user record corresponding to the provided identifier.");
+      err.code = "auth/user-not-found";
+      throw err;
+    }
+    return u;
+  }
+  async getUser(uid) {
+    await tick();
+    return { ...this._get(uid) };
+  }
+  async updateUser(uid, props) {
+    await tick();
+    this.calls.push(["updateUser", uid, props]);
+    Object.assign(this._get(uid), props);
+  }
+  async revokeRefreshTokens(uid) {
+    await tick();
+    this.calls.push(["revokeRefreshTokens", uid]);
+    this._get(uid);
+  }
+}
+
+module.exports = { FakeFirestore, FakeAuth, DELETE_FIELD };

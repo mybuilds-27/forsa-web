@@ -2,8 +2,9 @@
 // emulator ولا بيانات حقيقية. التشغيل: من فولدر functions: npx jest test/companyAdmin.test.js
 const { HttpsError } = require("firebase-functions/v2/https");
 const { Timestamp } = require("firebase-admin/firestore");
-const { FakeFirestore } = require("./fakeFirestore");
-const { createCompanyAdmin, COMPANY_ADMIN_MESSAGES: MSG } = require("../companyAdmin");
+const { FakeFirestore, FakeAuth, DELETE_FIELD } = require("./fakeFirestore");
+const { createCompanyAdmin, removeEmployerFromCompany, COMPANY_ADMIN_MESSAGES: MSG } = require("../companyAdmin");
+const { createEmployerBan } = require("../employerBan");
 const { createSubmitJobPost, resolveCompany } = require("../submitJobPost");
 
 // نسخة من cairoOffsetMs/startOfCairoMonth في index.js (مش متصدّرين من هناك)
@@ -38,6 +39,8 @@ function assertAdminCaller(request) {
 let jobSeq = 0;
 function setup() {
   const db = new FakeFirestore();
+  const auth = new FakeAuth();
+  const ban = createEmployerBan({ getDb: () => db, getAuth: () => auth, serverTimestamp: () => Timestamp.fromDate(NOW), deleteField: () => DELETE_FIELD });
   const guardCalls = [];
   const api = createCompanyAdmin({
     getDb: () => db,
@@ -47,17 +50,22 @@ function setup() {
       assertAdminCaller(request);
     },
     isAdminUid: async (uid) => uid === ADMIN_ACCOUNT_UID,
+    banEmployer: (uid, banned) => ban.setEmployerBannedCore(uid, banned),
     now: () => new Date(NOW.getTime()),
     serverTimestamp: () => Timestamp.fromDate(NOW),
   });
   const adminReq = (data) => ({ auth: { uid: "uidTheAdmin", token: { email: ADMIN_EMAIL, email_verified: true } }, data });
   const call = (name, data) => api[name](adminReq(data));
-  const employer = (uid, extra = {}) => db.seed(`employers/${uid}`, { companyName: `شركة ${uid}`, plan: "free", ...extra });
+  const employer = (uid, extra = {}) => {
+    db.seed(`employers/${uid}`, { companyName: `شركة ${uid}`, plan: "free", ...extra });
+    auth.users.set(uid, { uid, email: `${uid}@example.test`, disabled: extra.banned === true });
+  };
   const jobs = (uid, n, createdAt = THIS_MONTH) => {
     for (let i = 0; i < n; i++) db.seed(`job_posts/job${String(++jobSeq).padStart(17, "0")}`, { employerId: uid, createdAt, title: "وظيفة" });
   };
   const usage = (key) => db.data(`companies/${key}/job_usage/${MONTH}`);
-  return { db, api, call, employer, jobs, usage, guardCalls };
+  const activeJob = (uid, id) => db.seed(`job_posts/${id}`, { employerId: uid, isActive: true, featured: false, createdAt: LAST_MONTH, expiresAt: Timestamp.fromMillis(Date.now() + 864e6) });
+  return { db, auth, api, call, employer, jobs, activeJob, usage, guardCalls };
 }
 
 async function expectHttpsError(promise, code, message) {
@@ -164,14 +172,29 @@ describe("adminLinkEmployers", () => {
     expect(t.db.data(`companies/${ADMIN_ACCOUNT_UID}`)).toBeUndefined();
   });
 
-  test("رفض: الشركة المستهدفة محظورة (companies/{key}.banned) — مفيش اختلاف في الحظر قبل الدفعة B", async () => {
+  test("الربط بشركة محظورة (الدفعة B): الحساب الجديد بيتحظر بنفس حظر الحساب ويدخل bannedByCompany", async () => {
     const t = setup();
     t.employer("uidA");
     t.employer("uidB");
-    t.db.seed("companies/uidA", { members: ["uidA"], banned: true });
-    await expectHttpsError(t.call("adminLinkEmployers", { primaryUid: "uidA", memberUids: ["uidB"] }), "failed-precondition", MSG.bannedTarget);
-    expect(t.db.data("employer_company/uidB")).toBeUndefined();
-    expect(t.db.data("companies/uidA").members).toEqual(["uidA"]);
+    t.activeJob("uidB", "jobB1");
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    const res = await t.call("adminLinkEmployers", { primaryUid: "uidA", memberUids: ["uidB"] });
+    expect(res.membersBanned).toBe(1);
+    expect(t.db.data("employers/uidB").banned).toBe(true);
+    expect(t.db.data("job_posts/jobB1")).toMatchObject({ isActive: false, deactivatedByBan: true });
+    expect(t.auth.users.get("uidB").disabled).toBe(true);
+    expect(t.db.data("companies/uidA").bannedByCompany.sort()).toEqual(["uidA", "uidB"]);
+    expect(t.db.data("employer_company/uidB").companyKey).toBe("uidA");
+  });
+
+  test("الربط بشركة محظورة: حساب محظور لوحده قبلها مبيدخلش bannedByCompany", async () => {
+    const t = setup();
+    t.employer("uidA");
+    t.employer("uidB", { banned: true });
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    const res = await t.call("adminLinkEmployers", { primaryUid: "uidA", memberUids: ["uidB"] });
+    expect(res.membersBanned).toBe(0);
+    expect(t.db.data("companies/uidA").bannedByCompany).toEqual(["uidA"]);
   });
 
   test("رفض: عضو عنده سجل شركة خاص (وكالة)", async () => {
@@ -348,6 +371,7 @@ describe("الأدمن بس", () => {
     adminUnlinkEmployer: { uid: "uidB" },
     adminSetCompanyAgency: { companyKey: "uidA", agency: true },
     adminSetCompanyLimit: { companyKey: "uidA", monthlyJobsOverride: 5 },
+    adminSetCompanyBanned: { companyKey: "uidA", banned: true },
   };
   const CALLERS = [
     ["من غير تسجيل دخول", undefined, "unauthenticated"],
@@ -364,8 +388,193 @@ describe("الأدمن بس", () => {
         const before = JSON.stringify([...t.db._docs]);
         await expectHttpsError(t.api[name]({ auth, data: CALLS[name] }), code);
         expect(JSON.stringify([...t.db._docs])).toBe(before);
+        expect(t.auth.calls).toEqual([]);
         expect(t.guardCalls).toEqual([2]); // الفحص اتنادى مرة واحدة، والمستندات زي ما هي
       }
     });
   }
+});
+
+describe("adminSetCompanyBanned (الدفعة B)", () => {
+  async function linkedCompany(t, extra = {}) {
+    ["uidA", "uidB", "uidC"].forEach((u) => t.employer(u, extra[u] || {}));
+    t.activeJob("uidA", "jobA1");
+    t.activeJob("uidB", "jobB1");
+    t.activeJob("uidC", "jobC1");
+    await t.call("adminLinkEmployers", { primaryUid: "uidA", memberUids: ["uidB", "uidC"] });
+  }
+
+  test("حظر الشركة بيحظر كل الحسابات بنفس حظر الحساب الواحد", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    const res = await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    expect(res).toMatchObject({ banned: true, membersBanned: 3, alreadyBannedIndividually: 0, bannedByCompanyCount: 3 });
+    const company = t.db.data("companies/uidA");
+    expect(company.banned).toBe(true);
+    expect(company.bannedAt).toBeDefined();
+    expect(company.bannedByCompany.sort()).toEqual(["uidA", "uidB", "uidC"]);
+    for (const u of ["uidA", "uidB", "uidC"]) {
+      expect(t.db.data(`employers/${u}`)).toMatchObject({ banned: true });
+      expect(t.auth.users.get(u).disabled).toBe(true);
+    }
+    for (const j of ["jobA1", "jobB1", "jobC1"]) expect(t.db.data(`job_posts/${j}`)).toMatchObject({ isActive: false, deactivatedByBan: true });
+    expect(t.auth.calls.filter((c) => c[0] === "revokeRefreshTokens").map((c) => c[1]).sort()).toEqual(["uidA", "uidB", "uidC"]);
+  });
+
+  test("فك حظر الشركة بيفك اللي حظرهم هو بس", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    const res = await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: false });
+    expect(res).toMatchObject({ banned: false, membersUnbanned: 3, bannedByCompanyCount: 0 });
+    const company = t.db.data("companies/uidA");
+    expect(company.banned).toBe(false);
+    expect("bannedAt" in company).toBe(false);
+    expect(company.bannedByCompany).toEqual([]);
+    for (const u of ["uidA", "uidB", "uidC"]) {
+      expect(t.db.data(`employers/${u}`).banned).toBe(false);
+      expect(t.auth.users.get(u).disabled).toBe(false);
+    }
+    for (const j of ["jobA1", "jobB1", "jobC1"]) expect(t.db.data(`job_posts/${j}`).isActive).toBe(true);
+  });
+
+  test("محظور لوحده ← حظر الشركة ← فك حظر الشركة = بيفضل محظور", async () => {
+    const t = setup();
+    await linkedCompany(t, { uidB: { banned: true } });
+    const res = await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    expect(res).toMatchObject({ membersBanned: 2, alreadyBannedIndividually: 1 });
+    expect(t.db.data("companies/uidA").bannedByCompany.sort()).toEqual(["uidA", "uidC"]);
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: false });
+    expect(t.db.data("employers/uidB").banned).toBe(true);
+    expect(t.auth.users.get("uidB").disabled).toBe(true);
+    expect(t.db.data("employers/uidA").banned).toBe(false);
+    expect(t.db.data("employers/uidC").banned).toBe(false);
+  });
+
+  test("التكرار آمن: حظر مرتين وفك مرتين", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    const again = await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    expect(again).toMatchObject({ membersBanned: 0, alreadyBannedIndividually: 0, bannedByCompanyCount: 3 });
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: false });
+    const again2 = await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: false });
+    expect(again2).toMatchObject({ membersUnbanned: 0, banned: false });
+    for (const u of ["uidA", "uidB", "uidC"]) expect(t.db.data(`employers/${u}`).banned).toBe(false);
+  });
+
+  test("إعادة الحظر بتكمّل حساب في bannedByCompany لسه مش محظور (محاولة وقفت في النص)", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    t.db.seed("companies/uidA", { ...t.db.data("companies/uidA"), banned: true, bannedByCompany: ["uidB"] });
+    const res = await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    expect(res.membersBanned).toBe(3);
+    for (const u of ["uidA", "uidB", "uidC"]) expect(t.db.data(`employers/${u}`).banned).toBe(true);
+  });
+
+  test("أكتر من دفعة (25 حساب) بتتحظر وبتتفك كلها", async () => {
+    const t = setup();
+    const uids = Array.from({ length: 25 }, (_, i) => `uidM${String(i).padStart(2, "0")}`);
+    uids.forEach((u) => t.employer(u));
+    t.db.seed("companies/uidM00", { members: uids, banned: false });
+    uids.forEach((u) => t.db.seed(`employer_company/${u}`, { companyKey: "uidM00" }));
+    expect((await t.call("adminSetCompanyBanned", { companyKey: "uidM00", banned: true })).membersBanned).toBe(25);
+    expect(uids.every((u) => t.db.data(`employers/${u}`).banned === true)).toBe(true);
+    expect((await t.call("adminSetCompanyBanned", { companyKey: "uidM00", banned: false })).membersUnbanned).toBe(25);
+    expect(uids.every((u) => t.db.data(`employers/${u}`).banned === false)).toBe(true);
+  });
+
+  test("فك ربط حساب محظور بحظر الشركة: بيفضل محظور ويتشال من bannedByCompany", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    const res = await t.call("adminUnlinkEmployer", { uid: "uidC" });
+    expect(res).toMatchObject({ removedFromCompanyBan: true, remainsBanned: true });
+    expect(t.db.data("employers/uidC").banned).toBe(true);
+    expect(t.db.data("companies/uidA").bannedByCompany.sort()).toEqual(["uidA", "uidB"]);
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: false });
+    expect(t.db.data("employers/uidC").banned).toBe(true); // فك حظر الشركة مبيلمسوش
+    expect(t.db.data("employers/uidB").banned).toBe(false);
+  });
+
+  test("فك ربط حساب مش محظور: remainsBanned false", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    const res = await t.call("adminUnlinkEmployer", { uid: "uidB" });
+    expect(res).toMatchObject({ removedFromCompanyBan: false, remainsBanned: false });
+  });
+
+  test("رفض: banned مش boolean، عضو مش رئيسي، شركة فيها حساب أدمن", async () => {
+    const t = setup();
+    await linkedCompany(t);
+    await expectHttpsError(t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: "yes" }), "invalid-argument", MSG.badBanned);
+    await expectHttpsError(t.call("adminSetCompanyBanned", { companyKey: "uidB", banned: true }), "failed-precondition", MSG.memberNotKey);
+    t.db.seed("companies/uidA", { ...t.db.data("companies/uidA"), members: ["uidA", "uidB", "uidC", ADMIN_ACCOUNT_UID] });
+    await expectHttpsError(t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true }), "permission-denied", MSG.adminInCompany);
+    expect(t.db.data("companies/uidA").banned).toBe(false);
+    expect(t.db.data("employers/uidA").banned).toBeUndefined();
+  });
+
+  test("حساب لوحده (من غير سجل شركة): حظر الشركة = حظر الحساب، وفكه بيرجّعه", async () => {
+    const t = setup();
+    t.employer("uidSolo");
+    t.activeJob("uidSolo", "jobS1");
+    expect((await t.call("adminSetCompanyBanned", { companyKey: "uidSolo", banned: true })).membersBanned).toBe(1);
+    expect(t.db.data("employers/uidSolo").banned).toBe(true);
+    await t.call("adminSetCompanyBanned", { companyKey: "uidSolo", banned: false });
+    expect(t.db.data("employers/uidSolo").banned).toBe(false);
+    expect(t.db.data("job_posts/jobS1").isActive).toBe(true);
+  });
+});
+
+describe("removeEmployerFromCompany (تنضيف adminDeleteEmployer)", () => {
+  test("عضو: بيتشال الربط ومن members وbannedByCompany", async () => {
+    const t = setup();
+    ["uidA", "uidB", "uidC"].forEach((u) => t.employer(u));
+    await t.call("adminLinkEmployers", { primaryUid: "uidA", memberUids: ["uidB", "uidC"] });
+    await t.call("adminSetCompanyBanned", { companyKey: "uidA", banned: true });
+    const res = await removeEmployerFromCompany(t.db, "uidB", () => Timestamp.fromDate(NOW));
+    expect(res).toEqual({ linkRemoved: true, companiesUpdated: 1, companyDeleted: false });
+    expect(t.db.data("employer_company/uidB")).toBeUndefined();
+    expect(t.db.data("companies/uidA").members.sort()).toEqual(["uidA", "uidC"]);
+    expect(t.db.data("companies/uidA").bannedByCompany.sort()).toEqual(["uidA", "uidC"]);
+  });
+
+  test("مفتاح شركة لوحده (وكالة): سجل الشركة وعدّاداتها بيتمسحوا", async () => {
+    const t = setup();
+    t.employer("uidAg");
+    await t.call("adminSetCompanyAgency", { companyKey: "uidAg", agency: true });
+    t.db.seed(`companies/uidAg/job_usage/${MONTH}`, { count: 4 });
+    const res = await removeEmployerFromCompany(t.db, "uidAg", () => Timestamp.fromDate(NOW));
+    expect(res).toEqual({ linkRemoved: false, companiesUpdated: 1, companyDeleted: true });
+    expect(t.db.data("companies/uidAg")).toBeUndefined();
+    expect(t.db.data(`companies/uidAg/job_usage/${MONTH}`)).toBeUndefined();
+  });
+
+  test("الحساب الرئيسي وفيه أعضاء تانيين: سجل الشركة بيفضل من غيره", async () => {
+    const t = setup();
+    ["uidA", "uidB"].forEach((u) => t.employer(u));
+    await t.call("adminLinkEmployers", { primaryUid: "uidA", memberUids: ["uidB"] });
+    const res = await removeEmployerFromCompany(t.db, "uidA", () => Timestamp.fromDate(NOW));
+    expect(res).toMatchObject({ linkRemoved: true, companyDeleted: false });
+    expect(t.db.data("companies/uidA").members).toEqual(["uidB"]);
+    expect(t.db.data("employer_company/uidB").companyKey).toBe("uidA");
+  });
+
+  test("حساب من غير شركة: مفيش حاجة بتتغيّر", async () => {
+    const t = setup();
+    t.employer("uidX");
+    const before = JSON.stringify([...t.db._docs]);
+    expect(await removeEmployerFromCompany(t.db, "uidX")).toEqual({ linkRemoved: false, companiesUpdated: 0, companyDeleted: false });
+    expect(JSON.stringify([...t.db._docs])).toBe(before);
+  });
+
+  test("index.js بينادي removeEmployerFromCompany جوه adminDeleteEmployer قبل مسح مستند صاحب العمل", () => {
+    const src = require("fs").readFileSync(require("path").join(__dirname, "..", "index.js"), "utf8");
+    const start = src.indexOf("exports.adminDeleteEmployer");
+    const end = src.indexOf("});", src.indexOf("return { deleted: true, counts };", start));
+    const body = src.slice(start, end);
+    expect(body.indexOf("removeEmployerFromCompany(db, employerId)")).toBeGreaterThan(0);
+    expect(body.indexOf("removeEmployerFromCompany(db, employerId)")).toBeLessThan(body.indexOf("await db.recursiveDelete(ref);"));
+  });
 });

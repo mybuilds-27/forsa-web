@@ -11,7 +11,8 @@ const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
 const { runArticlePush, isDeadTokenError } = require("./articlePush");
 const { createSubmitJobPost } = require("./submitJobPost");
-const { createCompanyAdmin } = require("./companyAdmin");
+const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmin");
+const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -2561,58 +2562,27 @@ function isJobExpired(job, nowMs) {
   return !!job.expiresAt && job.expiresAt.toMillis() <= nowMs;
 }
 
-// حظر/فك حظر: banned على employers/{uid} (قواعد Firestore بتمنع المحظور من نشر/تعديل
-// الوظايف بناءً عليه)، + إيقاف كل وظايفه النشطة، + تعطيل حسابه في Auth وإبطال جلساته. الوظايف
-// اللي اتقفلت بسبب الحظر بتتعلّم deactivatedByBan:true، عشان فك الحظر يرجّع دي بالظبط (مش
-// وظايف كان صاحب العمل واقفها بنفسه قبل الحظر، ولا اللي انتهت صلاحيتها).
-exports.adminSetEmployerBanned = onCall({ timeoutSeconds: 300 }, async (request) => {
-  assertAdminCaller(request);
-  const banned = request.data?.banned;
-  if (typeof banned !== "boolean") {
-    throw new HttpsError("invalid-argument", "banned لازم يكون true أو false");
-  }
-
-  return guardedAdminAction("adminSetEmployerBanned", async () => {
-    const db = getFirestore();
-    const { employerId, ref, authUserExists } = await loadEmployerForAdminAction(db, request.data?.employerId);
-    const jobsSnap = await db.collection("job_posts").where("employerId", "==", employerId).get();
-
-    if (banned) {
-      // الترتيب مقصود: العلامة الأول (قواعد Firestore تقفل النشر/التعديل فورًا)، وبعدين
-      // إيقاف الوظايف، وآخر حاجة تعطيل Auth.
-      await ref.update({ banned: true, bannedAt: FieldValue.serverTimestamp() });
-      const updates = jobsSnap.docs
-        .filter((d) => d.data().isActive === true)
-        .map((d) => [d.ref, { isActive: false, featured: false, featuredByAdmin: false, deactivatedByBan: true }]);
-      await updateInChunks(db, updates);
-      if (authUserExists) {
-        await getAuth().updateUser(employerId, { disabled: true });
-        await getAuth().revokeRefreshTokens(employerId);
-      }
-      return { banned: true, jobsDeactivated: updates.length };
-    }
-
-    if (authUserExists) {
-      await getAuth().updateUser(employerId, { disabled: false });
-    }
-    await ref.update({ banned: false, bannedAt: FieldValue.delete() });
-    const nowMs = Date.now();
-    const updates = [];
-    let jobsSkippedExpired = 0;
-    for (const d of jobsSnap.docs) {
-      const job = d.data();
-      if (job.deactivatedByBan !== true) continue;
-      if (isJobExpired(job, nowMs)) {
-        jobsSkippedExpired += 1;
-        updates.push([d.ref, { deactivatedByBan: FieldValue.delete() }]);
-      } else {
-        updates.push([d.ref, { isActive: true, deactivatedByBan: FieldValue.delete() }]);
-      }
-    }
-    await updateInChunks(db, updates);
-    return { banned: false, jobsReactivated: updates.length - jobsSkippedExpired, jobsSkippedExpired };
-  });
+// حظر/فك حظر حساب صاحب عمل: المنطق في employerBan.js (اتنقل من هنا من غير تغيير في السلوك، عشان حظر الشركة في
+// companyAdmin.js يستخدم نفس الحظر بالظبط). الـhandler بنفس الخطوات: assertAdminCaller ← banned ← guardedAdminAction
+// ← loadEmployerForAdminAction ← الحظر. الوظايف اللي اتقفلت بسبب الحظر بتتعلّم deactivatedByBan:true، عشان فك الحظر يرجّع
+// دي بالظبط (مش وظايف كان صاحب العمل واقفها بنفسه قبل الحظر، ولا اللي انتهت صلاحيتها).
+const employerBan = createEmployerBan({
+  getDb: () => getFirestore(),
+  getAuth: () => getAuth(),
+  serverTimestamp: () => FieldValue.serverTimestamp(),
+  deleteField: () => FieldValue.delete(),
 });
+exports.adminSetEmployerBanned = onCall(
+  { timeoutSeconds: 300 },
+  createAdminSetEmployerBanned({
+    assertAdminCaller,
+    guardedAdminAction,
+    loadEmployerForAdminAction,
+    getDb: () => getFirestore(),
+    HttpsError,
+    core: employerBan.setEmployerBannedCore,
+  })
+);
 
 // إيقاف/تفعيل كل وظايف صاحب العمل. الإيقاف بيمسح التمييز زي toggleJobActive(false) في
 // jobPostActions.ts بالظبط؛ التفعيل بيتخطى الوظايف المنتهية (expiresAt عدّى) ومبيشتغلش على
@@ -2773,6 +2743,11 @@ exports.adminDeleteEmployer = onCall({ timeoutSeconds: 540 }, async (request) =>
         if (err.code !== "auth/user-not-found") throw err;
       }
     }
+
+    // ربط الشركة (employer_company/{uid}، وmembers وbannedByCompany في companies/{key}) — شوف companyAdmin.js
+    const companyCleanup = await removeEmployerFromCompany(db, employerId);
+    counts.companyLinks = companyCleanup.linkRemoved ? 1 : 0;
+    counts.companiesUpdated = companyCleanup.companiesUpdated;
 
     await db.recursiveDelete(ref);
     logger.info(`adminDeleteEmployer: اتمسح صاحب العمل ${employerId} (${expectedName})`, counts);
@@ -3271,6 +3246,7 @@ const companyAdmin = createCompanyAdmin({
   assertAdminCaller,
   guardedAdminAction,
   isAdminUid: isAdminAuthUid,
+  banEmployer: (uid, banned) => employerBan.setEmployerBannedCore(uid, banned),
 });
 exports.adminGetCompany = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminGetCompany(request));
 exports.adminListCompanies = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminListCompanies(request));
@@ -3278,3 +3254,5 @@ exports.adminLinkEmployers = onCall({ timeoutSeconds: 300 }, (request) => compan
 exports.adminUnlinkEmployer = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminUnlinkEmployer(request));
 exports.adminSetCompanyAgency = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminSetCompanyAgency(request));
 exports.adminSetCompanyLimit = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminSetCompanyLimit(request));
+// حظر/فك حظر شركة كاملة (كل حساباتها بنفس حظر الحساب الواحد، على دفعات) — نفس timeout حذف صاحب العمل
+exports.adminSetCompanyBanned = onCall({ timeoutSeconds: 540 }, (request) => companyAdmin.adminSetCompanyBanned(request));
