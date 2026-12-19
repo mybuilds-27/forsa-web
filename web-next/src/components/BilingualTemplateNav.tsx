@@ -29,13 +29,36 @@ const subtlePill: CSSProperties = {
   border: "1px solid #14213D33",
 };
 
-// تحت العنوان والتاريخ في صفحة النموذج
+// تحت العنوان والتاريخ في صفحة النموذج: صندوق اختيار واضح بين النسختين (روابط anchor عادية، من غير JS)
+const chooserButton: CSSProperties = {
+  display: "block",
+  textAlign: "center",
+  padding: "12px 10px",
+  borderRadius: 10,
+  fontWeight: 800,
+  fontSize: 15,
+  textDecoration: "none",
+  minHeight: 44,
+  boxSizing: "border-box",
+};
+
 export function BilingualBadge() {
   return (
-    <div style={{ marginTop: 10 }}>
-      <span data-testid="bilingual-badge" style={subtlePill}>
-        متاح بالعربية والإنجليزية (Arabic &amp; English)
-      </span>
+    <div
+      data-testid="bilingual-badge"
+      style={{ marginTop: 14, padding: "14px 16px", background: "#F8F6F0", border: "1px solid #14213D33", borderRadius: 12 }}
+    >
+      <p style={{ margin: "0 0 10px", fontSize: 14.5, fontWeight: 700, color: "#14213D" }}>
+        النموذج متاح بلغتين، اختر النسخة التي تحتاجها:
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        <a href={`#${ARABIC_VERSION_ID}`} style={{ ...chooserButton, background: "#14213D", color: "#fff", border: "1.5px solid #14213D" }}>
+          النموذج بالعربية
+        </a>
+        <a href={`#${ENGLISH_VERSION_ID}`} lang="en" style={{ ...chooserButton, background: "#fff", color: "#14213D", border: "1.5px solid #14213D" }}>
+          English Template
+        </a>
+      </div>
     </div>
   );
 }
