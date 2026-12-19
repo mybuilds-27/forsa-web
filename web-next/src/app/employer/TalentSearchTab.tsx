@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { collection, getDocs, limit, query, startAfter, where, QueryDocumentSnapshot, Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { withoutSeekerContact } from "@/lib/seekerContact";
@@ -141,16 +142,58 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
       <h2 style={{ fontSize: 20, marginBottom: 16 }}>البحث عن كوادر</h2>
 
       {showJustPostedBanner && (
-        <div
-          style={{
-            position: "relative",
-            background: "rgba(47,111,78,0.1)",
-            border: "1px solid #2F6F4E33",
-            borderRadius: 10,
-            padding: "14px 40px 14px 16px",
-            marginBottom: 20,
-          }}
-        >
+        <div style={{ position: "relative", marginBottom: 20 }}>
+          {/* تأكيد النشر أولًا وبوضوح، وبعده اقتراح البحث عن مرشحين (نفس النص القديم) */}
+          <div
+            role="status"
+            style={{
+              background: "#F0FFF4",
+              border: "1px solid #9AE6B4",
+              borderInlineStart: "4px solid #2F855A",
+              borderRadius: 10,
+              padding: "14px 16px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 10, paddingInlineEnd: 28 }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  flexShrink: 0,
+                  width: 24,
+                  height: 24,
+                  borderRadius: "50%",
+                  background: "#2F855A",
+                  color: "#fff",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 14,
+                  fontWeight: 700,
+                  lineHeight: 1,
+                }}
+              >
+                ✓
+              </span>
+              <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#22543D" }}>تم نشر الوظيفة بنجاح</p>
+            </div>
+            <p style={{ margin: "8px 0 0", fontSize: 14, color: "#2D3748", lineHeight: 1.7 }}>
+              أصبحت الوظيفة ظاهرة الآن للباحثين عن عمل على الموقع.
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 12 }}>
+              <Link
+                href={`/jobs/${encodeURIComponent(justPostedJobId)}`}
+                style={{ display: "inline-block", padding: "10px 20px", background: "#14213D", color: "#fff", borderRadius: 8, textDecoration: "none", fontWeight: 700, fontSize: 14 }}
+              >
+                عرض الوظيفة
+              </Link>
+              <Link
+                href="/employer?tab=postjob"
+                style={{ display: "inline-block", padding: "9px 19px", background: "#fff", color: "#14213D", border: "1px solid #14213D", borderRadius: 8, textDecoration: "none", fontWeight: 700, fontSize: 14 }}
+              >
+                نشر وظيفة أخرى
+              </Link>
+            </div>
+          </div>
           <button
             onClick={() => setBannerDismissed(true)}
             aria-label="إغلاق"
@@ -171,13 +214,15 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
           >
             ✕
           </button>
-          <p style={{ margin: 0, fontSize: 14, color: "#14213D", lineHeight: 1.7 }}>
-            تم نشر الوظيفة. يمكنك الآن البحث عن مرشحين مناسبين وإرسال دعوة مباشرة لهم
-            للتقديم على هذه الوظيفة.
-          </p>
-          <p style={{ margin: "6px 0 0", fontSize: 13, color: "#2F6F4E", fontWeight: 700 }}>
-            {employerPlan === "premium" ? "تتضمن باقتك 30 دعوة مباشرة شهريًا" : "تتضمن باقتك 5 دعوات مباشرة شهريًا"}
-          </p>
+          <div style={{ padding: "12px 16px 0" }}>
+            <p style={{ margin: 0, fontSize: 14, color: "#14213D", lineHeight: 1.7 }}>
+              يمكنك الآن البحث عن مرشحين مناسبين وإرسال دعوة مباشرة لهم
+              للتقديم على هذه الوظيفة.
+            </p>
+            <p style={{ margin: "6px 0 0", fontSize: 13, color: "#2F6F4E", fontWeight: 700 }}>
+              {employerPlan === "premium" ? "تتضمن باقتك 30 دعوة مباشرة شهريًا" : "تتضمن باقتك 5 دعوات مباشرة شهريًا"}
+            </p>
+          </div>
         </div>
       )}
 
