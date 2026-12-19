@@ -1,5 +1,6 @@
 // Firestore وهمي في الذاكرة للاختبارات بس (من غير emulator ولا أي بيانات حقيقية). بيدعم اللي submitJobPost.js
-// بيستخدمه: doc/collection/get/getAll، where (== و>=) مع count()، وrunTransaction بتحقق تفاؤلي: كل مستند اتقرا
+// وcompanyAdmin.js بيستخدموه: doc/collection/get/getAll، where (== و>=) مع count() وget() وlimit()، وrunTransaction
+// (get/create/set/delete) بتحقق تفاؤلي: كل مستند اتقرا
 // جوه الـtransaction (حتى لو مش موجود) بيتسجل برقم نسخته، ولو اتغيّر قبل الـcommit الـtransaction بتتعاد (زي
 // Firestore الحقيقي: محاولتين متزامنتين على نفس العداد عمرهم ما يكتبوا نفس القيمة).
 const tick = () => new Promise((r) => setImmediate(r));
@@ -47,7 +48,21 @@ class Query {
     this._filters = filters;
   }
   where(field, op, value) {
-    return new Query(this._db, this.path, [...this._filters, { field, op, value }]);
+    const q = new Query(this._db, this.path, [...this._filters, { field, op, value }]);
+    q._limit = this._limit;
+    return q;
+  }
+  limit(n) {
+    const q = new Query(this._db, this.path, this._filters);
+    q._limit = n;
+    return q;
+  }
+  async get() {
+    await tick();
+    const paths = this._matches().sort();
+    const limited = this._limit === undefined ? paths : paths.slice(0, this._limit);
+    const docs = limited.map((p) => new Snapshot(new DocRef(this._db, p), this._db._read(p)));
+    return { docs, size: docs.length, empty: docs.length === 0 };
   }
   _matches() {
     const out = [];
@@ -101,6 +116,10 @@ class Transaction {
   }
   set(ref, data) {
     this._writes.push({ type: "set", path: ref.path, data });
+    return this;
+  }
+  delete(ref) {
+    this._writes.push({ type: "delete", path: ref.path, data: undefined });
     return this;
   }
 }

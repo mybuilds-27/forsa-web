@@ -293,6 +293,7 @@ module.exports = {
   validateJobInput,
   resolveCompany,
   companyMonthlyLimit,
+  countMonthJobs,
   cairoMonthKey,
   hashKey,
   FREE_PLAN_MONTHLY_JOBS,

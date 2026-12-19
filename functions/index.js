@@ -11,6 +11,7 @@ const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
 const { runArticlePush, isDeadTokenError } = require("./articlePush");
 const { createSubmitJobPost } = require("./submitJobPost");
+const { createCompanyAdmin } = require("./companyAdmin");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -3106,13 +3107,21 @@ exports.adminListDuplicateEmployers = onCall({ timeoutSeconds: 300 }, async (req
 
     // أعداد الوظايف للحسابات اللي في مجموعات بس (count من غير قراءة مستندات)
     const monthStart = Timestamp.fromDate(startOfCairoMonth());
+    // الشركة الحالية لكل حساب في المجموعات (employer_company/{uid}.companyKey، ومفيش مستند = الـuid نفسه)
+    const groupedIds = [...new Set([...groupsMap.values()].flatMap((g) => [...g.members]))];
+    const companyLinks = new Map();
+    for (let i = 0; i < groupedIds.length; i += 300) {
+      const snaps = await db.getAll(...groupedIds.slice(i, i + 300).map((id) => db.collection("employer_company").doc(id)));
+      snaps.forEach((s) => { if (s.exists && typeof s.get("companyKey") === "string" && s.get("companyKey")) companyLinks.set(s.id, s.get("companyKey")); });
+    }
     const groups = [];
     for (const g of groupsMap.values()) {
       const accounts = [];
       for (const id of g.members) {
         const jobs = db.collection("job_posts").where("employerId", "==", id);
         const [month, total] = await Promise.all([jobs.where("createdAt", ">=", monthStart).count().get(), jobs.count().get()]);
-        accounts.push({ employerId: id, companyName: info.get(id).companyName, plan: info.get(id).plan, jobsThisMonth: month.data().count, totalJobs: total.data().count });
+        const link = companyLinks.get(id);
+        accounts.push({ employerId: id, companyKey: link || id, companyName: info.get(id).companyName, plan: info.get(id).plan, jobsThisMonth: month.data().count, totalJobs: total.data().count });
       }
       accounts.sort((a, b) => b.jobsThisMonth - a.jobsThisMonth || b.totalJobs - a.totalJobs);
       const types = [...g.types];
@@ -3243,3 +3252,29 @@ const submitJobPostHandler = createSubmitJobPost({
   logger,
 });
 exports.submitJobPost = onCall(async (request) => submitJobPostHandler(request));
+
+// أدوات الأدمن للشركات (المرحلة 2، الخطوة 3): ربط/فك ربط حسابات كشركة واحدة، الوكالة، الحد الشهري المخصص، والعرض.
+// المنطق كله في companyAdmin.js؛ نفس فحص الأدمن (assertAdminCaller) ونفس guardedAdminAction ونفس timeout الـcallables
+// الإدارية التانية. حساب أدمن (نفس فحص loadEmployerForAdminAction: إيميل Auth في ADMIN_EMAILS) مبيتربطش بشركة.
+async function isAdminAuthUid(uid) {
+  try {
+    const user = await getAuth().getUser(uid);
+    return ADMIN_EMAILS.includes(user.email || "");
+  } catch (err) {
+    if (err.code === "auth/user-not-found") return false;
+    throw err;
+  }
+}
+const companyAdmin = createCompanyAdmin({
+  getDb: () => getFirestore(),
+  startOfCairoMonth,
+  assertAdminCaller,
+  guardedAdminAction,
+  isAdminUid: isAdminAuthUid,
+});
+exports.adminGetCompany = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminGetCompany(request));
+exports.adminListCompanies = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminListCompanies(request));
+exports.adminLinkEmployers = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminLinkEmployers(request));
+exports.adminUnlinkEmployer = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminUnlinkEmployer(request));
+exports.adminSetCompanyAgency = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminSetCompanyAgency(request));
+exports.adminSetCompanyLimit = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminSetCompanyLimit(request));
