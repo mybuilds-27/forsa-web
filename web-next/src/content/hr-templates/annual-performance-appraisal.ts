@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج تقييم أداء سنوي للموظفين (Word) مع طريقة حساب النتيجة",
   description: "نموذج تقييم أداء سنوي جاهز للنسخ والطباعة والتحميل كملف Word، بعناصر تقييم وأوزان نسبية وطريقة حساب النتيجة النهائية، مع خطة التطوير وأهداف العام القادم، وشرح لأشهر أخطاء التقييم وعلاقته بالعلاوة الدورية في قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-27",
-  updatedAt: "2026-11-27",
+  updatedAt: "2026-12-19",
   relatedArticles: ["how-to-set-fair-salary-small-business", "employer-obligations-egypt-labor-law", "ending-employment-employer-guide"],
   body: `
 يأتي موعد التقييم السنوي في كثير من المنشآت فيملأ المدير ورقة على عجل، ويختار "جيد جدًا" للجميع تقريبًا، ثم تُحفظ الورقة في الملف ولا يعود إليها أحد. والنتيجة أن الموظف المتميز لا يشعر بالفرق، والموظف الذي يحتاج إلى دعم لا يعرف ما المطلوب منه. التقييم الجيد ليس ورقة تُملأ مرة في السنة، وإنما حوار منظم بين المدير والموظف عن ما تحقق وما يحتاج إلى تطوير وما المطلوب في العام القادم. يقدم هذا الدليل نموذجًا جاهزًا بأوزان نسبية وطريقة حساب واضحة، مع شرح لكيفية استخدامه بشكل عادل.
@@ -67,6 +67,12 @@ export const hrTemplate: HrTemplate = {
 - **يحتاج تطوير أو غير مقبول:** خطة تحسين أداء مكتوبة لفترة محددة، بأهداف واضحة ومتابعة شهرية.
 
 ولتحديد الزيادات بشكل منصف بين الموظفين، راجع [دليل تحديد راتب عادل](/articles/how-to-set-fair-salary-small-business). أما الموظف الجديد في فترة الاختبار، فاستخدم له [نموذج تقييم فترة الاختبار](/hr-templates/probation-evaluation) بدلًا من هذا النموذج.
+
+## النسخة الإنجليزية من نموذج تقييم الأداء السنوي (Annual Performance Appraisal)
+
+تستخدم الشركات متعددة الجنسيات، وكثير من الشركات التي تعمل بأنظمة موارد بشرية عالمية، نماذج تقييم الأداء باللغة الإنجليزية، خاصة عندما يكون المدير أو الإدارة الإقليمية غير ناطقين بالعربية. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس العناصر والأوزان ومستويات التقييم، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+ويُنصح باستخدام نسخة واحدة لكل الموظفين في دورة التقييم نفسها، وبأن تبقى الأوزان والدرجات متطابقة في النسختين، حتى تكون النتائج قابلة للمقارنة.
 
 ## أسئلة شائعة
 
@@ -157,4 +163,69 @@ export const hrTemplate: HrTemplate = {
 | المدير المباشر | [الاسم] | [التعليق] |  |  |
 | مدير الإدارة | [الاسم] | [التعليق] |  |  |
 | الموارد البشرية | [الاسم] | [التعليق] |  |  |`,
+  templateEn: `ANNUAL PERFORMANCE APPRAISAL
+
+| Appraisal Period From | [Date] | To | [Date] |
+| Appraisal Date | [Date] | Form No. | [Number] |
+
+Employee Information
+| Name | [Employee Name] | Employee ID | [Employee ID, if any] |
+| Department or Section | [Department] | Job Title | [Job Title] |
+| Hiring Date | [Date] | Direct Manager | [Name] |
+
+Rating Levels
+| Rating | Level | Description |
+|---|---|---|
+| 5 | Excellent | Consistently exceeds expectations and is a role model for colleagues |
+| 4 | Very Good | Fully meets expectations and sometimes exceeds them |
+| 3 | Good | Meets expectations most of the time |
+| 2 | Needs Improvement | Meets part of the expectations and needs support |
+| 1 | Unacceptable | Does not meet expectations despite guidance |
+
+Appraisal Criteria (criterion score = weight × manager rating ÷ 5)
+| Criterion | Weight | Self-Rating (1-5) | Manager Rating (1-5) | Score |
+|---|---|---|---|---|
+| Achievement of agreed work objectives | 30 | [ ] | [ ] | [ ] |
+| Quality and accuracy of work | 15 | [ ] | [ ] | [ ] |
+| Productivity and on-time task completion | 15 | [ ] | [ ] | [ ] |
+| Technical job knowledge | 10 | [ ] | [ ] | [ ] |
+| Cooperation and teamwork | 10 | [ ] | [ ] | [ ] |
+| Attendance and discipline | 10 | [ ] | [ ] | [ ] |
+| Initiative and problem solving | 10 | [ ] | [ ] | [ ] |
+| Total | 100 |  |  | [ ] out of 100 |
+
+Final Result
+| Score | Overall Level |
+|---|---|
+| [ ] % | ( ) Excellent: 90 or more   ( ) Very Good: 80 to less than 90   ( ) Good: 70 to less than 80   ( ) Needs Improvement: 60 to less than 70   ( ) Unacceptable: less than 60 |
+
+Strengths and Development Areas
+| Strengths | Development Areas |
+|---|---|
+| 1. [Strength] | 1. [Development area] |
+| 2. [Strength] | 2. [Development area] |
+| 3. [Strength] | 3. [Development area] |
+
+Development Plan
+| Training or Action | Timing | Responsible |
+|---|---|---|
+| [e.g. Excel course] | [Timing] | [Name] |
+| [Action] | [Timing] | [Name] |
+
+Next Year's Objectives
+| Objective | Measure | Deadline | Weight |
+|---|---|---|---|
+| [Objective] | [e.g. percentage or number] | [Deadline] | [ ] |
+| [Objective] | [Measure] | [Deadline] | [ ] |
+| [Objective] | [Measure] | [Deadline] | [ ] |
+
+Recommendation: ( ) Continue in current position   ( ) Reward   ( ) Nominate for promotion   ( ) Performance improvement plan for [ ] months
+
+Comments and Signatures
+|  | Name | Comment | Signature | Date |
+|---|---|---|---|---|
+| Employee | [Name] | [Employee comment] |  |  |
+| Direct Manager | [Name] | [Comment] |  |  |
+| Department Manager | [Name] | [Comment] |  |  |
+| Human Resources | [Name] | [Comment] |  |  |`,
 };

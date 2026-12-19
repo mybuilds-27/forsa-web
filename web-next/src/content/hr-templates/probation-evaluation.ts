@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج تقييم الموظف في فترة الاختبار",
   description: "نموذج تقييم أداء الموظف الجديد خلال فترة الاختبار جاهز للنسخ والطباعة، مع شرح قواعد فترة الاختبار في قانون العمل رقم 14 لسنة 2025 وطريقة التقييم العادل.",
   date: "2026-11-15",
-  updatedAt: "2026-11-21",
+  updatedAt: "2026-12-19",
   relatedArticles: ["employee-onboarding-first-90-days", "how-to-screen-job-applicants", "ending-employment-employer-guide"],
   body: `
 فترة الاختبار هي الفرصة التي يتأكد فيها صاحب العمل أن الموظف الجديد مناسب فعلًا للوظيفة، ويتأكد فيها الموظف أن الوظيفة مناسبة له. لكن في كثير من المنشآت تمر الفترة دون أي تقييم حقيقي، ثم يُتخذ القرار في آخر يوم بناءً على انطباع عام. والنتيجة إما الاحتفاظ بموظف غير مناسب، أو إنهاء العلاقة مع موظف لم يُبلغ أصلًا بما هو مطلوب منه. ونموذج التقييم المكتوب يجعل القرار مبنيًا على وقائع واضحة، ويمنح الموظف فرصة حقيقية للتحسن قبل نهاية الفترة.
@@ -69,6 +69,12 @@ export const hrTemplate: HrTemplate = {
 - الاكتفاء بدرجات دون أمثلة أو تعليق.
 - تقييم الموظف على مهام لم يُكلف بها أو لم يُدرب عليها.
 
+## النسخة الإنجليزية من نموذج تقييم فترة الاختبار (Probation Period Evaluation)
+
+تجد أسفل النموذج العربي نسخة إنجليزية بنفس المعايير والدرجات والقرار، تناسب الشركات التي تعمل بأنظمة موارد بشرية باللغة الإنجليزية أو التي يتابع فيها التقييم مدير غير ناطق بالعربية، ويمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+وتذكّر أن فترة الاختبار في قانون العمل الجديد لا تزيد على ثلاثة أشهر، فاحرص على إجراء التقييم النهائي وإبلاغ الموظف بالقرار قبل انتهائها، أيًّا كانت لغة النموذج الذي تستخدمه.
+
 ## أسئلة شائعة
 
 **هل يجوز مد فترة الاختبار إذا لم يتضح مستوى الموظف؟**
@@ -122,4 +128,43 @@ export const hrTemplate: HrTemplate = {
 | المدير المباشر | [اسم المدير] |  |  |
 | الموارد البشرية | [اسم مسؤول الموارد البشرية] |  |  |
 | الموظف (بالاطلاع) | [اسم الموظف] |  |  |`,
+  templateEn: `PROBATION PERIOD EVALUATION
+
+| Evaluation Type | ( ) Mid-period   ( ) Final evaluation | Evaluation Date | [Date] |
+
+Part 1: Employee Information
+| Name | [Employee Name] | Direct Manager | [Manager Name] |
+| Position | [Job Title] | Department | [Department Name] |
+| Joining Date | [Date] | Probation End Date | [Date] |
+
+Part 2: Evaluation
+Rating: 1 Below expectations, 2 Needs improvement, 3 Meets expectations, 4 Exceeds expectations
+| Criterion | Rating (1 to 4) | Example from Work |
+|---|---|---|
+| Knowledge of job requirements |  |  |
+| Quality of work |  |  |
+| Productivity |  |  |
+| Punctuality and attendance |  |  |
+| Teamwork |  |  |
+| Speed of learning |  |  |
+| Compliance with company policies |  |  |
+
+Part 3: Summary
+Key strengths: [Points]
+Areas for improvement: [Points]
+Improvement plan until the next evaluation: [What is required and how it will be measured]
+
+Part 4: Employee's Comment
+[Employee's view of the evaluation]
+
+Part 5: Decision (final evaluation only)
+( ) Passed the probation period, and is confirmed in the position effective: [Date]
+( ) Did not pass the probation period, for the following reasons: [Reasons]
+
+Signatures
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Direct Manager | [Manager Name] |  |  |
+| Human Resources | [HR Officer Name] |  |  |
+| Employee (acknowledged) | [Employee Name] |  |  |`,
 };

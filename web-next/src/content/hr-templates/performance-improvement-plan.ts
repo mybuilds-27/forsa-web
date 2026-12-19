@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج خطة تحسين الأداء (PIP) جاهز للتحميل مع شرح طريقة التطبيق",
   description: "نموذج خطة تحسين أداء الموظف (Performance Improvement Plan) جاهز للتعديل والتحميل Word، مع شرح متى تُستخدم الخطة، وكيف تكتب أهدافًا قابلة للقياس، وخطوات التطبيق والمتابعة، وموقف قانون العمل المصري رقم 14 لسنة 2025.",
   date: "2026-12-03",
-  updatedAt: "2026-12-03",
+  updatedAt: "2026-12-19",
   relatedArticles: ["notice-period-egypt-labor-law", "ending-employment-employer-guide", "employer-obligations-egypt-labor-law"],
   body: `
 ## ما هي خطة تحسين الأداء؟
@@ -59,6 +59,12 @@ export const hrTemplate: HrTemplate = {
 - ضعف الأداء ليس من حالات الخطأ الجسيم الواردة في المادة 148، والفصل التأديبي من اختصاص المحكمة العمالية.
 - إنهاء العقد غير محدد المدة يحتاج إلى "مبرر مشروع وكافٍ" وفق المادة 157، وإلى إخطار كتابي قبلها بثلاثة أشهر وفق المادة 156. راجع تفاصيل ذلك في [مقال مهلة الإخطار في قانون العمل](/articles/notice-period-egypt-labor-law). والخطة الموثقة بمتابعة مكتوبة توضح موقف الشركة إذا وصل الأمر إلى نزاع، لكنها وحدها لا تمنح حق الإنهاء.
 - تحظر المادة 55 فصل العاملة أثناء إجازة الوضع، وفصلها عقب عودتها منها إلا لسبب مشروع يثبته صاحب العمل، فراعِ ذلك في التوقيت.
+
+## النسخة الإنجليزية من خطة تحسين الأداء (Performance Improvement Plan - PIP)
+
+مصطلح PIP منتشر في الشركات متعددة الجنسيات، وكثير منها يكتب خطة تحسين الأداء باللغة الإنجليزية. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس الأقسام والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+وإذا كان الموظف لا يجيد الإنجليزية، فالأفضل أن يوقّع على النسخة العربية أو على النسختين معًا، لأن الهدف من الخطة أن يفهم الموظف بوضوح ما هو مطلوب منه، وأن يكون توقيعه على الاستلام والعلم مبنيًا على فهم حقيقي لمحتواها.
 
 ## أخطاء شائعة
 
@@ -136,4 +142,71 @@ export const hrTemplate: HrTemplate = {
 | الموظف | ........ | ........ | ........ |
 | المدير المباشر | ........ | ........ | ........ |
 | مدير الموارد البشرية | ........ | ........ | ........ |`,
+  templateEn: `PERFORMANCE IMPROVEMENT PLAN (PIP)
+
+Employee and Plan Information
+| Item | Details |
+|---|---|
+| Employee Name | ........ |
+| Employee ID | ........ |
+| Job Title | ........ |
+| Department | ........ |
+| Direct Manager | ........ |
+| Plan Start Date | ........ |
+| Plan End Date | ........ |
+| Plan Duration | 30 days / 60 days / 90 days |
+
+Part 1: Reason for the Plan
+
+Based on (the performance appraisal dated ........ / performance reports for the period from ........ to ........), the employee's performance in some aspects of the job is below the required level. This plan aims to help the employee reach that level within the specified period.
+
+Part 2: Performance Gaps
+| No. | Performance Area | Current Situation (with examples or figures) | Required Level |
+|---|---|---|---|
+| 1 | ........ | ........ | ........ |
+| 2 | ........ | ........ | ........ |
+| 3 | ........ | ........ | ........ |
+
+Part 3: Required Objectives
+| No. | Objective | Measurement Method | Deadline |
+|---|---|---|---|
+| 1 | ........ | ........ | ........ |
+| 2 | ........ | ........ | ........ |
+| 3 | ........ | ........ | ........ |
+
+Part 4: Support Provided by the Company
+| Type of Support | Details | Responsible | Timing |
+|---|---|---|---|
+| Training | ........ | ........ | ........ |
+| Coaching or Mentoring | ........ | ........ | ........ |
+| Tools or Authorities | ........ | ........ | ........ |
+| Other | ........ | ........ | ........ |
+
+Part 5: Follow-up Meetings
+| Meeting | Date | Achieved | Manager's Notes | Employee's Signature |
+|---|---|---|---|---|
+| First Follow-up | ........ | ........ | ........ | ........ |
+| Second Follow-up | ........ | ........ | ........ | ........ |
+| Third Follow-up | ........ | ........ | ........ | ........ |
+| Fourth Follow-up | ........ | ........ | ........ | ........ |
+
+Part 6: Final Result (completed at the end of the period)
+
+☐ Objectives achieved, and the plan ends successfully.
+☐ Objectives partly achieved, and the plan is extended once for ........ days.
+☐ Objectives not achieved, and the case is referred to Human Resources to take the necessary action in accordance with the company regulations and the Labor Law.
+
+Part 7: Employee's Comments
+
+........................................................................
+........................................................................
+
+Acknowledgment of Receipt
+
+I acknowledge that I have received this plan and read its contents. My signature confirms receipt and awareness only, and I have the right to add my comments in the space provided.
+| Role | Name | Signature | Date |
+|---|---|---|---|
+| Employee | ........ | ........ | ........ |
+| Direct Manager | ........ | ........ | ........ |
+| HR Manager | ........ | ........ | ........ |`,
 };
