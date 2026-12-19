@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "قائمة مستندات التعيين وإقرار استلام العمل للموظف الجديد",
   description: "نموذج جاهز لمستندات تعيين الموظف الجديد وإجراءات صاحب العمل بعد التعيين (عقد العمل، والتأمينات، وشهادة القيد)، مع إقرار استلام العمل، وفق قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-22",
-  updatedAt: "2026-11-22",
+  updatedAt: "2026-12-19",
   relatedArticles: ["employment-contract-checklist", "employee-onboarding-first-90-days", "social-insurance-rights"],
   body: `
 بعد اختيار الموظف الجديد تبدأ مرحلة يتعامل معها كثير من أصحاب الأعمال بشكل عشوائي: ورق يُطلب على دفعات، وعقد يُكتب بعد أسابيع، وتأمينات تتأخر لأن أحد المستندات لم يُستكمل. وفي هذه المرحلة مواعيد يحددها القانون، وتأخيرها قد يعرض المنشأة للمخالفة ويحرم الموظف من حمايته التأمينية. يقدم هذا الدليل نموذجًا واحدًا يجمع ثلاثة أشياء: قائمة بالمستندات المطلوبة من الموظف، وقائمة بإجراءات المنشأة ومواعيدها، وإقرارًا يثبت تاريخ استلام الموظف للعمل.
@@ -46,6 +46,12 @@ export const hrTemplate: HrTemplate = {
 - طلب مستندات لا علاقة لها بالعمل أو بالتأمينات، أو الاحتفاظ بأصول مستندات الموظف دون إيصال.
 - نسيان رد شهادة القيد إلى الجهة الإدارية في موعدها.
 - عدم تحديد تاريخ استلام العمل كتابة، ثم الخلاف لاحقًا حول بداية الخدمة.
+
+## النسخة الإنجليزية من قائمة مستندات التعيين (Onboarding Documents Checklist)
+
+تفيد النسخة الإنجليزية الشركات التي يتابع فيها إجراءات التعيين مديرون أو أنظمة موارد بشرية باللغة الإنجليزية، وتجدها أسفل النموذج العربي بنفس المستندات والإجراءات، ويمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+وقد احتفظت النسخة الإنجليزية بأسماء المستندات المصرية كما هي مع توضيحها، مثل كعب العمل (Kaab Amal) ونموذج 111 للكشف الطبي ونموذج 1 للتأمينات، لأن هذه المستندات تُقدَّم إلى جهات مصرية باللغة العربية.
 
 ## أسئلة شائعة
 
@@ -104,4 +110,43 @@ export const hrTemplate: HrTemplate = {
 | الموظف | [اسم الموظف] |  |  |
 | المدير المباشر | [اسم المدير] |  |  |
 | الموارد البشرية | [اسم مسؤول الموارد البشرية] |  |  |`,
+  templateEn: `ONBOARDING DOCUMENTS CHECKLIST AND JOINING ACKNOWLEDGMENT
+
+| Employee Name | [Name] | Position | [Job Title] |
+| Department | [Department Name] | Joining Date | [Date] |
+
+Part 1: Documents Required from the Employee
+| No. | Document | Notes | Received |
+|---|---|---|---|
+| 1 | Copy of valid National ID card | Original to be seen | ( ) |
+| 2 | Birth certificate (computerized) |  | ( ) |
+| 3 | Educational certificate | Copy, original to be seen | ( ) |
+| 4 | Military service status certificate | For males | ( ) |
+| 5 | Labor Office registration certificate (Kaab Amal) |  | ( ) |
+| 6 | Medical examination on Form 111 | From the competent medical authority | ( ) |
+| 7 | Social insurance number and statement of previous contribution periods | For those previously insured | ( ) |
+| 8 | Previous experience certificates | If any | ( ) |
+| 9 | Syndicate membership card or professional practice license | For professions that require it | ( ) |
+| 10 | Criminal record certificate | If the nature of the job requires it | ( ) |
+| 11 | Recent personal photos | Number: [Number] | ( ) |
+| 12 | [Other document] |  | ( ) |
+Originals kept by the company (if any): [Documents]
+
+Part 2: Company Procedures
+| No. | Procedure | Timing | Done |
+|---|---|---|---|
+| 1 | Prepare the written employment contract in Arabic in four copies: for the company, the worker, the social insurance office and the labor authority | On hiring (Labor Law, Article 89) | ( ) |
+| 2 | Submit the insured person's registration application (Form 1) and attachments to the social insurance office | Within two weeks of joining | ( ) |
+| 3 | Register the worker with the labor authority if he / she has no registration certificate | Within 30 days of joining (Article 33) | ( ) |
+| 4 | Return the registration certificate to the labor authority after completing its data, and record its number in the employee register | Within 45 days of joining (Article 35) | ( ) |
+| 5 | Prepare the employee's personnel file | On hiring (Article 92) | ( ) |
+| 6 | Give the employee the job description, work regulations and leave policy | First week | ( ) |
+
+Part 3: Joining Acknowledgment
+I, [Employee Name], National ID No. [National ID Number], acknowledge that I joined [Company Name] on [Day], [Date], as [Job Title] in the [Department Name] Department, and that I received a copy of my employment contract.
+|  | Name | Signature | Date |
+|---|---|---|---|
+| Employee | [Employee Name] |  |  |
+| Direct Manager | [Manager Name] |  |  |
+| Human Resources | [HR Officer Name] |  |  |`,
 };

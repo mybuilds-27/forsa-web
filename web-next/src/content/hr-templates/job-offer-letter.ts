@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج عرض عمل للمرشحين قبل توقيع عقد العمل",
   description: "نموذج عرض عمل جاهز يوضح للمرشح الوظيفة والراتب والمزايا ومواعيد العمل وفترة الاختبار، مع شرح علاقته بعقد العمل وفق قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-14",
-  updatedAt: "2026-11-21",
+  updatedAt: "2026-12-19",
   relatedArticles: ["how-to-set-fair-salary-small-business", "employer-obligations-egypt-labor-law", "how-to-screen-job-applicants"],
   extraDownloads: [
     {
@@ -59,6 +59,12 @@ export const hrTemplate: HrTemplate = {
 - كتابة مواعيد عمل في العرض تختلف عن الواقع الفعلي.
 - ترك العرض دون تاريخ صلاحية.
 - الاكتفاء بعرض العمل دون تحرير عقد عمل كامل بعد الالتحاق.
+
+## النسخة الإنجليزية من عرض العمل (Job Offer Letter)
+
+ترسل كثير من الشركات، خاصة الشركات متعددة الجنسيات وشركات التكنولوجيا، عروض العمل باللغة الإنجليزية، وقد يطلبها المرشح نفسه إذا كان سيقدمها لجهة أجنبية. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس البنود، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+ويُراعى أن تكون البنود في النسختين متطابقة تمامًا، خاصة الراتب ومدة الاختبار ومواعيد العمل، وأن عقد العمل نفسه يُحرر باللغة العربية وفقًا لقانون العمل، ويجوز إرفاق ترجمة له بلغة أخرى.
 
 ## أسئلة شائعة
 
@@ -124,4 +130,54 @@ export const hrTemplate: HrTemplate = {
 | الاسم | التوقيع | التاريخ |
 |---|---|---|
 | [اسم المرشح] |  |  |`,
+  templateEn: `JOB OFFER LETTER
+
+Date: [Date]
+
+Mr. / Ms. [Candidate Name]
+
+Dear [Candidate Name],
+
+[Company Name] is pleased to offer you employment on the following terms:
+
+| Item | Details |
+|---|---|
+| Job Title | [Job Title] |
+| Department | [Department Name] |
+| Direct Manager | [Manager Name and Title] |
+| Work Location | [Address] |
+| Start Date | [Date] |
+| Working Hours | From [Start Time] to [End Time], [Number of Days] days per week |
+| Weekly Rest Day | [Day] |
+| Shift System (if any) | [Details] |
+| Gross Salary | EGP [Amount in figures] per month ([Amount in words]) |
+| Salary Payment Date | [e.g. the last working day of each month] |
+| Payment Method | [Bank transfer / Cash] |
+| Commission or Incentives (if any) | [Calculation method] |
+| Probation Period | [Number of months, maximum three months] |
+| Annual Leave | As per the Labor Law [or: number of days if more] |
+
+Benefits:
+- Social insurance as per the law
+- [Medical insurance / Transportation allowance / Company bus / Meal / Other]
+
+Documents required on joining:
+- Copy of National ID card
+- Copy of educational certificate
+- [Military service or exemption certificate / Personal photos / Other]
+
+A written employment contract including these terms will be signed upon joining, in accordance with the Labor Law.
+
+This offer is valid until: [Date]. Please confirm your acceptance by signing below and returning this letter before that date.
+
+With best wishes,
+Name: [Authorized Signatory Name]
+Position: [General Manager / HR Manager]
+Signature: ....................
+
+Candidate Acceptance
+I accept this job offer according to the terms stated above.
+| Name | Signature | Date |
+|---|---|---|
+| [Candidate Name] |  |  |`,
 };

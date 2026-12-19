@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج طلب توظيف جاهز للشركات (Word) مع شرح طريقة استخدامه",
   description: "نموذج طلب توظيف جاهز للنسخ والطباعة والتحميل كملف Word، يجمع البيانات الشخصية والمؤهلات والخبرات واللغات والمعرّفين، مع شرح ما يجوز طلبه من المتقدم وفق قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-22",
-  updatedAt: "2026-11-22",
+  updatedAt: "2026-12-19",
   relatedArticles: ["how-to-screen-job-applicants", "how-to-write-a-job-ad", "employer-obligations-egypt-labor-law"],
   body: `
 عندما تعلن عن وظيفة، تصلك السير الذاتية بأشكال مختلفة: سيرة من صفحتين، وأخرى من سطرين، وثالثة بلا تواريخ أو أرقام تواصل. والمقارنة بين المتقدمين بهذا الشكل صعبة وغير عادلة. ونموذج طلب التوظيف يحل هذه المشكلة، لأنه يطلب البيانات نفسها من كل المتقدمين بالترتيب نفسه، فتقارن بينهم على أساس واحد. يقدم هذا الدليل نموذج طلب توظيف جاهزًا، مع شرح ما يجوز طلبه من المتقدم وما لا يجوز، وطريقة استخدام النموذج في مراحل التوظيف.
@@ -48,6 +48,12 @@ export const hrTemplate: HrTemplate = {
 - إهمال خانة سبب ترك العمل، رغم أنها من أهم ما في النموذج.
 - مشاركة بيانات المتقدمين مع جهات أخرى دون موافقتهم، أو الاحتفاظ بطلبات المرفوضين دون حاجة. ويحسن التعامل مع هذه البيانات وفق قانون حماية البيانات الشخصية رقم 151 لسنة 2020.
 - استخدام نماذج مختلفة لمتقدمين على الوظيفة نفسها، فتضيع فائدة المقارنة.
+
+## النسخة الإنجليزية من طلب التوظيف (Job Application Form)
+
+تفضّل بعض الشركات، خاصة الشركات الأجنبية وشركات التعهيد ومراكز الاتصال، أن يملأ المتقدم طلب التوظيف باللغة الإنجليزية، فيكون ذلك أيضًا اختبارًا بسيطًا لمستواه في اللغة. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس الأقسام والجداول، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+واحرص على أن يبقى إقرار المتقدم بالموافقة على التحقق من البيانات واستخدامها لأغراض التوظيف موجودًا في النسخة التي تستخدمها.
 
 ## أسئلة شائعة
 
@@ -129,4 +135,66 @@ export const hrTemplate: HrTemplate = {
 خاص بالمنشأة
 | تاريخ استلام الطلب | [التاريخ] | استلمه | [الاسم] |
 | نتيجة الفرز | ( ) مقابلة   ( ) قائمة انتظار   ( ) غير مناسب | ملاحظات | [الملاحظات] |`,
+  templateEn: `JOB APPLICATION FORM
+
+| Position Applied For | [Job Title] | Application Date | [Date] |
+| How did you hear about the job? | ( ) Job site   ( ) Referral   ( ) Social media   ( ) Other: [Specify] | Available to Start From | [Date] |
+
+Part 1: Personal Information
+| Full Name | [Name as per National ID] | National ID No. | [National ID Number] |
+| Date of Birth | [Date] | Nationality | [Nationality] |
+| Current Address | [Address] | Governorate | [Governorate] |
+| Mobile Number | [Number] | Email | [Email Address] |
+| Military Service Status (males) | ( ) Completed   ( ) Permanently exempt   ( ) Temporarily exempt   ( ) Postponed | Marital Status (optional) | [Status] |
+
+Part 2: Education
+| Qualification | Institution | Major | Graduation Year | Grade |
+|---|---|---|---|---|
+| [e.g. Bachelor of Commerce] |  |  |  |  |
+| [Other qualification, if any] |  |  |  |  |
+
+Part 3: Courses and Professional Certificates
+| Course or Certificate | Issuing Body | Date Obtained |
+|---|---|---|
+|  |  |  |
+|  |  |  |
+
+Part 4: Work Experience (start with the most recent)
+| Employer | Job Title | Period (From - To) | Last Salary | Reason for Leaving |
+|---|---|---|---|---|
+|  |  |  |  |  |
+|  |  |  |  |  |
+|  |  |  |  |  |
+Main duties in the current or last job: [Duties]
+
+Part 5: Languages and Skills
+Write the level: Excellent, Good or Fair.
+| Language | Reading | Writing | Speaking |
+|---|---|---|---|
+| Arabic |  |  |  |
+| English |  |  |  |
+| [Other language] |  |  |  |
+Computer skills and software: [e.g. Excel, accounting or design software]
+Other skills: [Skills]
+
+Part 6: Additional Information
+| Expected Salary | EGP [Amount] per month | Notice Period in Current Job | [Period] |
+| Driving License | ( ) Yes   ( ) No | Shift Work or Travel | ( ) Accept   ( ) Do not accept |
+| Relatives Working at the Company | ( ) No   ( ) Yes: [Name] | Previously Worked at the Company | ( ) No   ( ) Yes: [Period] |
+
+Part 7: References
+| Name | Employer and Position | Relationship to You | Contact Number |
+|---|---|---|---|
+|  |  |  |  |
+|  |  |  |  |
+
+Applicant Declaration
+I declare that the information in this application is true, and I agree that the company may contact my references and previous employers to verify it, and may use my data for recruitment purposes only. I understand that providing false information may lead to rejection of my application.
+| Name | Signature | Date |
+|---|---|---|
+| [Applicant Name] |  |  |
+
+For Company Use Only
+| Application Received On | [Date] | Received By | [Name] |
+| Screening Result | ( ) Interview   ( ) Waiting list   ( ) Not suitable | Notes | [Notes] |`,
 };

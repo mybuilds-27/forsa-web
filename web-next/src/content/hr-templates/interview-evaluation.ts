@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج تقييم المقابلة الشخصية للمرشحين مع معايير ودرجات",
   description: "نموذج تقييم مقابلة شخصية جاهز للنسخ والطباعة والتحميل كملف Word، فيه أسئلة المقابلة المبدئية بالتليفون وجدول معايير بدرجات وتوصية لجنة المقابلة، مع نصائح لتقييم عادل وفق قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-22",
-  updatedAt: "2026-11-22",
+  updatedAt: "2026-12-19",
   relatedArticles: ["how-to-screen-job-applicants", "sales-customer-service-interview-questions", "employee-onboarding-first-90-days"],
   body: `
 في أغلب المنشآت الصغيرة يُتخذ قرار التعيين بعد مقابلة واحدة وانطباع عام: المرشح كان مريحًا أو لم يكن. والمشكلة أن الانطباع يتأثر بأشياء لا علاقة لها بالعمل، ويختلف من مدير لآخر، ولا يترك أي سجل يمكن الرجوع إليه. ونموذج تقييم المقابلة يجعل القرار مبنيًا على معايير واضحة مرتبطة بالوظيفة، ويُطبق على كل المرشحين بالطريقة نفسها. يقدم هذا الدليل نموذجًا جاهزًا يبدأ بالمقابلة المبدئية بالتليفون، ثم جدول تقييم بالدرجات، وينتهي بتوصية واضحة.
@@ -49,6 +49,12 @@ export const hrTemplate: HrTemplate = {
 - الاكتفاء بالدرجات دون ملاحظات تشرحها.
 - ترك قرار التعيين لشخص واحد في الوظائف المهمة.
 - عدم إبلاغ المرشحين غير المقبولين بالنتيجة، مما يضر بسمعة المنشأة عند الباحثين عن عمل.
+
+## النسخة الإنجليزية من نموذج تقييم المقابلة (Interview Evaluation Form)
+
+إذا كان فريق التوظيف في منشأتك يستخدم اللغة الإنجليزية، أو كان أحد المقابِلين لا يتحدث العربية، فيمكنك استخدام النسخة الإنجليزية أسفل النموذج العربي، وهي بنفس المعايير والدرجات والتوصية، ويمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+ويُفضّل أن يستخدم جميع المقابِلين للوظيفة الواحدة نفس النسخة ونفس مقياس الدرجات، حتى تكون المقارنة بين المرشحين عادلة.
 
 ## أسئلة شائعة
 
@@ -115,4 +121,51 @@ export const hrTemplate: HrTemplate = {
 | المقابل الأول | [الاسم] | [الوظيفة] |  |
 | المقابل الثاني | [الاسم] | [الوظيفة] |  |
 | الموارد البشرية | [الاسم] | [الوظيفة] |  |`,
+  templateEn: `INTERVIEW EVALUATION FORM
+
+| Candidate Name | [Name] | Position | [Job Title] |
+| Interview Date | [Date] | Interview Type | ( ) First   ( ) Final |
+| Years of Experience | [Number] | Available to Start | [Date] |
+| Current Salary | EGP [Amount] | Expected Salary | EGP [Amount] |
+
+Part 1: Phone Screening (before inviting the candidate)
+| Question | Candidate's Answer |
+|---|---|
+| Current job, company and its field |  |
+| Main duties in the current job |  |
+| Reason for wanting to change jobs |  |
+| Notice period in the current job |  |
+| Expected salary |  |
+| Suitability of work location and hours for the candidate |  |
+Result: ( ) Invite for interview   ( ) Not suitable, reason: [Reason]
+
+Part 2: Evaluation
+Rating: 1 Poor, 2 Fair, 3 Good, 4 Very Good, 5 Excellent
+| Criterion | What Is Evaluated | Rating | Notes |
+|---|---|---|---|
+| Work Experience | Similarity of duties, work environment and level of responsibility to the job |  |  |
+| Qualifications and Training | Degree, major and courses related to the job |  |  |
+| Technical Skills | Knowledge and skills actually required by the job |  |  |
+| Communication Skills | Clarity in expressing ideas and good listening |  |  |
+| Interpersonal Skills | Teamwork and dealing with managers, colleagues and customers |  |  |
+| Problem Solving | Approach to practical situations and the examples given |  |  |
+| Commitment and Stability | Reasons for leaving previous jobs and length of stay in them |  |  |
+| Motivation | Clarity of goals and interest in the job |  |  |
+| [Job-specific criterion] | [e.g. selling skills or proficiency in a specific program] |  |  |
+| Total |  | [Total] out of [Maximum Score] |  |
+
+Part 3: Summary
+Key strengths: [Points]
+Points to verify or develop: [Points]
+
+Part 4: Recommendation
+( ) Recommended for hiring   ( ) Another interview   ( ) Waiting list   ( ) Not suitable
+Reason: [Reason]
+
+Signatures
+|  | Name | Position | Signature |
+|---|---|---|---|
+| First Interviewer | [Name] | [Position] |  |
+| Second Interviewer | [Name] | [Position] |  |
+| Human Resources | [Name] | [Position] |  |`,
 };
