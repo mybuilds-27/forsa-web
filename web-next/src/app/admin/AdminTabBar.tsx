@@ -1,8 +1,10 @@
-export type AdminTab = "stats" | "employers";
+// linkedCompanies = «الشركات المرتبطة» (سجلات companies للحد الشهري) — مختلف عن عنصر "companies" في الإحصائيات
+export type AdminTab = "stats" | "employers" | "linkedCompanies";
 
 const TABS: { key: AdminTab; label: string }[] = [
   { key: "stats", label: "📊 الإحصائيات" },
   { key: "employers", label: "🏢 أصحاب الأعمال" },
+  { key: "linkedCompanies", label: "الشركات المرتبطة" },
 ];
 
 export default function AdminTabBar({ tab, onChange }: { tab: AdminTab; onChange: (tab: AdminTab) => void }) {

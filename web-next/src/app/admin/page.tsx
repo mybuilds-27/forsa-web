@@ -31,6 +31,7 @@ import { CONTACT_METHOD_LABELS, contactApplyText } from "@/lib/contactMethodLabe
 import { getActiveJobsSeoData, type JobCombo } from "@/lib/publicJobsQuery";
 import ApplicantCard from "@/components/ApplicantCard";
 import AdminTabBar, { type AdminTab } from "./AdminTabBar";
+import LinkedCompaniesAdminTab from "./LinkedCompaniesAdminTab";
 import EmployersAdminTab from "./EmployersAdminTab";
 import ReferralRewardsAdminSection from "./ReferralRewardsAdminSection";
 import HrTemplateUsageAdminSection from "./HrTemplateUsageAdminSection";
@@ -978,6 +979,17 @@ export default function AdminPage() {
     stats && stats.seekers !== null && stats.employers !== null ? stats.seekers + stats.employers : null;
   const pendingReports = jobReports?.filter((r) => !r.reviewed) || [];
   const reviewedReports = jobReports?.filter((r) => r.reviewed) || [];
+
+  // تاب «الشركات المرتبطة» زي تاب أصحاب الأعمال: بيحل محل باقي الصفحة
+  if (adminTab === "linkedCompanies") {
+    return (
+      <div dir="rtl" style={{ width: "100%", boxSizing: "border-box", maxWidth: 900, margin: "0 auto", padding: "30px 20px" }}>
+        <h1 style={{ fontSize: 22, marginBottom: 14 }}>لوحة الإدارة</h1>
+        <AdminTabBar tab={adminTab} onChange={setAdminTab} />
+        <LinkedCompaniesAdminTab />
+      </div>
+    );
+  }
 
   // تاب أصحاب الأعمال بيحل محل باقي الصفحة كلها (مش جنبها) — حالة الإحصائيات فوق متحفوظة في
   // AdminPage نفسها فالرجوع لتاب "الإحصائيات" فوري من غير إعادة جلب.

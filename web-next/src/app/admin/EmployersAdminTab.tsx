@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   collection,
+  doc,
   documentId,
+  getDoc,
   getCountFromServer,
   getDocs,
   limit,
@@ -21,14 +23,20 @@ import { db } from "@/lib/firebase";
 import {
   adminActionErrorMessage,
   adminDeleteEmployer,
+  adminGetCompany,
   adminListReferralCounts,
   adminSetEmployerBanned,
   adminSetEmployerJobsActive,
   adminSetEmployerPlan,
+  type CompanySummary,
 } from "@/lib/adminEmployers";
 import { activePillStyle, pausedPillStyle, featuredPillStyle, toolBtnStyle, dangerToolBtnStyle } from "@/lib/jobCardStyles";
 import TopEmployersAdminSection from "./TopEmployersAdminSection";
 import DuplicateEmployersAdminSection from "./DuplicateEmployersAdminSection";
+import CompanyDetailsPanel, { type CompanyActionEvent } from "./CompanyDetailsPanel";
+
+// نص زرار فك الحظر الفردي لما الشركة كلها محظورة (فك حظر الشركة الأول من «تفاصيل الشركة»)
+const COMPANY_BANNED_NOTE = "محظور مع الشركة — فك حظر الشركة أولًا";
 
 const PAGE_SIZE = 20;
 // فلتر "محظور" و"عليه بلاغات" بيشتغلوا على مجموعة صغيرة بتتحمّل مرة واحدة وتتقسّم صفحات في
@@ -466,6 +474,10 @@ function EmployerCard({
   const [jobsError, setJobsError] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [typedName, setTypedName] = useState("");
+  // الشركة: بتتجاب عند الضغط على «تفاصيل الشركة» أو قبل فك الحظر الفردي بس (مش مع تحميل الصفحة)
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const [company, setCompany] = useState<CompanySummary | null>(null);
+  const companyBanned = company?.banned === true;
 
   const displayName = row.companyName.trim() || "(بدون اسم)";
   // نفس شرط الدالة على السيرفر (adminDeleteEmployer): اسم الشركة، أو الـuid لو الاسم فاضي.
@@ -529,8 +541,53 @@ function EmployerCard({
     }
   }
 
-  function toggleBan() {
+  // employers/{uid}.banned من جديد — ملخص الشركة مفيهوش حالة الحظر لكل حساب، وبعد فك حظر الشركة الحساب ممكن يفضل
+  // محظور لو كان محظور لوحده قبلها
+  async function refreshBannedFlag() {
+    try {
+      const snap = await getDoc(doc(db, "employers", row.id));
+      if (snap.exists()) onRowChange({ ...row, banned: snap.get("banned") === true });
+    } catch (err) {
+      console.error("Admin employer banned refresh failed", err);
+    }
+  }
+
+  function onCompanyEvent(event: CompanyActionEvent) {
+    if (event.kind === "unlink") {
+      // الكارت ده لحساب واحد: لو هو اللي اتفك، الملخص الجديد بتاعه هو result.account
+      if (event.result.unlinked === row.id) setCompany(event.result.account);
+      void refreshBannedFlag();
+      return;
+    }
+    setCompany(event.summary);
+    if (event.kind === "ban") onRowChange({ ...row, banned: true });
+    if (event.kind === "unban") void refreshBannedFlag();
+  }
+
+  async function toggleBan() {
     const next = !row.banned;
+    if (!next) {
+      // فك الحظر الفردي ممنوع والشركة محظورة — نتأكد من حالة الشركة الأول لو لسه متجابتش
+      let current = company;
+      if (!current) {
+        setBusy("ban");
+        setMessage(null);
+        try {
+          current = await adminGetCompany(row.id);
+          setCompany(current);
+        } catch (err) {
+          console.error("adminGetCompany before unban failed", err);
+          setMessage({ ok: false, text: adminActionErrorMessage(err) });
+          return;
+        } finally {
+          setBusy(null);
+        }
+      }
+      if (current.banned) {
+        setMessage({ ok: false, text: COMPANY_BANNED_NOTE });
+        return;
+      }
+    }
     const confirmed = window.confirm(
       next
         ? `تحظر "${displayName}"؟ هتتوقف كل وظايفه ويتعطّل حسابه ومش هيقدر ينشر أو يعدّل.`
@@ -640,8 +697,17 @@ function EmployerCard({
         <button type="button" disabled={disabled || row.banned} onClick={() => setAllJobsActive(true)} style={toolBtnStyle}>
           {busy === "jobs-on" ? "جاري..." : "▶ تفعيل كل وظايفه"}
         </button>
-        <button type="button" disabled={disabled} onClick={toggleBan} style={row.banned ? toolBtnStyle : dangerToolBtnStyle}>
+        <button
+          type="button"
+          disabled={disabled || (row.banned && companyBanned)}
+          title={row.banned && companyBanned ? COMPANY_BANNED_NOTE : undefined}
+          onClick={() => void toggleBan()}
+          style={{ ...(row.banned ? toolBtnStyle : dangerToolBtnStyle), ...(row.banned && companyBanned ? { opacity: 0.5, cursor: "not-allowed" } : {}) }}
+        >
           {busy === "ban" ? "جاري..." : row.banned ? "✓ فك الحظر" : "🚫 حظر"}
+        </button>
+        <button type="button" onClick={() => setCompanyOpen((o) => !o)} style={toolBtnStyle}>
+          {companyOpen ? "إخفاء تفاصيل الشركة" : "تفاصيل الشركة"}
         </button>
         <button type="button" disabled={disabled} onClick={() => setDeleteOpen((o) => !o)} style={dangerToolBtnStyle}>
           🗑 حذف نهائي
@@ -674,6 +740,12 @@ function EmployerCard({
           </button>
         )}
       </div>
+
+      {row.banned && companyBanned && (
+        <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: "#B03A14" }}>{COMPANY_BANNED_NOTE}</div>
+      )}
+
+      {companyOpen && <CompanyDetailsPanel uid={row.id} initial={company ?? undefined} onEvent={onCompanyEvent} />}
 
       {message && (
         <div
