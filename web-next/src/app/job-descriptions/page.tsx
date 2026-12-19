@@ -74,6 +74,7 @@ export default function JobDescriptionsPage() {
                   template={d}
                   basePath="/job-descriptions"
                   searchText={listSearchText(d.title, d.description, g.department)}
+                  bilingual={!!d.templateEn}
                 />
               ))}
             </div>

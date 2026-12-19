@@ -100,7 +100,7 @@ export default function HrTemplatesPage() {
               <p style={{ fontSize: 13.5, color: "#4A5568", lineHeight: 1.8, margin: 0 }}>{SALARY_CARD_DESCRIPTION}</p>
             </Link>
             {hrTemplates.map((t) => (
-              <HrTemplateCard key={t.slug} template={t} searchText={listSearchText(t.title, t.description)} />
+              <HrTemplateCard key={t.slug} template={t} searchText={listSearchText(t.title, t.description)} bilingual={!!t.templateEn} />
             ))}
           </div>
         </ListSearch>

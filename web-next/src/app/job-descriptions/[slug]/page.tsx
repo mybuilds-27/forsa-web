@@ -11,6 +11,7 @@ import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import HrTemplateActions from "@/components/HrTemplateActions";
 import HrTemplateBlocksView from "@/components/HrTemplateBlocksView";
+import { BilingualBadge, LanguagePills, ARABIC_VERSION_ID, ENGLISH_VERSION_ID, VERSION_ANCHOR_SCROLL_MARGIN } from "@/components/BilingualTemplateNav";
 import SignupCta from "@/components/SignupCta";
 import { parseHrTemplateBlocks } from "@/lib/hrTemplateBlocks";
 
@@ -113,13 +114,20 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
           آخر تحديث: <time dateTime={modified}>{formatArticleDate(modified)}</time>
         </div>
       )}
+      {d.templateEn && <BilingualBadge />}
 
       <div style={{ marginTop: 24 }}>
         <ArticleBody markdown={d.body} />
       </div>
 
       <section style={{ marginTop: 32 }}>
-        <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", marginBottom: 12 }}>بطاقة الوصف الوظيفي</h2>
+        <h2
+          id={d.templateEn ? ARABIC_VERSION_ID : undefined}
+          style={d.templateEn ? { ...sectionH2Style, scrollMarginTop: VERSION_ANCHOR_SCROLL_MARGIN } : sectionH2Style}
+        >
+          بطاقة الوصف الوظيفي
+        </h2>
+        {d.templateEn && <LanguagePills />}
         {/* نفس مربع النموذج في /hr-templates/[slug]: نص عادي، والسطور اللي بين | | بتتعرض جداول */}
         <div
           data-testid="hr-template-box"
@@ -141,7 +149,12 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
             نفس شكل المربع العربي بس dir="ltr" وlang="en"، وأزرارها لوحدها (نسخ وطباعة وWord إنجليزي). */}
         {d.templateEn && (
           <>
-            <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", margin: "32px 0 12px" }}>النسخة الإنجليزية (English Version)</h2>
+            <h2
+              id={ENGLISH_VERSION_ID}
+              style={{ fontSize: 19, fontWeight: 800, color: "#14213D", margin: "32px 0 12px", scrollMarginTop: VERSION_ANCHOR_SCROLL_MARGIN }}
+            >
+              النسخة الإنجليزية (English Version)
+            </h2>
             <div
               data-testid="hr-template-box-en"
               dir="ltr"
@@ -198,6 +211,9 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
 }
 
 // نفس ستايلات app/hr-templates/[slug]/page.tsx (ملفات الصفحات مينفعش تصدّر حاجات غير بتاعة Next، فمتكررة هنا)
+// عنوان قسم النموذج العربي (نفس الستايل القديم بالظبط؛ لو فيه نسخة إنجليزية بيتضاف له id وscrollMarginTop بس)
+const sectionH2Style: React.CSSProperties = { fontSize: 19, fontWeight: 800, color: "#14213D", marginBottom: 12 };
+
 const backButtonStyle: React.CSSProperties = {
   display: "inline-flex",
   padding: "8px 16px",

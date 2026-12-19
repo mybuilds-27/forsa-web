@@ -10,6 +10,7 @@ import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import HrTemplateCard from "@/components/HrTemplateCard";
 import HrTemplateActions from "@/components/HrTemplateActions";
 import HrTemplateBlocksView from "@/components/HrTemplateBlocksView";
+import { BilingualBadge, LanguagePills, ARABIC_VERSION_ID, ENGLISH_VERSION_ID, VERSION_ANCHOR_SCROLL_MARGIN } from "@/components/BilingualTemplateNav";
 import SignupCta from "@/components/SignupCta";
 import TrackedDownloadLink from "@/components/TrackedDownloadLink";
 import { parseHrTemplateBlocks } from "@/lib/hrTemplateBlocks";
@@ -110,13 +111,20 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
           آخر تحديث: <time dateTime={modified}>{formatArticleDate(modified)}</time>
         </div>
       )}
+      {t.templateEn && <BilingualBadge />}
 
       <div style={{ marginTop: 24 }}>
         <ArticleBody markdown={t.body} />
       </div>
 
       <section style={{ marginTop: 32 }}>
-        <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", marginBottom: 12 }}>النموذج</h2>
+        <h2
+          id={t.templateEn ? ARABIC_VERSION_ID : undefined}
+          style={t.templateEn ? { ...sectionH2Style, scrollMarginTop: VERSION_ANCHOR_SCROLL_MARGIN } : sectionH2Style}
+        >
+          النموذج
+        </h2>
+        {t.templateEn && <LanguagePills />}
         {/* نص عادي (مش Markdown) عشان الخانات والسطور تفضل زي ما هي، والسطور اللي بين | | بتتعرض جداول
             (lib/hrTemplateBlocks.ts وHrTemplateBlocksView.tsx) */}
         <div
@@ -151,7 +159,12 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
             نفس شكل المربع العربي بس dir="ltr" وlang="en"، وأزرارها لوحدها (نسخ وطباعة وWord إنجليزي). */}
         {t.templateEn && (
           <>
-            <h2 style={{ fontSize: 19, fontWeight: 800, color: "#14213D", margin: "32px 0 12px" }}>النسخة الإنجليزية (English Version)</h2>
+            <h2
+              id={ENGLISH_VERSION_ID}
+              style={{ fontSize: 19, fontWeight: 800, color: "#14213D", margin: "32px 0 12px", scrollMarginTop: VERSION_ANCHOR_SCROLL_MARGIN }}
+            >
+              النسخة الإنجليزية (English Version)
+            </h2>
             <div
               data-testid="hr-template-box-en"
               dir="ltr"
@@ -206,6 +219,9 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
     </article>
   );
 }
+
+// عنوان قسم النموذج العربي (نفس الستايل القديم بالظبط؛ لو فيه نسخة إنجليزية بيتضاف له id وscrollMarginTop بس)
+const sectionH2Style: React.CSSProperties = { fontSize: 19, fontWeight: 800, color: "#14213D", marginBottom: 12 };
 
 const backButtonStyle: React.CSSProperties = {
   display: "inline-flex",
