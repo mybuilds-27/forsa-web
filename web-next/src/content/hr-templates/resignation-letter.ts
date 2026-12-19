@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج طلب استقالة من العمل وفق قانون العمل الجديد (Word)",
   description: "نموذج طلب استقالة جاهز للنسخ والطباعة والتحميل كملف Word، فيه خانة اعتماد الجهة الإدارية المختصة، مع شرح خطوات الاستقالة ومهلة الإخطار والعدول عنها وفق المادة 167 من قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-23",
-  updatedAt: "2026-11-23",
+  updatedAt: "2026-12-19",
   relatedArticles: ["how-to-resign-professionally", "ending-employment-employer-guide", "worker-rights-egypt-labor-law"],
   body: `
 يظن كثيرون أن الاستقالة مجرد ورقة يكتبها الموظف ويسلمها لمديره، أو حتى رسالة على الواتساب. لكن قانون العمل رقم 14 لسنة 2025 وضع للاستقالة إجراءات محددة، أهمها أن تكون مكتوبة ومعتمدة من الجهة الإدارية المختصة. والاستقالة التي لا تستوفي هذه الإجراءات قد تفتح باب خلاف حول تاريخ انتهاء الخدمة والمستحقات. يقدم هذا الدليل نموذج طلب استقالة جاهزًا يتضمن خانة الاعتماد، مع شرح خطوات تقديمه.
@@ -56,6 +56,12 @@ export const hrTemplate: HrTemplate = {
 - التوقيع على إقرار بالتنازل عن كل المستحقات قبل استلامها فعلًا. وأي شرط ينتقص من حقوق العامل المقررة قانونًا يقع باطلًا (مادة 6).
 
 ولنصائح عن طريقة إبلاغ المدير وإنهاء العمل بشكل لائق، راجع [دليل الاستقالة باحترافية](/articles/how-to-resign-professionally).
+
+## النسخة الإنجليزية من طلب الاستقالة (Resignation Letter)
+
+في الشركات التي تكون لغة العمل فيها الإنجليزية، يُطلب من الموظف أحيانًا تقديم استقالته بالإنجليزية للإدارة أو للنظام الإلكتروني للموارد البشرية. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس البيانات، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+لكن الاستقالة في قانون العمل الجديد يجب أن تكون مكتوبة ومعتمدة من الجهة الإدارية المختصة (مادة 167)، وهذا الاعتماد يتم على النسخة العربية. فإذا قدّمت النسخة الإنجليزية لشركتك، فاحرص على تقديم النسخة العربية المعتمدة أيضًا، حتى تحفظ حقوقك.
 
 ## أسئلة شائعة
 
@@ -119,4 +125,44 @@ export const hrTemplate: HrTemplate = {
 |---|---|---|---|
 | [الاسم] | [الوظيفة] |  |  |
 تُعتبر الاستقالة مقبولة إذا لم يبت فيها صاحب العمل خلال عشرة أيام من تاريخ تقديمها (مادة 167).`,
+  templateEn: `RESIGNATION LETTER
+
+Date: [Submission Date]
+
+Mr. / Ms. [Employer or Responsible Manager Name]
+[Company Name]
+
+Dear Sir / Madam,
+
+Submitted by:
+| Name | [Full Name] | National ID No. | [National ID Number] |
+| Position | [Job Title] | Department | [Department Name] |
+| Hiring Date | [Date] | Contract Type | ( ) Indefinite term   ( ) Fixed term until: [Date] |
+
+I hereby submit my resignation from my employment with [Company Name], due to:
+( ) Personal reasons   ( ) Another job opportunity   ( ) Study or travel   ( ) Change of residence   ( ) Other reason: [Specify]
+
+I request that my last working day be: [Date], and I am ready to hand over all work and items in my custody before that date.
+
+This resignation is submitted in writing and approved by the competent administrative authority, in accordance with Article 167 of Labor Law No. 14 of 2025.
+
+Yours sincerely,
+
+Applicant
+| Name | [Name] | Signature |  |
+| Mobile Number | [Number] | Address | [Address] |
+
+Approval of the Competent Administrative Authority
+| Approval Date |  | Serial No. |  |
+| Responsible Officer Name |  | Signature |  |
+Stamp of the competent administrative authority:
+
+For Employer Use
+Resignation received on: [Date]
+( ) Resignation accepted, and the last working day is: [Date]
+( ) Resignation accepted with full or partial waiver of the notice period, and the last working day is: [Date]
+| Name | Position | Signature | Date |
+|---|---|---|---|
+| [Name] | [Position] |  |  |
+The resignation is deemed accepted if the employer does not decide on it within ten days of its submission (Article 167).`,
 };

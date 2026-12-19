@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج تعهد بالمحافظة على سرية المعلومات وعدم المنافسة للموظفين",
   description: "نموذج تعهد سرية وعدم منافسة جاهز للنسخ والطباعة والتحميل كملف Word، مع شرح ما يلتزم به الموظف أثناء العمل وفق قانون العمل رقم 14 لسنة 2025، وشروط صحة عدم المنافسة بعد انتهاء العمل في القانون المدني.",
   date: "2026-11-22",
-  updatedAt: "2026-11-22",
+  updatedAt: "2026-12-19",
   relatedArticles: ["employment-contract-checklist", "ending-employment-employer-guide", "employer-obligations-egypt-labor-law"],
   body: `
 في كثير من المنشآت يعرف الموظف قائمة العملاء والأسعار وطريقة العمل والموردين، ثم يترك العمل ليفتح نشاطًا مشابهًا أو ينضم إلى منافس ومعه هذه المعلومات. ويلجأ أصحاب الأعمال عادة إلى تعهد عام يوقعه كل الموظفين، فيه منع مطلق من العمل في المجال، ثم يكتشفون عند النزاع أن هذا الشرط لا قيمة له. يقدم هذا الدليل نموذج تعهد يفصل بين التزامين مختلفين: السرية، وعدم المنافسة، مع شرح ما يجعل كل منهما صحيحًا وقابلًا للتطبيق.
@@ -50,6 +50,12 @@ export const hrTemplate: HrTemplate = {
 - وضع غرامة ضخمة لإرهاب الموظف ومنعه من ترك العمل.
 - الاحتجاج بالشرط على موظف أنهت المنشأة عقده دون مبرر.
 - إهمال استرداد الأجهزة والملفات والحسابات عند انتهاء العمل، رغم أنها الحماية العملية الأهم. ويساعدك في ذلك [نموذج إخلاء الطرف](/hr-templates/employee-clearance).
+
+## النسخة الإنجليزية من تعهد السرية وعدم المنافسة (Confidentiality and Non-Compete Undertaking)
+
+تطلب شركات التكنولوجيا والشركات الأجنبية عادة توقيع اتفاقيات السرية (NDA) وعدم المنافسة باللغة الإنجليزية، لأنها تكون جزءًا من سياسات الشركة الأم. لذلك تجد أسفل النموذج العربي نسخة إنجليزية بنفس البنود وأرقام المواد، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+ويُفضّل أن يوقّع الموظف على النسختين معًا، وأن تكون حدود عدم المنافسة بعد انتهاء العمل (المدة والمكان والنشاط) متطابقة تمامًا في النسختين، لأن أي اختلاف بينهما قد يُضعف التعهد عند النزاع.
 
 ## أسئلة شائعة
 
@@ -110,4 +116,45 @@ export const hrTemplate: HrTemplate = {
 |---|---|---|---|
 | الموظف | [اسم الموظف] |  |  |
 | عن المنشأة | [الاسم والوظيفة] |  |  |`,
+  templateEn: `CONFIDENTIALITY AND NON-COMPETE UNDERTAKING
+
+| Company | [Company Name] | Address | [Address] |
+| Employee Name | [Full Name] | National ID No. | [National ID Number] |
+| Position | [Job Title] | Department | [Department Name] |
+
+I, the undersigned, being of legal age, acknowledge that I work for the above-mentioned company, and that the nature of my work gives me access to information about the company and its customers. I undertake the following:
+
+Part 1: Confidential Information
+Confidential information means all work information that is not available to the public, including: [examples from the company's business, e.g. customer lists and their contact details, prices and discounts, suppliers, costs, marketing plans, software and passwords].
+
+Part 2: Confidentiality Obligation
+1. I will keep work secrets, will not disclose confidential information to any person or party, and will use it only to perform my work for the company (Article 134 of the Labor Law).
+2. I will not keep for myself any work papers, documents or electronic data, will not transfer them to personal devices or accounts, and will not allow others to access them (Article 136 of the Labor Law).
+3. My confidentiality obligation continues after the end of the employment relationship for any reason.
+
+Part 3: Non-Compete During Employment
+Throughout my employment with the company, I will not work for others if doing so harms my job performance, gives others access to the company's secrets, or competes with it, and I will not practice or take part in any activity similar to the company's business (Article 136 of the Labor Law).
+
+Part 4: Non-Compete After Employment (used only if the job gives access to customers or secrets)
+( ) Not applicable.
+( ) After the end of the employment relationship, I undertake to observe the following limits:
+| Item | Agreed Limit |
+|---|---|
+| Period after employment ends | [e.g. six months or one year] |
+| Geographic scope | [The governorate or area where the company operates] |
+| Restricted activity | [The company's specific business, e.g. distribution of medical supplies] |
+| Dealing with company customers | I will not contact company customers I dealt with during the last [Period] of my employment to attract them to a competitor |
+This clause shall not apply if the company terminates the employment contract or refuses to renew it without any act on my part justifying that (Article 686 of the Civil Code).
+
+Part 5: Return of Company Property
+When my employment ends, or upon the company's request, I will hand over all papers, files, devices and data related to the work in my possession, and delete any copies of them on my personal devices, if any.
+
+Part 6: General Provisions
+1. This undertaking does not prevent me from providing any information requested by a competent judicial or administrative authority in accordance with the law.
+2. [Any additional agreed terms]
+
+| Party | Name | Signature | Date |
+|---|---|---|---|
+| Employee | [Employee Name] |  |  |
+| For the Company | [Name and Position] |  |  |`,
 };

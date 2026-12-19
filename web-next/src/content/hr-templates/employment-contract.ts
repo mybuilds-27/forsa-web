@@ -5,7 +5,7 @@ export const hrTemplate: HrTemplate = {
   title: "نموذج عقد عمل وفق قانون العمل الجديد رقم 14 لسنة 2025 (Word)",
   description: "نموذج عقد عمل جاهز للنسخ والتحميل كملف Word أو الحفظ بصيغة PDF من زر الطباعة، يتضمن البيانات الإلزامية في القانون، والأجر والمزايا، ومواعيد العمل، وفترة الاختبار، والمدة، والإنهاء، مع شرح كل بند وفق قانون العمل رقم 14 لسنة 2025.",
   date: "2026-11-22",
-  updatedAt: "2026-12-11",
+  updatedAt: "2026-12-19",
   relatedArticles: ["employment-contract-checklist", "ending-employment-employer-guide", "minimum-wage-private-sector-egypt"],
   body: `
 في كثير من المنشآت الصغيرة يبدأ الموظف العمل باتفاق شفهي، أو بعقد منقول من الإنترنت مكتوب على قانون العمل القديم. والنتيجة عند أول خلاف: لا أحد يعرف بالضبط ما اتُّفق عليه في الأجر أو المهام أو المدة، وتُطبق على العلاقة قواعد لم يقصدها أي من الطرفين. يقدم هذا الدليل نموذج عقد عمل مكتوبًا وفق قانون العمل رقم 14 لسنة 2025، مع شرح البيانات التي يشترطها القانون وطريقة ملء كل بند. تقدر تحمّل النموذج كملف Word من زر «تحميل Word»، أو تحفظه بصيغة PDF من زر «طباعة النموذج» واختيار «حفظ بصيغة PDF» بدل الطابعة.
@@ -55,6 +55,12 @@ export const hrTemplate: HrTemplate = {
 - تكرار فترة الاختبار عند تجديد العقد.
 - كتابة أجر في العقد يختلف عما يُصرف فعلًا أو عما يُسجل في التأمينات.
 - مطالبة الموظف بالتوقيع على استقالة مسبقة مع العقد، وهي ممارسة لا قيمة لها، لأن الاستقالة لا تنتج أثرها إلا إذا كانت معتمدة من الجهة الإدارية المختصة (مادة 167).
+
+## النسخة الإنجليزية من عقد العمل (Employment Contract)
+
+تحتاج الشركات الأجنبية والشركات متعددة الجنسيات، وأحيانًا الموظف نفسه، إلى نسخة إنجليزية من عقد العمل، مثلًا لتقديمها إلى الإدارة الإقليمية أو لجهة خارج مصر. لذلك تجد أسفل النموذج العربي ترجمة إنجليزية بنفس البنود وأرقام المواد، يمكن نسخها أو طباعتها أو تحميلها بصيغة Word بشكل منفصل.
+
+لكن انتبه: يشترط قانون العمل تحرير العقد كتابة باللغة العربية من أربع نسخ (مادة 89)، فالنسخة الإنجليزية ترجمة للاطلاع فقط ولا تُغني عن العقد العربي. ولهذا تبدأ النسخة الإنجليزية بسطر يوضح أن النص العربي هو المعتمد عند أي اختلاف بين النسختين.
 
 ## أسئلة شائعة
 
@@ -147,4 +153,78 @@ export const hrTemplate: HrTemplate = {
 | الوظيفة | [الوظيفة] | [المسمى الوظيفي] |
 | التوقيع |  |  |
 ختم المنشأة`,
+  templateEn: `EMPLOYMENT CONTRACT
+(English translation for reference. The contract is executed in Arabic as required by Article 89 of the Labor Law, and in case of any discrepancy the Arabic text prevails.)
+
+| Contract Date | [Date] | Contract No. | [Number, if any] |
+
+On the above date, this contract was made between:
+
+First Party (Employer)
+| Company Name | [Name as per Commercial Register] | Company Social Insurance No. | [Number] |
+| Workplace Address | [Address] | Represented in Signing by | [Name and Position] |
+
+Second Party (Worker)
+| Name | [Full name as per National ID] | National ID No. | [National ID Number] |
+| Qualification | [Qualification] | Profession or Trade | [Profession] |
+| Social Insurance No. | [Number] | Address | [Address] |
+| Registration Certificate No. and Date | [Number and Date] | Mobile Number | [Number] |
+
+Both parties, having full legal capacity to contract, have agreed as follows:
+
+Clause 1: The Work
+The Second Party shall work for the First Party as [Job Title] in the [Department Name] Department, and shall perform the duties set out in the job description attached to this contract. The Second Party may not be assigned work other than that agreed upon except in the cases permitted by law, and may be assigned work that does not differ substantially from his / her original work (Article 91).
+Workplace: [Address]
+
+Clause 2: Contract Term
+Start date: [Date]
+( ) Indefinite-term contract.
+( ) Fixed-term contract for [Period], starting on [Date] and ending on [Date]. It may be renewed by written agreement of both parties (Article 87).
+
+Clause 3: Probation Period
+( ) The Second Party is subject to a probation period of [Period, maximum three months] starting from the start date, and may not be placed on probation more than once with the First Party (Article 90).
+( ) No probation period.
+
+Clause 4: Pay and Benefits
+| Item | Amount or Details |
+|---|---|
+| Monthly Basic Salary | EGP [Amount] |
+| Fixed Allowances | [Type and amount] |
+| Commission or Incentives (if any) | [Calculation method] |
+| Total Monthly Pay | EGP [Amount in figures] ([Amount in words]) |
+| Payment Date | [e.g. the last working day of each month] |
+| Payment Method | ( ) Bank transfer   ( ) Payroll card   ( ) Cash |
+| Cash and In-kind Benefits | [e.g. medical insurance, meal, transportation allowance, housing] |
+The Second Party is entitled to the annual periodic raise of not less than 3% of the insurance wage, one year after the hiring date or after the date the previous raise was due (Article 12). The worker's share of social insurance and income tax, as set by law, is deducted from the pay.
+
+Clause 5: Working Hours and Leave
+| Working Days | [Number of days] days per week |
+| Working Hours | From [Start Time] to [End Time] |
+| Weekly Rest Day | [Day or days] |
+Actual working hours shall not exceed eight hours per day or forty-eight hours per week (Article 117), and the Second Party is entitled to overtime pay in accordance with the law (Article 121). The Second Party is entitled to the leave provided by law and by the First Party's approved leave policy.
+
+Clause 6: Social Insurance
+The First Party shall register the Second Party for social insurance from the start date, in accordance with the Social Insurance and Pensions Law.
+
+Clause 7: Obligations of the Second Party
+The Second Party shall perform the work personally, accurately and honestly, follow instructions and the approved work and disciplinary regulations, take care of the tools and items entrusted to him / her, and keep work secrets (Article 134). The Second Party shall also protect customer data and shall not disclose work secrets after this contract ends.
+
+Clause 8: End of Contract
+1. A fixed-term contract ends when its term expires (Article 154). If both parties continue to perform it after its expiry without a written agreement, it is deemed an indefinite-term contract (Article 88).
+2. Either party may terminate an indefinite-term contract by giving the other party three months' written notice before termination (Article 156), and the First Party may not terminate it except for a legitimate and sufficient reason (Article 157).
+3. Resignation shall be submitted in writing and approved by the competent administrative authority (Article 167).
+4. When the contract ends, the First Party shall give the Second Party a certificate of service upon request, and return the papers and certificates deposited with it (Article 175).
+
+Clause 9: General Provisions
+1. This contract is governed by Labor Law No. 14 of 2025. The law and the work regulations apply to any matter not covered by this contract, and any condition that reduces the worker's legal rights is void (Article 6).
+2. [Additional agreed terms, if any]
+3. This contract is made in four Arabic copies: one for the First Party, one for the Second Party, one for the competent social insurance office and one for the competent administrative authority (Article 89).
+
+Signatures
+|  | First Party (Employer) | Second Party (Worker) |
+|---|---|---|
+| Name | [Company Representative Name] | [Worker Name] |
+| Position | [Position] | [Job Title] |
+| Signature |  |  |
+Company Stamp`,
 };
