@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { collection, query, where, getCountFromServer, getDoc, getDocs, limit, writeBatch, doc, serverTimestamp, Timestamp } from "firebase/firestore";
-import { auth, db } from "@/lib/firebase";
+import { httpsCallable, FunctionsError } from "firebase/functions";
+import { auth, db, functions } from "@/lib/firebase";
 import { GOVERNORATES, GOVERNORATE_CITIES, SPECIALIZATION_OPTIONS, EXPERIENCE_LEVELS, SCREENING_QUESTION_OPTIONS, KEYWORD_OPTIONS, SPECIALIZATION_KEYWORD_MAP, JOB_EDUCATION_REQUIREMENTS, JOB_EDUCATION_FIELD_KEYS } from "@/lib/constants";
 import { friendlyErrorMessage } from "@/lib/errorMessages";
 import { logClientError } from "@/lib/errorLog";
@@ -15,6 +16,7 @@ import { jobDescriptionWordCount, MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX } from "@/
 import { jobContactRef, readPrivateJobContact } from "@/lib/jobContact";
 import { monthlyJobLimit, FREE_JOBS_NOM, PREMIUM_JOBS_NOM } from "@/lib/planLimits";
 import { startOfCairoMonth } from "@/lib/cairoMonth";
+import { buildJobPostFields, toSubmitJobPostPayload } from "@/lib/jobPostData";
 import Link from "next/link";
 import UpgradeModal from "./UpgradeModal";
 
@@ -29,6 +31,20 @@ const ADMIN_EMAILS = ["elshoghl27@gmail.com", "mohamedzakaria2727@gmail.com"];
 // بس (مش uid المستخدم ولا أي بيانات تسجيل دخول)، وبتتمسح فورًا بعد ما النشر ينجح فعليًا.
 const DRAFT_STORAGE_KEY = "postJobDraft";
 const DRAFT_SAVE_DEBOUNCE_MS = 500;
+
+// النشر الجديد بيتم من السيرفر (callable submitJobPost في functions/submitJobPost.js، region الافتراضي
+// us-central1 زي باقي الـcallables). مهلة كل نداء أقل من نص HARD_FAIL_TIMEOUT_MS (60 ثانية) عشان إعادة
+// المحاولة مرة واحدة تلحق جوه نفس المهلة. التعديل لسه بيكتب من العميل مباشرة.
+const SUBMIT_JOB_CALL_TIMEOUT_MS = 28_000;
+type SubmitJobPostResult = { jobId: string; created: boolean; duplicate?: boolean };
+
+// أخطاء الشبكة والمهلة بس (مش رفض من السيرفر بسبب البيانات أو الحد): فشل الاتصال بيوصل من Firebase كـ
+// "internal" (status 0)، والمهلة "deadline-exceeded"، و503 "unavailable". إعادة المحاولة آمنة لأن نفس
+// jobId مرتين = السيرفر بيرجّع duplicate من غير ما يعمل وظيفة تانية.
+const TRANSIENT_CALLABLE_CODES = ["functions/internal", "functions/deadline-exceeded", "functions/unavailable", "functions/unknown"];
+function isTransientCallableError(err: unknown): boolean {
+  return err instanceof FunctionsError && TRANSIENT_CALLABLE_CODES.includes(err.code);
+}
 
 type EditingPost = { id: string; data: any } | null;
 
@@ -365,6 +381,8 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
     setSubmitting(true);
     setSlowSaveNotice(false);
     setJobLimitReached(null);
+    // بره الـtry عشان الـcatch يحدد رسالة الحد (مجانية/مدفوعة) لو السيرفر رفض بـresource-exhausted
+    let currentPlan = employerPlan;
     try {
       const user = auth.currentUser;
       if (!user) return;
@@ -398,7 +416,6 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
       // employers/{user.uid} في الحالة دي كانت بترجع باقة الأدمن (لو عنده حساب صاحب عمل
       // بريميوم للاختبار مثلاً) وتتكتب على وظيفة شركة تانية بالكامل — نفس نمط employerId تحت.
       const planOwnerUid = isEditMode && editingPost ? editingPost.data.employerId : user.uid;
-      let currentPlan = employerPlan;
       try {
         const employerSnap = await getDoc(doc(db, "employers", planOwnerUid));
         currentPlan = employerSnap.data()?.plan || "free";
@@ -466,53 +483,24 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         return;
       }
 
-      const finalCity = citySelect === "other" ? cityOther.trim() : citySelect;
-      const finalSpecialization = specSelect;
-
-      const postData: any = {
-        employerId: isEditMode && editingPost ? editingPost.data.employerId : user.uid,
-        companyName,
-        showCompanyName,
-        title,
-        specialization: finalSpecialization,
-        keywords,
-        jobType,
-        jobLevel,
-        minExperience: minExperience ? Number(minExperience) : null,
-        maxExperience: maxExperience ? Number(maxExperience) : null,
-        governorate,
-        city: finalCity,
-        vacancies: Number(vacancies || 1),
-        salaryNegotiable,
-        salaryFrom: salaryNegotiable ? null : (salaryFrom ? Number(salaryFrom) : null),
-        salaryTo: salaryNegotiable ? null : (salaryTo ? Number(salaryTo) : null),
-        showSalary,
-        description,
-        hoursPerDay: hoursPerDay ? Number(hoursPerDay) : null,
-        daysOffPerMonth: daysOffPerMonth ? Number(daysOffPerMonth) : null,
-        socialInsurance,
-        privateHealthInsurance,
-        transportationAvailable,
-        transportationAreas: transportationAreas || "",
-        housingForExpats,
-        ageFrom: ageFrom ? Number(ageFrom) : null,
-        ageTo: ageTo ? Number(ageTo) : null,
-        needsCar: needsCar || "",
-        educationRequirement: educationRequirement || "",
-        educationField: educationFieldAllowed ? educationField.replace(/\s+/g, " ").trim() : "",
-        requirements: requirements || "",
-        receiveMethod,
-        contactMethod: receiveMethod === "contact" ? contactMethod : "",
-        contactValue: receiveMethod === "contact" ? contactValue : "",
-        additionalBenefits: additionalBenefits || "",
-        screeningQuestions,
-        // لو الأدمن ميّز الوظيفة دي يدويًا (featuredByAdmin على المستند الحالي وقت التعديل)،
-        // أي حفظ لاحق (حتى لو باقة صاحب العمل مجانية) لازم يحافظ على featured: true — من غيره
-        // أول تعديل عادي (حتى من صاحب العمل نفسه) كان هيمسح التمييز اليدوي بالغلط، لأن السطر
-        // ده كان بيعيد حسابها من الباقة بس في كل حفظ. featuredByAdmin نفسها متلمسش هنا خالص.
-        featured: currentPlan === "premium" || (isEditMode && editingPost?.data.featuredByAdmin === true),
-        isActive: true,
-      };
+      // نفس الحقول والقيم للتعديل والنشر (lib/jobPostData.ts). keepAdminFeatured: لو الأدمن ميّز الوظيفة دي
+      // يدويًا (featuredByAdmin على المستند الحالي وقت التعديل)، أي حفظ لاحق (حتى لو باقة صاحب العمل مجانية)
+      // لازم يحافظ على featured: true — من غيره أول تعديل عادي كان هيمسح التمييز اليدوي بالغلط.
+      // featuredByAdmin نفسها متلمسش هنا خالص.
+      const postData = buildJobPostFields(
+        {
+          companyName, showCompanyName, title, specSelect, keywords, jobType, jobLevel, minExperience, maxExperience,
+          governorate, citySelect, cityOther, vacancies, salaryNegotiable, salaryFrom, salaryTo, showSalary, description,
+          hoursPerDay, daysOffPerMonth, socialInsurance, privateHealthInsurance, transportationAvailable, transportationAreas,
+          housingForExpats, ageFrom, ageTo, needsCar, educationRequirement, educationField, educationFieldAllowed,
+          requirements, receiveMethod, contactMethod, contactValue, additionalBenefits, screeningQuestions,
+        },
+        {
+          employerId: isEditMode && editingPost ? editingPost.data.employerId : user.uid,
+          currentPlan,
+          keepAdminFeatured: isEditMode && editingPost?.data.featuredByAdmin === true,
+        }
+      );
 
       // بيانات التواصل بتتكتب كمان في job_posts/{id}/private/contact في نفس الـbatch مع الوظيفة (كتابة مزدوجة
       // لحد ما الحقول القديمة تتشال من المستند العام). وظيفة بالتقديم من الموقع: private/contact بيتمسح لو موجود.
@@ -543,22 +531,16 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         resetForm();
         onPosted();
       } else {
-        const expiry = new Date();
-        expiry.setDate(expiry.getDate() + (currentPlan === "premium" ? 60 : 30));
-        postData.expiresAt = Timestamp.fromDate(expiry);
+        // النشر الجديد من السيرفر (callable submitJobPost). السيرفر بيحدد employerId من التوكن وfeatured والمدة
+        // (expiresAt) من الباقة وcreatedAt بنفسه، وبيكتب private/contact مع الوظيفة — فالحقول دي مش بتتبعت.
+        // الـid بيتولّد هنا (نفس شكل id الـFirestore، 20 حرف) عشان إعادة المحاولة تبعت نفس الوظيفة مش وظيفة تانية.
         const saveStartedAt = new Date().getTime();
-        // الـid بيتولّد قبل الـbatch عشان private/contact يتكتب معاها في نفس الكتابة
-        const newJobRef = doc(collection(db, "job_posts"));
-        const batch = writeBatch(db);
-        batch.set(newJobRef, {
-          ...postData,
-          createdAt: serverTimestamp(),
+        const jobId = doc(collection(db, "job_posts")).id;
+        const payload = toSubmitJobPostPayload(postData, jobId);
+        const callSubmit = httpsCallable<Record<string, unknown>, SubmitJobPostResult>(functions, "submitJobPost", {
+          timeout: SUBMIT_JOB_CALL_TIMEOUT_MS,
         });
-        if (contactData) batch.set(jobContactRef(newJobRef.id), contactData);
-        const addPromise = batch.commit().then(() => newJobRef);
-        // التحقق بعد الـ60 ثانية بيدوّر على وظيفة بنفس employerId والعنوان وcreatedAt حديث
-        // (شوف findRecentlyCreatedJobPost) ويرجّع ref بنفس الـid لو لقاها.
-        const docRef = await withGracePeriod(addPromise, () => setSlowSaveNotice(true), async () => {
+        const recoverCreated = async (): Promise<string | null> => {
           const createdId = await findRecentlyCreatedJobPost(postData.employerId, postData.title, saveStartedAt);
           if (!createdId) return null;
           logClientError("hard_timeout_recovered", undefined, {
@@ -566,7 +548,30 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
             elapsedMs: Date.now() - saveStartedAt,
             ...getConnectionDiagnostics(),
           });
-          return { value: doc(db, "job_posts", createdId) };
+          return createdId;
+        };
+        const submitPromise = (async (): Promise<string> => {
+          try {
+            return (await callSubmit(payload)).data.jobId;
+          } catch (firstErr) {
+            // رفض من السيرفر (بيانات/حظر/حد/جلسة) بيتعرض فورًا؛ مشكلة شبكة أو مهلة بس = إعادة مرة واحدة بنفس jobId
+            if (!isTransientCallableError(firstErr)) throw firstErr;
+            logClientError("job_post_create", firstErr, { stage: "callable_retry" });
+            try {
+              // created أو duplicate (الوظيفة اتعملت في المحاولة الأولى والرد بس اللي ضاع) = نجاح
+              return (await callSubmit(payload)).data.jobId;
+            } catch (retryErr) {
+              if (!isTransientCallableError(retryErr)) throw retryErr;
+              const createdId = await recoverCreated();
+              if (createdId) return createdId;
+              throw new Error("HARD_FAIL_TIMEOUT");
+            }
+          }
+        })();
+        // بانر "بياخد وقت أطول" بعد 25 ثانية؛ ولو عدّت 60 ثانية من غير رد، نفس التحقق من السيرفر زي الأول.
+        const createdJobId = await withGracePeriod(submitPromise, () => setSlowSaveNotice(true), async () => {
+          const createdId = await recoverCreated();
+          return createdId ? { value: createdId } : null;
         });
         setSlowSaveNotice(false);
         setSuccessMessage("تم نشر الوظيفة بنجاح.");
@@ -577,7 +582,7 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         } catch {
           // متجاهلينها زي أي فشل تاني في localStorage
         }
-        onPosted(docRef.id);
+        onPosted(createdJobId);
       }
     } catch (err: any) {
       console.error("Job post save failed", err);
@@ -588,10 +593,19 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         isHardTimeout ? getConnectionDiagnostics() : undefined
       );
       setSlowSaveNotice(false);
+      const callableCode = err instanceof FunctionsError ? err.code : "";
       if (isHardTimeout) {
         alert(
           "تعذّر التأكد من حفظ الوظيفة بسبب مشكلة في الاتصال. تأكد من اتصال الإنترنت، ثم حدّث الصفحة قبل المحاولة مرة أخرى. إذا تم النشر بالفعل، ستجد الوظيفة في قائمة وظائفك."
         );
+      } else if (callableCode === "functions/resource-exhausted") {
+        // السيرفر رفض بسبب الحد الشهري للشركة: نفس رسالة الحد اللي فوق زرار النشر، والفورم زي ما هو
+        setJobLimitReached(currentPlan === "premium" ? "premium" : "free");
+      } else if (callableCode === "functions/invalid-argument" || callableCode === "functions/permission-denied") {
+        // رسالة السيرفر نفسها (عربي، من functions/submitJobPost.js)
+        alert(err.message || friendlyErrorMessage(err, "employer"));
+      } else if (callableCode === "functions/unauthenticated") {
+        alert("انتهت جلستك. سجّل الدخول مرة أخرى ثم أعد نشر الوظيفة.");
       } else {
         alert(friendlyErrorMessage(err, "employer"));
       }
