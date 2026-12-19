@@ -29,10 +29,11 @@ import { hrTemplate as disciplinaryRegulations } from "./disciplinary-regulation
 import { hrTemplate as performanceImprovementPlan } from "./performance-improvement-plan";
 import { hrTemplate as investigationMinutes } from "./investigation-minutes";
 import { hrTemplate as workHandover } from "./work-handover";
+import { hrTemplate as trainingAgreement } from "./training-agreement";
 
 // إضافة نموذج جديد: اعمل ملف جديد في المجلد ده (انسخ experience-certificate.ts)، وضيف سطر import فوق
 // وسطر في المصفوفة تحت. النماذج بتتعرض الأحدث الأول حسب date.
-const allTemplates: HrTemplate[] = [experienceCertificate, leaveRequest, violationNoticeInvestigation, jobOfferLetter, resignationAcceptance, employeeClearance, probationEvaluation, salaryCertificate, salaryAdvanceRequest, remoteWorkContractAnnex, missionExitPermit, leavePolicy, jobApplicationForm, interviewEvaluation, onboardingDocuments, employmentContract, confidentialityNonCompete, resignationLetter, exitInterview, absenceWarning, promotionTransferDecision, custodyReceipt, annualPerformanceAppraisal, jobDescription, terminationNoticeLetter, disciplinaryRegulations, performanceImprovementPlan, investigationMinutes, workHandover];
+const allTemplates: HrTemplate[] = [experienceCertificate, leaveRequest, violationNoticeInvestigation, jobOfferLetter, resignationAcceptance, employeeClearance, probationEvaluation, salaryCertificate, salaryAdvanceRequest, remoteWorkContractAnnex, missionExitPermit, leavePolicy, jobApplicationForm, interviewEvaluation, onboardingDocuments, employmentContract, confidentialityNonCompete, resignationLetter, exitInterview, absenceWarning, promotionTransferDecision, custodyReceipt, annualPerformanceAppraisal, jobDescription, terminationNoticeLetter, disciplinaryRegulations, performanceImprovementPlan, investigationMinutes, workHandover, trainingAgreement];
 
 const slugs = new Set<string>();
 for (const t of allTemplates) {
