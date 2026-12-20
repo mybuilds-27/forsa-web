@@ -109,7 +109,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       )}
 
       <div style={{ marginTop: 24 }}>
-        <ArticleBody markdown={article.body} />
+        <ArticleBody markdown={article.body} slug={article.slug} />
       </div>
 
       <SignupCta audience={article.category === "employers" ? "employer" : "seeker"} />

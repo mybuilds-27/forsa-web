@@ -7,12 +7,18 @@ import Link from "next/link";
 // لعناصر React مباشرة (مفيش dangerouslySetInnerHTML)، والروابط مسموح فيها "/..." أو http(s) بس.
 // الصور: سطر لوحده بالصيغة ![نص بديل](/articles-images/.../اسم.webp|العرض|الارتفاع) — أي سطر
 // مش مطابق بالظبط (رابط خارجي، ..، //، alt فاضي، أبعاد ناقصة) بيتعرض نص عادي.
+// الجداول: سطور ورا بعض كل سطر فيها بيبدأ ويخلص بـ|، وتاني سطر فاصل (|---|---|، والنقطتين للمحاذاة اختياري).
+// أول سطر هو الهيدر. من غير سطر فاصل صحيح السطور بتفضل نص عادي. الخانة بتقبل **غامق** و[نص](رابط)، و\| علامة |
+// عادية جوه الخانة (جوه template literal في ملفات content بتتكتب \\|).
+
+type Align = "left" | "center" | "right" | undefined;
 
 type Block =
   | { type: "h2" | "h3"; text: string }
   | { type: "p"; text: string }
   | { type: "ul" | "ol"; items: string[] }
-  | { type: "img"; alt: string; src: string; width: number; height: number };
+  | { type: "img"; alt: string; src: string; width: number; height: number }
+  | { type: "table"; align: Align[]; header: string[]; rows: string[][] };
 
 const IMAGE_LINE = /^!\[([^\]]+)\]\((\/articles-images\/[^)\s|]+\.(?:png|jpg|webp|avif))\|([1-9]\d*)\|([1-9]\d*)\)$/;
 
@@ -25,13 +31,53 @@ function parseImageLine(line: string): Extract<Block, { type: "img" }> | null {
   return { type: "img", alt, src, width: Number(width), height: Number(height) };
 }
 
-function parseBlocks(markdown: string): Block[] {
+const isTableLine = (line: string) => /^\|.*(?<!\\)\|$/.test(line.trim());
+const tableCells = (line: string) =>
+  line.trim().slice(1, -1).split(/(?<!\\)\|/).map((cell) => cell.trim().replaceAll("\\|", "|"));
+
+function cellAlign(separator: string): Align {
+  const start = separator.startsWith(":");
+  const end = separator.endsWith(":");
+  return start && end ? "center" : start ? "left" : end ? "right" : undefined;
+}
+
+// جدول بيبدأ من السطر start، أو null لو تاني سطر مش فاصل صحيح. بيرمي Error (فالـbuild يقف) لو صف عدد خاناته مختلف عن
+// الهيدر. رقم السطر من 1 جوه نص المقال، زي hrTemplateBlocks.ts.
+function parseTable(lines: string[], start: number, slug: string): { block: Block; end: number } | null {
+  let end = start;
+  while (end < lines.length && isTableLine(lines[end])) end++;
+  if (end - start < 2) return null;
+  const [header, separator, ...rows] = lines.slice(start, end).map(tableCells);
+  if (!separator.every((cell) => /^:?-+:?$/.test(cell))) return null;
+  [separator, ...rows].forEach((row, i) => {
+    if (row.length !== header.length) {
+      throw new Error(
+        `جدول في "${slug}": السطر ${start + i + 2} فيه ${row.length} خانات، والهيدر (السطر ${start + 1}) فيه ${header.length}`
+      );
+    }
+  });
+  return { block: { type: "table", align: separator.map(cellAlign), header, rows }, end };
+}
+
+function parseBlocks(markdown: string, slug: string): Block[] {
   const blocks: Block[] = [];
   let open: "p" | "ul" | "ol" | null = null;
+  const lines = markdown.split("\n");
+  let tableEnd = 0;
 
-  for (const rawLine of markdown.split("\n")) {
+  for (const [index, rawLine] of lines.entries()) {
+    // سطور جدول اتقرا كله من أول سطر فيه
+    if (index < tableEnd) continue;
     const line = rawLine.trim();
     if (!line) {
+      open = null;
+      continue;
+    }
+
+    const table = parseTable(lines, index, slug);
+    if (table) {
+      blocks.push(table.block);
+      tableEnd = table.end;
       open = null;
       continue;
     }
@@ -123,11 +169,18 @@ const listStyle: CSSProperties = { fontSize: 16.5, color: bodyColor, lineHeight:
 const ulStyle: CSSProperties = { ...listStyle, listStyleType: "disc" };
 const olStyle: CSSProperties = { ...listStyle, listStyleType: "decimal" };
 const figureStyle: CSSProperties = { margin: "8px 0 20px" };
+// الجدول العريض بيتسحب بالعرض جوه الـdiv على الموبايل. width: 0 مع minWidth: 100% عشان عرض الجدول ميمطّش الصفحة نفسها
+// (زي HrTemplateBlocksView.tsx)
+const tableWrapStyle: CSSProperties = { overflowX: "auto", width: 0, minWidth: "100%", margin: "8px 0 20px" };
+const tableStyle: CSSProperties = { width: "100%", borderCollapse: "collapse", fontSize: 15.5, color: bodyColor, lineHeight: 1.7 };
+const cellStyle: CSSProperties = { border: "1px solid #14213D26", padding: "8px 10px", textAlign: "start", verticalAlign: "top" };
+const headCellStyle: CSSProperties = { ...cellStyle, background: "#14213D12", color: "#14213D", fontWeight: 700 };
 
-export default function ArticleBody({ markdown }: { markdown: string }) {
+// slug للرسالة بس لو فيه جدول غلط
+export default function ArticleBody({ markdown, slug = "" }: { markdown: string; slug?: string }) {
   return (
     <div>
-      {parseBlocks(markdown).map((block, i) => {
+      {parseBlocks(markdown, slug).map((block, i) => {
         switch (block.type) {
           case "h2":
             return <h2 key={i} style={h2Style}>{renderInline(block.text)}</h2>;
@@ -162,6 +215,29 @@ export default function ArticleBody({ markdown }: { markdown: string }) {
                   style={{ display: "block", width: "100%", height: "auto", maxWidth: block.width, margin: "0 auto", borderRadius: 8 }}
                 />
               </figure>
+            );
+          case "table":
+            return (
+              <div key={i} style={tableWrapStyle}>
+                <table dir="rtl" style={tableStyle}>
+                  <thead>
+                    <tr>
+                      {block.header.map((cell, j) => (
+                        <th key={j} scope="col" style={{ ...headCellStyle, textAlign: block.align[j] ?? "start" }}>{renderInline(cell)}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {block.rows.map((row, r) => (
+                      <tr key={r}>
+                        {row.map((cell, j) => (
+                          <td key={j} style={{ ...cellStyle, textAlign: block.align[j] ?? "start" }}>{renderInline(cell)}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             );
         }
       })}
