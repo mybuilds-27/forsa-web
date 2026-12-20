@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -12,8 +12,10 @@ import SavedJobsTab from "./SavedJobsTab";
 import CvPrintCard from "./CvPrintCard";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
+import AccountTypeGate from "@/components/AccountTypeGate";
+import { checkSetupAccess } from "@/lib/accountTypeGuard";
 
-type Status = "loading" | "no-profile" | "has-profile";
+type Status = "loading" | "no-profile" | "has-profile" | "choose-type" | "wrong-type";
 type Tab = "jobs" | "saved" | "profile" | "cv";
 
 export default function SeekerPage() {
@@ -41,6 +43,8 @@ function SeekerPageInner() {
 
   const [status, setStatus] = useState<Status>("loading");
   const [profileData, setProfileData] = useState<any>(null);
+  // خروج من AccountTypeGate: التوجيه لصفحة التسجيل من هناك، مش للرئيسية
+  const leavingRef = useRef(false);
 
   async function loadProfile() {
     const user = auth.currentUser;
@@ -52,13 +56,15 @@ function SeekerPageInner() {
       setProfileData(profile.data);
       setStatus("has-profile");
     } else {
-      setStatus("no-profile");
+      const access = await checkSetupAccess("job_seeker");
+      setStatus(access === "allowed" ? "no-profile" : access);
     }
   }
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        if (leavingRef.current) return;
         router.push("/");
         return;
       }
@@ -87,6 +93,19 @@ function SeekerPageInner() {
       <div dir="rtl" style={{ textAlign: "center", padding: 60 }}>
         <p>جاري التحميل...</p>
       </div>
+    );
+  }
+
+  if (status === "choose-type" || status === "wrong-type") {
+    return (
+      <AccountTypeGate
+        side="job_seeker"
+        access={status}
+        onResolved={loadProfile}
+        onLeaving={() => {
+          leavingRef.current = true;
+        }}
+      />
     );
   }
 

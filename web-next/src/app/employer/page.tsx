@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
@@ -11,8 +11,10 @@ import PostJobTab from "./PostJobTab";
 import UpgradeModal from "./UpgradeModal";
 import TalentSearchTab from "./TalentSearchTab";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
+import AccountTypeGate from "@/components/AccountTypeGate";
+import { checkSetupAccess } from "@/lib/accountTypeGuard";
 
-type Status = "loading" | "no-profile" | "has-profile";
+type Status = "loading" | "no-profile" | "has-profile" | "choose-type" | "wrong-type";
 type EditingPost = { id: string; data: any } | null;
 type Tab = "company" | "postjob" | "talent";
 
@@ -43,6 +45,8 @@ function EmployerPageInner() {
   const [companyData, setCompanyData] = useState<any>(null);
   const [editingPost, setEditingPost] = useState<EditingPost>(null);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  // خروج من AccountTypeGate: التوجيه لصفحة التسجيل من هناك، مش للرئيسية
+  const leavingRef = useRef(false);
 
   async function loadCompany() {
     const user = auth.currentUser;
@@ -53,7 +57,8 @@ function EmployerPageInner() {
       const snap = await getDoc(ref);
 
       if (!snap.exists()) {
-        setStatus("no-profile");
+        const access = await checkSetupAccess("employer");
+        setStatus(access === "allowed" ? "no-profile" : access);
         return;
       }
 
@@ -75,6 +80,7 @@ function EmployerPageInner() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
+        if (leavingRef.current) return;
         router.push("/");
         return;
       }
@@ -94,6 +100,19 @@ function EmployerPageInner() {
       <div dir="rtl" style={{ textAlign: "center", padding: 60 }}>
         <p>جارٍ التحميل...</p>
       </div>
+    );
+  }
+
+  if (status === "choose-type" || status === "wrong-type") {
+    return (
+      <AccountTypeGate
+        side="employer"
+        access={status}
+        onResolved={loadCompany}
+        onLeaving={() => {
+          leavingRef.current = true;
+        }}
+      />
     );
   }
 
