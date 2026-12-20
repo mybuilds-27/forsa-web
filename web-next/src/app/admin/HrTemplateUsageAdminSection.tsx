@@ -4,16 +4,20 @@ import { useState } from "react";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { hrTemplates } from "@/content/hr-templates";
+import { jobDescriptions } from "@/content/job-descriptions";
 import { fileIdFromHref } from "@/components/TrackedDownloadLink";
 
-// قسم "استخدام نماذج HR" في لوحة الإدارة: أعداد التحميل/النسخ/الطباعة لكل نموذج من template_usage/{slug}
-// (HrTemplateActions.tsx بيزوّدها). بيتحمّل بزرار "عرض" بس، زي باقي الأقسام التقيلة. الأسماء من hrTemplates،
-// والنماذج اللي مالهاش مستند بتظهر بأصفار، والترتيب بالإجمالي من الأكبر للأصغر.
+// قسم "استخدام نماذج HR" في لوحة الإدارة: أعداد التحميل/النسخ/الطباعة لكل نموذج ووصف وظيفي من template_usage
+// (HrTemplateActions.tsx بيزوّدها): {slug} للنماذج وjd-{slug} للأوصاف الوظيفية، ونفس المعرّف + "-en" للنسخة الإنجليزية.
+// الـcollection كلها بتتقرا مرة واحدة، فمستندات -en من غير قراءات زيادة. بيتحمّل بزرار "عرض" بس، زي باقي الأقسام
+// التقيلة. الأسماء من hrTemplates وjobDescriptions، واللي مالهاش مستند بتظهر بأصفار، واللي مالهاش templateEn بتظهر
+// "—" في أعمدة الإنجليزية، والترتيب بالإجمالي الكلي (عربي + إنجليزي) من الأكبر للأصغر.
 // تحت الجدول: أعداد حاسبة المرتب من tool_usage/salary-calculator (SalaryCalculator.tsx) بنفس زرار "عرض"،
 // وأصفار لو المستند لسه مش موجود. قراءتها مستقلة: لو فشلت الجدول بيظهر عادي والكارت بيكتب "تعذر التحميل" بس.
 // وتحت الكارت: جدول "تحميل الملفات" من file_downloads/{fileId} (TrackedDownloadLink.tsx). الاسم هو label الملف في
 // extraDownloads لو مستخدم في أي نموذج، وإلا الـid. ملفات extraDownloads اللي مالهاش مستند بتظهر بصفر. قراءته مستقلة برضه.
-type Row = { slug: string; title: string; download: number; copy: number; print: number; total: number };
+type Usage = { download: number; copy: number; print: number; total: number };
+type Row = { id: string; title: string; ar: Usage; en: Usage | null; total: number };
 type CalcUsage = { grossToNet: number; netToGross: number; excelDownload: number };
 type FileRow = { id: string; name: string; count: number };
 
@@ -27,6 +31,19 @@ const extraDownloadLabels = new Map([
 ]);
 
 const num = (v: unknown) => (typeof v === "number" ? v : 0);
+
+// نفس معرّفات template_usage اللي صفحات /hr-templates و/job-descriptions بتبعتها لـHrTemplateActions
+const usageItems = [
+  ...hrTemplates.map((t) => ({ id: t.slug, title: t.title, hasEn: !!t.templateEn })),
+  ...jobDescriptions.map((d) => ({ id: `jd-${d.slug}`, title: d.title, hasEn: !!d.templateEn })),
+];
+
+function toUsage(data: Record<string, unknown> = {}): Usage {
+  const download = num(data.download), copy = num(data.copy), print = num(data.print);
+  return { download, copy, print, total: download + copy + print };
+}
+
+const percent = (part: number, total: number) => (total > 0 ? `${Math.round((part / total) * 100)}%` : "—");
 
 export default function HrTemplateUsageAdminSection() {
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -64,11 +81,11 @@ export default function HrTemplateUsageAdminSection() {
         ),
       ]);
       const usage = new Map(snap.docs.map((d) => [d.id, d.data()]));
-      const result = hrTemplates
-        .map((t) => {
-          const u = usage.get(t.slug) || {};
-          const download = num(u.download), copy = num(u.copy), print = num(u.print);
-          return { slug: t.slug, title: t.title, download, copy, print, total: download + copy + print };
+      const result = usageItems
+        .map(({ id, title, hasEn }): Row => {
+          const ar = toUsage(usage.get(id));
+          const en = hasEn ? toUsage(usage.get(`${id}-en`)) : null;
+          return { id, title, ar, en, total: ar.total + (en?.total ?? 0) };
         })
         .sort((a, b) => b.total - a.total);
       setRows(result);
@@ -81,11 +98,16 @@ export default function HrTemplateUsageAdminSection() {
     }
   }
 
+  // سطر الملخص: النماذج والأوصاف اللي ليها نسخة إنجليزية بس
+  const bilingual = (rows || []).filter((r) => r.en);
+  const bilingualAr = bilingual.reduce((sum, r) => sum + r.ar.total, 0);
+  const bilingualEn = bilingual.reduce((sum, r) => sum + (r.en?.total ?? 0), 0);
+
   return (
     <div style={{ marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, marginBottom: 4 }}>استخدام نماذج HR</h2>
       <p style={{ fontSize: 12.5, color: "#4A5568", margin: "0 0 12px" }}>
-        عدد مرات تحميل Word والنسخ والطباعة لكل نموذج (عدد بس، من غير أي بيانات عن الزائر)
+        عدد مرات تحميل Word والنسخ والطباعة لكل نموذج ووصف وظيفي، بالنسختين العربية والإنجليزية (أعداد فقط، دون أي بيانات عن الزائر)
       </p>
       {!rows &&
         (state === "loading" ? (
@@ -96,23 +118,38 @@ export default function HrTemplateUsageAdminSection() {
           </button>
         ))}
       {rows && (
+        <p style={{ fontSize: 13, margin: "0 0 10px" }}>
+          إجمالي استخدام النماذج ثنائية اللغة ({bilingual.length}): العربية <b>{bilingualAr}</b>، الإنجليزية <b>{bilingualEn}</b>، نسبة
+          الإنجليزية <b>{percent(bilingualEn, bilingualAr + bilingualEn)}</b>
+        </p>
+      )}
+      {rows && (
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
             <thead>
               <tr>
-                {["النموذج", "التحميل", "النسخ", "الطباعة", "الإجمالي"].map((h) => (
-                  <th key={h} style={thStyle}>{h}</th>
-                ))}
+                <th rowSpan={2} style={thStyle}>النموذج</th>
+                <th colSpan={4} style={{ ...thStyle, ...groupStartStyle, textAlign: "center" }}>العربية</th>
+                <th colSpan={4} style={{ ...thStyle, ...groupStartStyle, textAlign: "center" }}>الإنجليزية</th>
+                <th rowSpan={2} style={{ ...thStyle, ...groupStartStyle }}>الإجمالي الكلي</th>
+                <th rowSpan={2} style={thStyle}>نسبة الإنجليزية</th>
+              </tr>
+              <tr>
+                {["ar", "en"].flatMap((lang) =>
+                  ["التحميل", "النسخ", "الطباعة", "الإجمالي"].map((h, i) => (
+                    <th key={`${lang}-${h}`} style={i === 0 ? { ...thStyle, ...groupStartStyle } : thStyle}>{h}</th>
+                  ))
+                )}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.slug}>
+                <tr key={r.id}>
                   <td style={tdStyle}>{r.title}</td>
-                  <td style={tdStyle}>{r.download}</td>
-                  <td style={tdStyle}>{r.copy}</td>
-                  <td style={tdStyle}>{r.print}</td>
-                  <td style={{ ...tdStyle, fontWeight: 700 }}>{r.total}</td>
+                  <UsageCells usage={r.ar} />
+                  <UsageCells usage={r.en} />
+                  <td style={{ ...tdStyle, ...groupStartStyle, fontWeight: 700 }}>{r.total}</td>
+                  <td style={tdStyle}>{r.en ? percent(r.en.total, r.total) : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -165,6 +202,18 @@ export default function HrTemplateUsageAdminSection() {
   );
 }
 
+// خانات لغة واحدة، أو "—" لو مفيش نسخة باللغة دي
+function UsageCells({ usage }: { usage: Usage | null }) {
+  return (
+    <>
+      <td style={{ ...tdStyle, ...groupStartStyle }}>{usage ? usage.download : "—"}</td>
+      <td style={tdStyle}>{usage ? usage.copy : "—"}</td>
+      <td style={tdStyle}>{usage ? usage.print : "—"}</td>
+      <td style={{ ...tdStyle, fontWeight: 700 }}>{usage ? usage.total : "—"}</td>
+    </>
+  );
+}
+
 // نفس شكل زرار "عرض" (OnDemandButton في admin/page.tsx)
 const showBtnStyle: React.CSSProperties = {
   marginTop: 6,
@@ -177,6 +226,8 @@ const showBtnStyle: React.CSSProperties = {
 };
 const thStyle: React.CSSProperties = { textAlign: "right", padding: "6px 8px", borderBottom: "1px solid #14213D33", whiteSpace: "nowrap" };
 const tdStyle: React.CSSProperties = { padding: "6px 8px", borderBottom: "1px solid #14213D14" };
+// خط فاصل قبل كل مجموعة أعمدة (العربية / الإنجليزية / الإجمالي الكلي)
+const groupStartStyle: React.CSSProperties = { borderInlineStart: "1px solid #14213D33" };
 const calcCardStyle: React.CSSProperties = {
   marginTop: 12,
   padding: "10px 12px",
