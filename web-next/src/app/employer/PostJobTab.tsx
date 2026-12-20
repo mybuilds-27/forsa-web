@@ -18,6 +18,7 @@ import { monthlyJobLimit, FREE_JOBS_NOM, PREMIUM_JOBS_NOM } from "@/lib/planLimi
 import { startOfCairoMonth } from "@/lib/cairoMonth";
 import { buildJobPostFields, toSubmitJobPostPayload } from "@/lib/jobPostData";
 import Link from "next/link";
+import { trackJobPosted } from "@/lib/analyticsEvents";
 import UpgradeModal from "./UpgradeModal";
 
 const AGE_OPTIONS = Array.from({ length: 50 }, (_, i) => 16 + i);
@@ -540,6 +541,12 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         const callSubmit = httpsCallable<Record<string, unknown>, SubmitJobPostResult>(functions, "submitJobPost", {
           timeout: SUBMIT_JOB_CALL_TIMEOUT_MS,
         });
+        // job_posted بس لما السيرفر يأكد إنه عمل الوظيفة في النداء ده (created: true)، مش لو رجّع duplicate
+        const submitOnce = async (): Promise<string> => {
+          const { data } = await callSubmit(payload);
+          if (data.created === true) trackJobPosted(data.jobId, currentPlan);
+          return data.jobId;
+        };
         const recoverCreated = async (): Promise<string | null> => {
           const createdId = await findRecentlyCreatedJobPost(postData.employerId, postData.title, saveStartedAt);
           if (!createdId) return null;
@@ -552,14 +559,14 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
         };
         const submitPromise = (async (): Promise<string> => {
           try {
-            return (await callSubmit(payload)).data.jobId;
+            return await submitOnce();
           } catch (firstErr) {
             // رفض من السيرفر (بيانات/حظر/حد/جلسة) بيتعرض فورًا؛ مشكلة شبكة أو مهلة بس = إعادة مرة واحدة بنفس jobId
             if (!isTransientCallableError(firstErr)) throw firstErr;
             logClientError("job_post_create", firstErr, { stage: "callable_retry" });
             try {
               // created أو duplicate (الوظيفة اتعملت في المحاولة الأولى والرد بس اللي ضاع) = نجاح
-              return (await callSubmit(payload)).data.jobId;
+              return await submitOnce();
             } catch (retryErr) {
               if (!isTransientCallableError(retryErr)) throw retryErr;
               const createdId = await recoverCreated();

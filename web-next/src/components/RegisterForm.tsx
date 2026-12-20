@@ -8,6 +8,7 @@ import {
   signInWithPopup,
   signInWithRedirect,
   getRedirectResult,
+  getAdditionalUserInfo,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -17,6 +18,7 @@ import {
   EmailAuthProvider,
   linkWithCredential,
   updatePassword,
+  type UserCredential,
 } from "firebase/auth";
 import { httpsCallable } from "firebase/functions";
 import { auth, functions } from "@/lib/firebase";
@@ -28,6 +30,7 @@ import { logFunnelEvent } from "@/lib/registrationFunnel";
 import { sendVerificationEmailWithContinue } from "@/lib/emailVerificationGate";
 import { FREE_JOBS_ACC, FREE_PLAN_LIMITS } from "@/lib/planLimits";
 import { completeSignIn } from "@/lib/accountType";
+import { trackSignupCompleted } from "@/lib/analyticsEvents";
 
 export type Role = "job_seeker" | "employer";
 
@@ -66,6 +69,12 @@ function isInAppWebView(): boolean {
 // نفسه، من غير ما المستخدم يشوفه أو يتفاعل معاه خالص. e164Phone هنا بصيغة زي +201012345678.
 function phoneToSyntheticEmail(e164Phone: string): string {
   return `phone+${e164Phone.replace(/^\+/, "")}@elshoghl.internal`;
+}
+
+// جوجل والتليفون بيدخّلوا حساب موجود أو بيعملوا حساب جديد من نفس الخطوة — isNewUser من فايربيز هو اللي بيفرّق بينهم.
+// بيتنادى فورًا بعد نجاح المصادقة (قبل routeAfterAuth)، لأن isNewUser بتبقى false في أي دخول بعد كده.
+function trackIfNewAccount(cred: UserCredential, role: Role) {
+  if (getAdditionalUserInfo(cred)?.isNewUser) trackSignupCompleted(cred.user.uid, role);
 }
 
 // رسالة auth/email-already-in-use في compact (صفحة /register) — نفس النص بيتقارن بيه في صندوق
@@ -220,6 +229,7 @@ export default function RegisterForm({
           const storedRole = localStorage.getItem(PENDING_ROLE_STORAGE_KEY) as Role | null;
           localStorage.removeItem(PENDING_ROLE_STORAGE_KEY);
           if (storedRole) {
+            trackIfNewAccount(result, storedRole);
             await routeAfterAuth(storedRole);
           }
         } finally {
@@ -277,7 +287,8 @@ export default function RegisterForm({
     logFunnelEvent("method_selected", role, "google");
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const cred = await signInWithPopup(auth, provider);
+      trackIfNewAccount(cred, role);
       await routeAfterAuth(role);
       authInProgressRef.current = false;
     } catch (err: any) {
@@ -393,6 +404,7 @@ export default function RegisterForm({
     authInProgressRef.current = true;
     try {
       const cred = await createUserWithEmailAndPassword(auth, normalizeEmail(email), password);
+      trackSignupCompleted(cred.user.uid, role);
       // فشل إرسال لينك التأكيد (شبكة بطيئة مثلًا) ميوقفش إنشاء الحساب نفسه — المستخدم يقدر
       // يطلب لينك تاني بعدين من رسالة EmailVerificationNotice.
       try {
@@ -784,7 +796,8 @@ export default function RegisterForm({
     setPhoneLoading(true);
     authInProgressRef.current = true;
     try {
-      await confirmationResult.confirm(otpCode.trim());
+      const cred = await confirmationResult.confirm(otpCode.trim());
+      trackIfNewAccount(cred, role);
       await linkPasswordIfNeeded(isSignup ? phonePassword : password, normalized);
       if (isSignup) {
         await routeAfterAuth(role, fullName.trim());

@@ -146,7 +146,7 @@ export default function RootLayout({
         <Navbar />
         {children}
         <Footer />
-        {/* Vercel Web Analytics: زيارات الصفحات + حدث واحد (ضغطة PostJobCta)، من غير بيانات مستخدمين */}
+        {/* Vercel Web Analytics: زيارات الصفحات + ضغطة PostJobCta + أحداث lib/analyticsEvents.ts، من غير بيانات مستخدمين */}
         <Analytics />
       </body>
     </html>

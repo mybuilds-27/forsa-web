@@ -10,6 +10,7 @@ import { logContactReveal } from "@/lib/contactReveal";
 import { readPrivateJobContact } from "@/lib/jobContact";
 import JobCtaSlot, { EmployerBlockedNotice, JobCtaContext } from "./JobCtaSlot";
 import { readStoredAccountType } from "@/lib/accountType";
+import { trackJobApply } from "@/lib/analyticsEvents";
 
 const CONTACT_METHOD_LABELS: Record<string, string> = { email: "إيميل", whatsapp: "واتساب", phone: "تليفون" };
 
@@ -150,6 +151,7 @@ export function ContactRevealProvider({
         )}`}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackJobApply(jobId, "whatsapp")}
         style={{
           display: "flex",
           alignItems: "center",
@@ -167,8 +169,9 @@ export function ContactRevealProvider({
       </a>
     );
   } else {
+    // الإيميل والتليفون نص من غير لينك، فأقرب فعل حقيقي هو نسخ وسيلة التواصل — مجرد ظهورها مبيتحسبش تقديم
     button = (
-      <p style={{ color: "#4A5568", margin: 0 }}>
+      <p style={{ color: "#4A5568", margin: 0 }} onCopy={() => trackJobApply(jobId, contactMethod)}>
         <strong>التواصل ({CONTACT_METHOD_LABELS[contactMethod] || contactMethod}):</strong> {contact.value}
       </p>
     );

@@ -17,6 +17,7 @@ import EmailVerificationNotice from "@/components/EmailVerificationNotice";
 import SpecializationMismatchModal, { MismatchItem } from "@/components/SpecializationMismatchModal";
 import { EmployerBlockedNotice, JobCtaContext } from "./JobCtaSlot";
 import { readStoredAccountType, type AccountType } from "@/lib/accountType";
+import { trackJobApply } from "@/lib/analyticsEvents";
 
 // الحالة والمودالات هنا مرة واحدة بس، وشكل الزرار بيتحط في JobCtaContext: كل <JobCtaSlot> جوه children
 // (فوق الوصف وبعد الشروط في page.tsx) بيعرض نفس الزرار بنفس الحالة.
@@ -145,6 +146,7 @@ export default function ApplyButtonProvider({
         screeningAnswers: answers,
         appliedAt: serverTimestamp(),
       });
+      trackJobApply(jobId, "site");
       setApplied(true);
       setShowQuestionsModal(false);
 

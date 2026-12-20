@@ -35,6 +35,7 @@ import BrowseSidebar from "@/components/BrowseSidebar";
 import ProfileCompletionBar from "@/components/ProfileCompletionBar";
 import JobListItem from "@/app/jobs/JobListItem";
 import { toJobCardData } from "@/lib/jobCardData";
+import { trackJobApply } from "@/lib/analyticsEvents";
 import PostApplyProfileNudge from "@/components/PostApplyProfileNudge";
 
 const PAGE_SIZE = 12;
@@ -353,6 +354,7 @@ export default function JobsTab({ completionPercent, specialization, keywords, j
         screeningAnswers: answers,
         appliedAt: serverTimestamp(),
       });
+      trackJobApply(job.id, "site");
       setMyApplications((prev) => new Map(prev).set(job.id, "submitted"));
       setShowQuestionsModal(false);
 
