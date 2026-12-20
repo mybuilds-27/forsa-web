@@ -9,6 +9,7 @@
 // - وضع الظل (الافتراضي): لو الشركة عدّت الحد، الوظيفة بتتنشر عادي وبيتكتب سطر submitJobPost_would_block في
 //   اللوج (hash الشركة والعدد والحد بس). SUBMIT_JOB_ENFORCE=true (في functions/.env) = رفض resource-exhausted.
 // - الأدمن (ADMIN_EMAILS بإيميل متأكد) مستثنى من الحد ومن العداد.
+// - بعد إنشاء وظيفة جديدة قابلة للفهرسة: إشعار IndexNow (3 ثواني بالكتير)، وفشله مبيأثرش على النشر ولا على النتيجة.
 const crypto = require("crypto");
 const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue, Timestamp } = require("firebase-admin/firestore");
@@ -26,6 +27,48 @@ const MAX_KEYWORDS = 8;
 const MAX_EDUCATION_FIELD = 60;
 const JOB_TYPES = ["full_time", "part_time", "remote", "freelance"];
 const CONTACT_METHODS = ["email", "whatsapp", "phone"];
+
+// ── IndexNow ──
+// المفتاح معلن بطبيعته (مش سر): نفسه اسم ومحتوى web-next/public/{key}.txt. لو اتغيّر هنا لازم الملف يتغيّر معاه.
+const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
+const INDEXNOW_HOST = "www.elshoghl.com";
+const INDEXNOW_KEY = "cf7f461ab2354102026f3d138d1b1eb6";
+const INDEXNOW_TIMEOUT_MS = 3000;
+
+// نسخة من sanitizeJobDescription وjobDescriptionWordCount وisJobDescriptionIndexable في
+// web-next/src/lib/jobCardStyles.ts (شرط noindex في web-next/src/app/jobs/[id]/page.tsx). لو اتغيّرت هناك لازم تتغيّر هنا.
+// شرط الـnoindex التاني في الصفحة (الوظيفة المنتهية) مينطبقش على وظيفة لسه متنشرة.
+const MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX = 120;
+function isJobDescriptionIndexable(description) {
+  if (typeof description !== "string") return false;
+  const text = description
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/^[*-]\s+/gm, "• ")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/\*/g, "")
+    .replace(/•/g, " ")
+    .trim();
+  return (text ? text.split(/\s+/).length : 0) >= MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX;
+}
+
+function indexNowPayload(jobId) {
+  return {
+    host: INDEXNOW_HOST,
+    key: INDEXNOW_KEY,
+    keyLocation: `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`,
+    urlList: [`https://${INDEXNOW_HOST}/jobs/${jobId}`],
+  };
+}
+
+// الإرسال الحقيقي (index.js بيمرره كـpingIndexNow). fetchImpl للاختبارات بس.
+function postIndexNow(payload, { signal, fetchImpl = fetch } = {}) {
+  return fetchImpl(INDEXNOW_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+}
 
 const MSG_BANNED = "لا يمكن نشر وظائف من هذا الحساب حاليًا.";
 const MSG_RETRY = "تعذّر نشر الوظيفة. يرجى المحاولة مرة أخرى.";
@@ -193,10 +236,35 @@ function createSubmitJobPost({
   startOfCairoMonth,
   adminEmails,
   logger,
+  // (payload, { signal }) => Promise<Response>. من غيرها مفيش إشعار.
+  pingIndexNow = null,
+  indexNowTimeoutMs = INDEXNOW_TIMEOUT_MS,
   isEnforced = () => process.env.SUBMIT_JOB_ENFORCE === "true",
   now = () => new Date(),
   serverTimestamp = () => FieldValue.serverTimestamp(),
 }) {
+  // بيتنادى بعد نجاح الـtransaction وقبل الرد (بعد الرد الـinstance ممكن يقف). عمره ما بيرمي، وبيخلص خلال
+  // indexNowTimeoutMs حتى لو الإرسال نفسه تجاهل الـabort.
+  async function notifyIndexNow(jobId, description) {
+    if (!pingIndexNow || !isJobDescriptionIndexable(description)) return;
+    const controller = new AbortController();
+    let timer;
+    try {
+      const timeout = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error("timeout"));
+          controller.abort();
+        }, indexNowTimeoutMs);
+      });
+      const res = await Promise.race([pingIndexNow(indexNowPayload(jobId), { signal: controller.signal }), timeout]);
+      if (!res || !res.ok) logger.warn("submitJobPost_indexnow_failed", { jobId, status: res ? res.status : null });
+    } catch (err) {
+      logger.warn("submitJobPost_indexnow_failed", { jobId, error: String((err && err.message) || err) });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   return async function submitJobPost(request) {
     if (!request.auth) throw new HttpsError("unauthenticated", "يرجى تسجيل الدخول أولًا.");
     const uid = request.auth.uid;
@@ -249,6 +317,7 @@ function createSubmitJobPost({
         return { duplicate: false, conflict: false };
       });
       if (result.conflict) throw new HttpsError("already-exists", MSG_RETRY);
+      if (!result.duplicate) await notifyIndexNow(jobId, fields.description);
       return { jobId, created: !result.duplicate, duplicate: result.duplicate };
     }
 
@@ -284,6 +353,7 @@ function createSubmitJobPost({
     if (result.overLimit) {
       logger.warn("submitJobPost_would_block", { companyKeyHash: hashKey(company.companyKey), count: result.count, limit, month });
     }
+    await notifyIndexNow(jobId, fields.description);
     return { jobId, created: true, duplicate: false };
   };
 }
@@ -296,6 +366,10 @@ module.exports = {
   countMonthJobs,
   cairoMonthKey,
   hashKey,
+  postIndexNow,
+  isJobDescriptionIndexable,
+  INDEXNOW_KEY,
+  INDEXNOW_TIMEOUT_MS,
   FREE_PLAN_MONTHLY_JOBS,
   PREMIUM_PLAN_MONTHLY_JOBS,
   AGENCY_DEFAULT_MONTHLY_JOBS,

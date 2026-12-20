@@ -10,7 +10,7 @@ const { getAuth } = require("firebase-admin/auth");
 const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
 const { runArticlePush, isDeadTokenError } = require("./articlePush");
-const { createSubmitJobPost } = require("./submitJobPost");
+const { createSubmitJobPost, postIndexNow } = require("./submitJobPost");
 const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmin");
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 
@@ -3225,6 +3225,7 @@ const submitJobPostHandler = createSubmitJobPost({
   startOfCairoMonth,
   adminEmails: ADMIN_EMAILS,
   logger,
+  pingIndexNow: postIndexNow,
 });
 exports.submitJobPost = onCall(async (request) => submitJobPostHandler(request));
 

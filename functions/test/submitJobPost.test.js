@@ -2,7 +2,15 @@
 // التشغيل: من فولدر functions: npx jest test/submitJobPost.test.js
 const { Timestamp } = require("firebase-admin/firestore");
 const { FakeFirestore } = require("./fakeFirestore");
-const { createSubmitJobPost, cairoMonthKey, hashKey } = require("../submitJobPost");
+const {
+  createSubmitJobPost,
+  cairoMonthKey,
+  hashKey,
+  postIndexNow,
+  isJobDescriptionIndexable,
+  INDEXNOW_KEY,
+  INDEXNOW_TIMEOUT_MS,
+} = require("../submitJobPost");
 
 // نسخة من cairoOffsetMs/startOfCairoMonth في index.js (مش متصدّرين من هناك)
 function cairoOffsetMs(date) {
@@ -64,7 +72,7 @@ function baseJob(extra = {}) {
   };
 }
 
-function setup({ enforce = false } = {}) {
+function setup({ enforce = false, ...overrides } = {}) {
   const db = new FakeFirestore();
   const logs = [];
   const logger = { warn: (msg, payload) => logs.push({ msg, payload }), info: () => {}, error: () => {} };
@@ -76,6 +84,7 @@ function setup({ enforce = false } = {}) {
     isEnforced: () => enforce,
     now: () => new Date(NOW.getTime()),
     serverTimestamp: () => Timestamp.fromDate(NOW),
+    ...overrides,
   });
   const call = (uid, data, token = {}) => handler({ auth: { uid, token: { email: `${uid}@example.test`, email_verified: true, ...token } }, data });
   return { db, logs, call };
@@ -295,5 +304,104 @@ describe("submitJobPost", () => {
     const handler = createSubmitJobPost({ getDb: () => db, startOfCairoMonth, adminEmails: [], logger: { warn() {} } });
     await expectCode(handler({ auth: null, data: { jobId: newJobId(), ...baseJob() } }), "unauthenticated");
     expect([...db._docs.keys()].filter((p) => p.startsWith("job_posts/"))).toHaveLength(0);
+  });
+});
+
+describe("IndexNow بعد إنشاء وظيفة جديدة", () => {
+  const words = (n) => Array(n).fill("كلمة").join(" ");
+  const LONG = words(120);
+  // الإرسال الحقيقي (postIndexNow) بـfetch وهمي: مفيش أي اتصال بالشبكة
+  function setupPing(fetchResult = async () => ({ ok: true, status: 200 }), opts = {}) {
+    const requests = [];
+    const fetchImpl = (url, init) => {
+      requests.push({ url, init });
+      return fetchResult(url, init);
+    };
+    const t = setup({ pingIndexNow: (payload, o) => postIndexNow(payload, { ...o, fetchImpl }), ...opts });
+    t.db.seed("employers/u1", { plan: "free" });
+    return { ...t, requests };
+  }
+
+  test("مفتاح IndexNow له ملف في web-next/public محتواه المفتاح بالظبط", () => {
+    const file = require("path").join(__dirname, "..", "..", "web-next", "public", `${INDEXNOW_KEY}.txt`);
+    expect(INDEXNOW_KEY).toMatch(/^[0-9a-f]{32}$/);
+    expect(require("fs").readFileSync(file, "utf8")).toBe(INDEXNOW_KEY);
+    expect(INDEXNOW_TIMEOUT_MS).toBe(3000);
+  });
+
+  test("عد الكلمات زي الموقع: 120 حد الفهرسة، ورموز Markdown والنقط مش كلمات", () => {
+    expect(isJobDescriptionIndexable(words(120))).toBe(true);
+    expect(isJobDescriptionIndexable(words(119))).toBe(false);
+    expect(isJobDescriptionIndexable(Array(119).fill("- كلمة").join("\n"))).toBe(false);
+    expect(isJobDescriptionIndexable(`## ${words(119)} • **`)).toBe(false);
+    expect(isJobDescriptionIndexable("")).toBe(false);
+    expect(isJobDescriptionIndexable(undefined)).toBe(false);
+  });
+
+  test.each([["الظل", false], ["الرفض", true]])("وظيفة جديدة قابلة للفهرسة (وضع %s): إشعار واحد بالمحتوى المظبوط", async (_, enforce) => {
+    const { requests, logs, call } = setupPing(undefined, { enforce });
+    const jobId = newJobId();
+    expect(await call("u1", { jobId, ...baseJob({ description: LONG }) })).toEqual({ jobId, created: true, duplicate: false });
+    expect(requests).toHaveLength(1);
+    expect(requests[0].url).toBe("https://api.indexnow.org/indexnow");
+    expect(requests[0].init.method).toBe("POST");
+    expect(requests[0].init.headers["Content-Type"]).toContain("application/json");
+    expect(JSON.parse(requests[0].init.body)).toEqual({
+      host: "www.elshoghl.com",
+      key: INDEXNOW_KEY,
+      keyLocation: `https://www.elshoghl.com/${INDEXNOW_KEY}.txt`,
+      urlList: [`https://www.elshoghl.com/jobs/${jobId}`],
+    });
+    expect(logs).toHaveLength(0);
+  });
+
+  test("وظيفة الأدمن: إشعار واحد، وإعادة نفس الوظيفة من غير إشعار", async () => {
+    const { requests, call } = setupPing();
+    const data = { jobId: newJobId(), ...baseJob({ description: LONG }) };
+    await call("adm", data, { email: ADMIN });
+    await call("adm", data, { email: ADMIN });
+    expect(requests).toHaveLength(1);
+  });
+
+  test("وصف قصير: الوظيفة بتتنشر من غير إشعار", async () => {
+    const { requests, db, call } = setupPing();
+    const jobId = newJobId();
+    expect((await call("u1", { jobId, ...baseJob({ description: words(119) }) })).created).toBe(true);
+    expect(db.data(`job_posts/${jobId}`)).toBeDefined();
+    expect(requests).toHaveLength(0);
+  });
+
+  test("إعادة نفس jobId (ورا بعض أو في نفس اللحظة): إشعار واحد للإنشاء بس", async () => {
+    const { requests, call } = setupPing();
+    const data = { jobId: newJobId(), ...baseJob({ description: LONG }) };
+    const both = await Promise.all([call("u1", data), call("u1", data)]);
+    expect(both.filter((r) => r.created)).toHaveLength(1);
+    expect((await call("u1", data)).duplicate).toBe(true);
+    expect(requests).toHaveLength(1);
+  });
+
+  test("رفض (الحد في وضع الرفض، بيانات غلط، محظور): من غير إشعار", async () => {
+    const { requests, db, call } = setupPing(undefined, { enforce: true });
+    db.seed(`companies/u1/job_usage/${MONTH}`, { count: 2 });
+    db.seed("employers/b1", { plan: "free", banned: true });
+    await expectCode(call("u1", { jobId: newJobId(), ...baseJob({ description: LONG }) }), "resource-exhausted");
+    await expectCode(call("u1", { jobId: newJobId(), ...baseJob({ description: LONG, title: "" }) }), "invalid-argument");
+    await expectCode(call("b1", { jobId: newJobId(), ...baseJob({ description: LONG }) }), "permission-denied");
+    expect(requests).toHaveLength(0);
+  });
+
+  test.each([
+    ["رمى خطأ شبكة", async () => { throw new Error("network down"); }, { error: "network down" }],
+    ["رمى خطأ متزامن", () => { throw new Error("sync boom"); }, { error: "sync boom" }],
+    ["رد 429", async () => ({ ok: false, status: 429 }), { status: 429 }],
+    ["معلّق وبيتجاهل الـabort", () => new Promise(() => {}), { error: "timeout" }],
+  ])("الإشعار %s: الوظيفة والعداد والنتيجة زي النجاح، وسطر warn واحد", async (_, fetchResult, logged) => {
+    const { requests, logs, db, call } = setupPing(fetchResult, { indexNowTimeoutMs: 30 });
+    const jobId = newJobId();
+    expect(await call("u1", { jobId, ...baseJob({ description: LONG }) })).toEqual({ jobId, created: true, duplicate: false });
+    expect(db.data(`job_posts/${jobId}`).employerId).toBe("u1");
+    expect(usage(db, "u1").count).toBe(1);
+    expect(logs).toEqual([{ msg: "submitJobPost_indexnow_failed", payload: { jobId, ...logged } }]);
+    if (logged.error === "timeout") expect(requests[0].init.signal.aborted).toBe(true);
   });
 });
