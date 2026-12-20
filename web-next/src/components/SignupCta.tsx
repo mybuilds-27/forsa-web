@@ -7,15 +7,22 @@ import { auth } from "@/lib/firebase";
 
 type Props = { audience: "seeker" | "employer" };
 
-// صندوق دعوة التسجيل في صفحات المقالات والنماذج والأوصاف الوظيفية — للزوار بس. نفس طريقة ContactReveal.tsx:
-// loggedIn بيبدأ null (لسه مش معروف) ومفيش حاجة بتتعرض لحد ما يتحدد، والمسجّل دخول مبيشوفش الصندوق خالص.
-export default function SignupCta({ audience }: Props) {
+// null = لسه مش معروف. مستخدم هنا وفي PostJobCta.tsx (نفس شرط الإخفاء للمسجّلين).
+export function useLoggedIn(): boolean | null {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => setLoggedIn(!!user));
     return () => unsubscribe();
   }, []);
+
+  return loggedIn;
+}
+
+// صندوق دعوة التسجيل في صفحات المقالات والنماذج والأوصاف الوظيفية — للزوار بس. نفس طريقة ContactReveal.tsx:
+// loggedIn بيبدأ null (لسه مش معروف) ومفيش حاجة بتتعرض لحد ما يتحدد، والمسجّل دخول مبيشوفش الصندوق خالص.
+export default function SignupCta({ audience }: Props) {
+  const loggedIn = useLoggedIn();
 
   if (loggedIn === true) return null;
 

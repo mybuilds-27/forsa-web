@@ -12,7 +12,7 @@ import HrTemplateCard from "@/components/HrTemplateCard";
 import HrTemplateActions from "@/components/HrTemplateActions";
 import HrTemplateBlocksView from "@/components/HrTemplateBlocksView";
 import { BilingualBadge, LanguagePills, ARABIC_VERSION_ID, ENGLISH_VERSION_ID, VERSION_ANCHOR_SCROLL_MARGIN } from "@/components/BilingualTemplateNav";
-import SignupCta from "@/components/SignupCta";
+import PostJobCta from "@/components/PostJobCta";
 import { parseHrTemplateBlocks } from "@/lib/hrTemplateBlocks";
 
 // صفحة وصف وظيفي جاهز: نفس صفحة النموذج (app/hr-templates/[slug]/page.tsx) بنفس الكومبوننتس — الشرح، ومربع
@@ -177,7 +177,7 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
         )}
       </section>
 
-      <SignupCta audience="employer" />
+      <PostJobCta source="job_description" slug={d.slug} />
 
       {relatedArticles.length > 0 && (
         <section style={{ marginTop: 36 }}>
