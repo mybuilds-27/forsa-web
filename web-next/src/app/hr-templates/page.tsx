@@ -6,6 +6,7 @@ import HrTemplateCard from "@/components/HrTemplateCard";
 import { articleGridStyle } from "@/components/ArticleCard";
 import ListSearch from "@/components/ListSearch";
 import { listSearchText } from "@/lib/listSearch";
+import TrackedDownloadLink from "@/components/TrackedDownloadLink";
 
 const SITE_URL = "https://www.elshoghl.com";
 const TITLE = "نماذج الموارد البشرية - الشغل";
@@ -41,6 +42,11 @@ const breadcrumbJsonLd = {
 const SALARY_CARD_TITLE = "كشف المرتبات والحضور وحاسبة المرتب (Excel)";
 const SALARY_CARD_DESCRIPTION =
   "ملف Excel لكشف مرتبات حتى 100 موظف يشمل الحضور اليومي والإضافي والغياب والجزاءات، ويحسب التأمينات والضريبة وصافي الأجر وتكلفة صاحب العمل، بالإضافة إلى حاسبة المرتب من الإجمالي إلى الصافي والعكس.";
+// كارت تقويم التزامات الموارد البشرية 2027: تحميل مباشر للملف (public/tools)، وعداده في file_downloads/hr-calendar-2027
+// (TrackedDownloadLink). الـdata-search على الـdiv لأن TrackedDownloadLink مش بيقبل attributes زيادة.
+const HR_CALENDAR_CARD_TITLE = "تحميل تقويم التزامات الموارد البشرية 2027 (Excel)";
+const HR_CALENDAR_CARD_DESCRIPTION =
+  "ملف Excel بالتزامات أصحاب العمل ومواعيدها خلال عام 2027، يحدد البنود التي تنطبق على منشأتك حسب عدد العاملين، مع خانات للمسؤول والحالة وتنبيه بالبنود المتأخرة، وجدول بالأرقام المرجعية لعام 2027.";
 const salaryCardStyle: React.CSSProperties = {
   display: "flex",
   flexDirection: "column",
@@ -99,6 +105,12 @@ export default function HrTemplatesPage() {
               <h3 style={{ fontSize: 16, fontWeight: 800, color: "#14213D", margin: 0, lineHeight: 1.6 }}>{SALARY_CARD_TITLE}</h3>
               <p style={{ fontSize: 13.5, color: "#4A5568", lineHeight: 1.8, margin: 0 }}>{SALARY_CARD_DESCRIPTION}</p>
             </Link>
+            <div data-search={listSearchText(HR_CALENDAR_CARD_TITLE, HR_CALENDAR_CARD_DESCRIPTION, "اكسيل تقويم مواعيد")}>
+              <TrackedDownloadLink href="/tools/hr-calendar-2027.xlsx" style={salaryCardStyle}>
+                <h3 style={{ fontSize: 16, fontWeight: 800, color: "#14213D", margin: 0, lineHeight: 1.6 }}>{HR_CALENDAR_CARD_TITLE}</h3>
+                <p style={{ fontSize: 13.5, color: "#4A5568", lineHeight: 1.8, margin: 0 }}>{HR_CALENDAR_CARD_DESCRIPTION}</p>
+              </TrackedDownloadLink>
+            </div>
             {hrTemplates.map((t) => (
               <HrTemplateCard key={t.slug} template={t} searchText={listSearchText(t.title, t.description)} bilingual={!!t.templateEn} />
             ))}
