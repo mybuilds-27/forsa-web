@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { doc, increment, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { grossToNet, netToGross, INS_MAX, INS_MIN } from "@/lib/salaryCalc";
+import { getInsuranceRules, grossToNet, netToGross } from "@/lib/salaryCalc";
 
 // عداد استخدام الحاسبة (tool_usage/salary-calculator): +1 في حقل واحد بس، من غير أي بيانات عن الزائر
 // ولا المبلغ. fire-and-forget: الفشل بيتسجل في console بس، ومبيأثرش على الحاسبة. القواعد بتسمح بزيادة 1 بس.
@@ -24,6 +24,8 @@ type Mode = "grossToNet" | "netToGross";
 const MAX_AMOUNT = 10_000_000;
 const money = new Intl.NumberFormat("ar-EG-u-nu-latn", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const whole = new Intl.NumberFormat("ar-EG-u-nu-latn");
+// سطر "النسب والحدود المستخدمة": أرقام بفاصلة آلاف إنجليزية (3,200)
+const plain = new Intl.NumberFormat("en-US");
 
 // النص اللي الزائر كتبه → نص رقمي: الأرقام العربية (٠-٩) والفارسية (۰-۹) لـ 0-9، والفاصلة العشرية "٫" لـ "."،
 // وشيل فواصل الآلاف ("," و"٬") والمسافات. الخانة نفسها بتعرض المكتوب زي ما هو.
@@ -47,8 +49,15 @@ export default function SalaryCalculator() {
   const insNorm = normalizeNumberText(insText);
   const insNumber = Number(insNorm);
   const override = knowsIns && insNorm !== "" && Number.isFinite(insNumber) && insNumber > 0 ? insNumber : undefined;
-  const result = amountValid ? (mode === "grossToNet" ? grossToNet(amount, override) : netToGross(amount, override)) : null;
-  const clamped = result && override !== undefined && override !== result.insWage ? (override < INS_MIN ? "min" : "max") : null;
+  // نسب وحدود سنة النهارده بتوقيت القاهرة (lib/salaryCalc.ts). كل اللي بيستخدمها بيظهر مع النتيجة بس، والنتيجة
+  // مش بتترسم على السيرفر (محتاجة مبلغ)، فمفيش اختلاف بين HTML الصفحة والمتصفح بعد أول يناير.
+  const rules = getInsuranceRules();
+  const result = amountValid
+    ? mode === "grossToNet"
+      ? grossToNet(amount, override, rules)
+      : netToGross(amount, override, rules)
+    : null;
+  const clamped = result && override !== undefined && override !== result.insWage ? (override < rules.minWage ? "min" : "max") : null;
 
   // مرة واحدة بس لكل تاب في نفس تحميل الصفحة: أي تغيير في المبلغ أو التاب قبل 1.5 ثانية بيلغي التايمر،
   // وبعد ما التاب يتحسب مبيتحسبش تاني حتى لو الزائر غيّر الرقم.
@@ -66,7 +75,7 @@ export default function SalaryCalculator() {
     ? [
         { label: "إجمالي المرتب", value: result.gross, main: mode === "netToGross" },
         { label: "أجر الاشتراك التأميني", value: result.insWage },
-        { label: "حصة العامل في التأمينات (11%)", value: result.employeeIns },
+        { label: `حصة العامل في التأمينات (${rules.employeePercent}%)`, value: result.employeeIns },
         { label: "صندوق أسر الشهداء", value: result.martyrsFund },
         { label: "الضريبة الشهرية", value: result.monthlyTax },
         { label: "صافي المرتب", value: result.net, main: mode === "grossToNet" },
@@ -144,16 +153,20 @@ export default function SalaryCalculator() {
           </dl>
           {result.estimatedIns && (
             <p style={noteStyle}>
-              أجر الاشتراك هنا تقديري (الإجمالي ÷ 1.3 في حدود {whole.format(INS_MIN)} و{whole.format(INS_MAX)} جنيه)، والأدق
+              أجر الاشتراك هنا تقديري (الإجمالي ÷ 1.3 في حدود {whole.format(rules.minWage)} و{whole.format(rules.maxWage)} جنيه)، والأدق
               كتابة الأجر المسجل في التأمينات.
             </p>
           )}
           {clamped && (
             <p style={noteStyle}>
-              تم تطبيق {clamped === "min" ? `الحد الأدنى لأجر الاشتراك (${whole.format(INS_MIN)} جنيه)` : `الحد الأقصى لأجر الاشتراك (${whole.format(INS_MAX)} جنيه)`}{" "}
+              تم تطبيق {clamped === "min" ? `الحد الأدنى لأجر الاشتراك (${whole.format(rules.minWage)} جنيه)` : `الحد الأقصى لأجر الاشتراك (${whole.format(rules.maxWage)} جنيه)`}{" "}
               بدل الأجر المكتوب.
             </p>
           )}
+          <p data-testid="insurance-rules" style={noteStyle}>
+            النسب والحدود المستخدمة: سنة {rules.year} (حصة الموظف {rules.employeePercent}%، أجر الاشتراك من {plain.format(rules.minWage)} إلى{" "}
+            {plain.format(rules.maxWage)} جنيه).
+          </p>
         </div>
       )}
 
