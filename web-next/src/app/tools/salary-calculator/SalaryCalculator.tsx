@@ -170,7 +170,7 @@ export default function SalaryCalculator() {
         </div>
       )}
 
-      <a href="/tools/salary-calculator-2026.xlsx" download onClick={() => trackUsage("excelDownload")} style={downloadStyle}>
+      <a href="/tools/salary-calculator.xlsx" download onClick={() => trackUsage("excelDownload")} style={downloadStyle}>
         تحميل الحاسبة كملف Excel
       </a>
     </div>
