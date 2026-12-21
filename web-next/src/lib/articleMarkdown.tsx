@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import TrackedDownloadLink from "@/components/TrackedDownloadLink";
 
 // Markdown مبسّط لنص المقالات (content/articles) من غير مكتبة خارجية: ## و### عناوين، "- " قايمة
 // نقطية، "1. " قايمة مرقّمة، سطر فاضي يفصل الفقرات، **غامق**، و[نص](رابط). كل حاجة بتتحوّل
@@ -127,6 +128,10 @@ const INLINE_PATTERN = /(!\[[^\]]*\]\([^)]*\)|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\
 
 const inlineLinkStyle: CSSProperties = { color: "#14213D", fontWeight: 700, textDecoration: "underline" };
 
+// لينك لملف Excel في public/tools: <a download> عادي من السيرفر (بيشتغل من غير JS)، والعدّ في file_downloads/{fileId}
+// عند الضغط من TrackedDownloadLink نفسه (نفس fileIdFromHref ونفس العداد اللي في /hr-templates وصفحة حاسبة المرتب).
+const TOOL_FILE_HREF = /^\/tools\/[a-z0-9-]+\.xlsx$/;
+
 function renderInline(text: string): ReactNode[] {
   return text
     .split(INLINE_PATTERN)
@@ -140,6 +145,13 @@ function renderInline(text: string): ReactNode[] {
       const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
       if (link) {
         const [, label, href] = link;
+        if (TOOL_FILE_HREF.test(href)) {
+          return (
+            <TrackedDownloadLink key={i} href={href} style={inlineLinkStyle}>
+              {label}
+            </TrackedDownloadLink>
+          );
+        }
         if (href.startsWith("/")) {
           return (
             <Link key={i} href={href} style={inlineLinkStyle}>

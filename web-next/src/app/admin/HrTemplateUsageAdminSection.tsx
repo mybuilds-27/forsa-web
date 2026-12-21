@@ -22,7 +22,10 @@ type CalcUsage = { grossToNet: number; netToGross: number; excelDownload: number
 type FileRow = { id: string; name: string; count: number };
 
 // ملفات الأدوات اللي مش جوه نموذج (زي كشف المرتبات في صفحة حاسبة المرتب): fileId → اسم ثابت
-const toolFileLabels: [string, string][] = [["payroll-attendance", "كشف المرتبات والحضور"]];
+const toolFileLabels: [string, string][] = [
+  ["payroll-attendance", "كشف المرتبات والحضور"],
+  ["hr-calendar-2027", "تقويم التزامات الموارد البشرية 2027"],
+];
 
 // fileId → label لكل ملف في extraDownloads في كل النماذج، وملفات الأدوات اللي فوق
 const extraDownloadLabels = new Map([

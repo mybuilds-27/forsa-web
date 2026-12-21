@@ -1,7 +1,8 @@
 // اختبار الجداول في نص المقالات (src/lib/articleMarkdown.tsx): بيرندر ArticleBody الحقيقي لـHTML ويقارن. من غير شبكة.
 //
 // التشغيل (محتاج web-next/node_modules): node --test web-next/scripts/test-article-tables.mjs
-// الملف tsx فبيتحوّل بمكتبة typescript المتسطّبة، وnext/image وnext/link بيتبدّلوا بـ<img> و<a>.
+// الملف tsx فبيتحوّل بمكتبة typescript المتسطّبة، وnext/image وnext/link بيتبدّلوا بـ<img> و<a>، وTrackedDownloadLink
+// (client component فيه firebase) بـ<a download> بنفس الـhref (العدّ نفسه بيتم في المتصفح ومش بيتختبر هنا).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -16,7 +17,11 @@ const source = readFileSync(new URL("../src/lib/articleMarkdown.tsx", import.met
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
 });
-const stubs = { "next/image": (p) => createElement("img", { src: p.src, alt: p.alt }), "next/link": (p) => createElement("a", p) };
+const stubs = {
+  "next/image": (p) => createElement("img", { src: p.src, alt: p.alt }),
+  "next/link": (p) => createElement("a", p),
+  "@/components/TrackedDownloadLink": (p) => createElement("a", { href: p.href, download: "", style: p.style }, p.children),
+};
 const mod = { exports: {} };
 new Function("require", "exports", "module", outputText)((id) => stubs[id] ?? require(id), mod.exports, mod);
 
@@ -70,4 +75,11 @@ test("two tables, escaped pipe, empty cell", () => {
   const one = table(th("أ") + th("ب"), "<tr><td>س | ص</td><td></td></tr>");
   const md = "| أ | ب |\n|---|---|\n| س \\| ص | |";
   assert.equal(html(`${md}\n\n${md}`), `<div>${one}${one}</div>`);
+});
+
+test("Excel links under /tools are download links; other links unchanged", () => {
+  assert.equal(html("[التقويم](/tools/hr-calendar-2027.xlsx)"), `<div><p><a href="/tools/hr-calendar-2027.xlsx" download="">التقويم</a></p></div>`);
+  assert.equal(html("[الحاسبة](/tools/salary-calculator)"), `<div><p><a href="/tools/salary-calculator">الحاسبة</a></p></div>`);
+  assert.equal(html("[ملف](/tools/sub/x.xlsx)"), `<div><p><a href="/tools/sub/x.xlsx">ملف</a></p></div>`);
+  assert.equal(html("[ملف](/tools/Payroll.xlsx)"), `<div><p><a href="/tools/Payroll.xlsx">ملف</a></p></div>`);
 });
