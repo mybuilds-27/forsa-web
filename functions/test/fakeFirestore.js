@@ -1,6 +1,6 @@
 // Firestore وهمي في الذاكرة للاختبارات بس (من غير emulator ولا أي بيانات حقيقية). بيدعم اللي submitJobPost.js
 // وcompanyAdmin.js بيستخدموه: doc/collection/get/getAll، where (== و>=) مع count() وget() وlimit()، وrunTransaction
-// (get/create/set/delete) بتحقق تفاؤلي، وdoc.update/delete وdb.batch() (update/set/delete) لدوال الحظر. DELETE_FIELD بيمثّل
+// (get/create/set/update/delete) بتحقق تفاؤلي، وdoc.update/delete وdb.batch() (update/set/delete) لدوال الحظر. DELETE_FIELD بيمثّل
 // FieldValue.delete() (الحقل بيتشال في update). كل مستند اتقرا
 // جوه الـtransaction (حتى لو مش موجود) بيتسجل برقم نسخته، ولو اتغيّر قبل الـcommit الـtransaction بتتعاد (زي
 // Firestore الحقيقي: محاولتين متزامنتين على نفس العداد عمرهم ما يكتبوا نفس القيمة).
@@ -138,6 +138,10 @@ class Transaction {
     this._writes.push({ type: "set", path: ref.path, data });
     return this;
   }
+  update(ref, data) {
+    this._writes.push({ type: "update", path: ref.path, data });
+    return this;
+  }
   delete(ref) {
     this._writes.push({ type: "delete", path: ref.path, data: undefined });
     return this;
@@ -206,7 +210,7 @@ class FakeFirestore {
           throw err;
         }
       }
-      tx._writes.forEach((w) => this._write(w.path, w.data));
+      tx._writes.forEach((w) => (w.type === "update" ? this._update(w.path, w.data) : this._write(w.path, w.data)));
       return result;
     }
     throw new Error("fake: transaction اتعادت 5 مرات");

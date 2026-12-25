@@ -11,6 +11,7 @@ const { getStorage } = require("firebase-admin/storage");
 const { getMessaging } = require("firebase-admin/messaging");
 const { runArticlePush, isDeadTokenError } = require("./articlePush");
 const { createSubmitJobPost, postIndexNow } = require("./submitJobPost");
+const { createRenewJobPost } = require("./renewJobPost");
 const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmin");
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 
@@ -3228,6 +3229,16 @@ const submitJobPostHandler = createSubmitJobPost({
   pingIndexNow: postIndexNow,
 });
 exports.submitJobPost = onCall(async (request) => submitJobPostHandler(request));
+
+// تجديد وظيفة منتهية أو باقي على انتهائها 3 أيام أو أقل. بيتحسب وظيفة في نفس العداد الشهري، والحد هنا مطبّق فعليًا
+// (مش وضع ظل). المنطق كله في renewJobPost.js.
+const renewJobPostHandler = createRenewJobPost({
+  getDb: () => getFirestore(),
+  startOfCairoMonth,
+  adminEmails: ADMIN_EMAILS,
+  logger,
+});
+exports.renewJobPost = onCall(async (request) => renewJobPostHandler(request));
 
 // أدوات الأدمن للشركات (المرحلة 2، الخطوة 3): ربط/فك ربط حسابات كشركة واحدة، الوكالة، الحد الشهري المخصص، والعرض.
 // المنطق كله في companyAdmin.js؛ نفس فحص الأدمن (assertAdminCaller) ونفس guardedAdminAction ونفس timeout الـcallables

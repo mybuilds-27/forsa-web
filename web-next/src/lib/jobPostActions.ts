@@ -1,6 +1,7 @@
 import { collection, doc, getDocs, query, updateDoc, where, writeBatch } from "firebase/firestore";
 import * as XLSX from "xlsx";
-import { db } from "@/lib/firebase";
+import { httpsCallable } from "firebase/functions";
+import { db, functions } from "@/lib/firebase";
 import { jobContactRef } from "@/lib/jobContact";
 import type { ScreeningQuestion } from "@/components/ScreeningQuestionsModal";
 import { fetchApplicantLiveProfile, mergeApplicantDisplay, type ApplicantDisplay } from "@/lib/applicantLiveProfile";
@@ -22,6 +23,24 @@ export async function toggleJobActive(postId: string, makeActive: boolean): Prom
     doc(db, "job_posts", postId),
     makeActive ? { isActive: true } : { isActive: false, featured: false, featuredByAdmin: false }
   );
+}
+
+// نفس RENEW_WINDOW_DAYS في functions/renewJobPost.js (السيرفر هو اللي بيقرر، وده للعرض بس)
+const RENEW_WINDOW_DAYS = 3;
+
+// "expired" = عدّى expiresAt، و"near" = باقي عليه 3 أيام أو أقل، وnull = مش وقت التجديد (أو من غير تاريخ انتهاء)
+export function jobRenewState(expiresAt: { toMillis(): number } | null | undefined, now: number = Date.now()): "expired" | "near" | null {
+  if (!expiresAt?.toMillis) return null;
+  const left = expiresAt.toMillis() - now;
+  if (left < 0) return "expired";
+  return left <= RENEW_WINDOW_DAYS * 86400000 ? "near" : null;
+}
+
+// التجديد من السيرفر بس (renewJobPost): بيتحسب وظيفة من الحد الشهري، وقواعد Firestore بتمنع صاحب الوظيفة من تغيير
+// expiresAt من المتصفح. بيرجّع تاريخ الانتهاء الجديد بالميلي ثانية.
+export async function renewJobPost(postId: string): Promise<number> {
+  const call = httpsCallable<{ jobId: string }, { jobId: string; expiresAtMillis: number }>(functions, "renewJobPost", { timeout: 30_000 });
+  return (await call({ jobId: postId })).data.expiresAtMillis;
 }
 
 // تمييز/إلغاء تمييز وظيفة يدويًا من لوحة الأدمن، بغض النظر عن باقة صاحب العمل. featuredByAdmin

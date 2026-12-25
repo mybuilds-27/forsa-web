@@ -17,7 +17,9 @@ import EmployerOnboardingForm from "./EmployerOnboardingForm";
 import UpgradeModal, { PremiumFeaturesList } from "./UpgradeModal";
 import EmployerReferralSection from "./EmployerReferralSection";
 import CompanyVisibilitySection from "./CompanyVisibilitySection";
-import { toggleJobActive, deleteJobPost, fetchApplicants, exportApplicantsExcel } from "@/lib/jobPostActions";
+import { toggleJobActive, deleteJobPost, fetchApplicants, exportApplicantsExcel, jobRenewState, renewJobPost } from "@/lib/jobPostActions";
+import { friendlyErrorMessage } from "@/lib/errorMessages";
+import { logClientError } from "@/lib/errorLog";
 import { calculateMatchPercent } from "@/lib/applicantMatch";
 import {
   fetchInvitationStats,
@@ -241,6 +243,9 @@ export default function CompanyTab({ companyData, onCompanyUpdated, onEditPost }
   const detailContactValue =
     (detailPost && detailPrivateContact?.jobId === detailPost.id ? detailPrivateContact.value : "") || detailPost?.contactValue || "";
   const [fbPostJob, setFbPostJob] = useState<JobPost | null>(null);
+  const [renewingId, setRenewingId] = useState<string | null>(null);
+  // نتيجة آخر تجديد، بتظهر على كارت الوظيفة نفسها
+  const [renewNotice, setRenewNotice] = useState<{ postId: string; ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
     if (!detailPost || !isContactJob(detailPost)) return;
@@ -387,6 +392,28 @@ export default function CompanyTab({ companyData, onCompanyUpdated, onEditPost }
 
   async function toggleActive(postId: string, makeActive: boolean) {
     await toggleJobActive(postId, makeActive);
+    loadMyJobPosts();
+  }
+
+  async function handleRenew(postId: string) {
+    setRenewingId(postId);
+    setRenewNotice(null);
+    try {
+      const expiresAtMillis = await renewJobPost(postId);
+      const date = new Date(expiresAtMillis).toLocaleDateString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "long", year: "numeric" });
+      setRenewNotice({ postId, ok: true, text: `تم تجديد الوظيفة حتى ${date}` });
+    } catch (err) {
+      // رفض من السيرفر بييجي برسالة عربية جاهزة (functions/renewJobPost.js)؛ غير كده مشكلة شبكة أو خطأ غير متوقع
+      const serverMessage = err instanceof Error && /[\u0600-\u06FF]/.test(err.message) ? err.message : "";
+      if (!serverMessage) {
+        console.error("Job renew failed", err);
+        logClientError("job_post_renew", err);
+      }
+      setRenewNotice({ postId, ok: false, text: serverMessage || friendlyErrorMessage(err, "employer") });
+    } finally {
+      setRenewingId(null);
+    }
+    // حتى بعد الخطأ: لو الرد بس اللي ضاع، التجديد بيكون اتسجّل فعلًا والقايمة بتعرض التاريخ الجديد
     loadMyJobPosts();
   }
 
@@ -634,6 +661,7 @@ export default function CompanyTab({ companyData, onCompanyUpdated, onEditPost }
           const views = viewCounts[p.id];
           const daysLeft = p.expiresAt ? Math.ceil((p.expiresAt.toMillis() - Date.now()) / 86400000) : null;
           const isPaused = p.isActive === false;
+          const renewState = jobRenewState(p.expiresAt);
           const isContactMethod = p.receiveMethod === "contact";
           // عدد اللي شافوا وسيلة التواصل (job_contact_views) — بس لو اتحمّل بنجاح وأكبر من صفر،
           // وإلا (لسه بيحمّل / فشل / صفر) بيفضل النص العام (contactApplyText) بدل رقم مضلل.
@@ -723,14 +751,42 @@ export default function CompanyTab({ companyData, onCompanyUpdated, onEditPost }
                   </div>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <button onClick={() => onEditPost(p.id, p)} style={toolBtnStyle}>تعديل</button>
-                    <button onClick={() => toggleActive(p.id, isPaused)} style={toolBtnStyle}>
-                      {isPaused ? "تفعيل" : "إيقاف"}
-                    </button>
+                    {renewState && (
+                      <button
+                        onClick={() => handleRenew(p.id)}
+                        disabled={renewingId !== null}
+                        style={{ ...primaryActionStyle, padding: "7px 12px", fontSize: 13, opacity: renewingId ? 0.6 : 1 }}
+                      >
+                        {renewingId === p.id ? "جارٍ التجديد..." : "تجديد الوظيفة"}
+                      </button>
+                    )}
+                    {/* الوظيفة المنتهية مبترجعش بالتفعيل (تاريخ انتهائها عدّى)، بالتجديد بس */}
+                    {renewState !== "expired" && (
+                      <button onClick={() => toggleActive(p.id, isPaused)} style={toolBtnStyle}>
+                        {isPaused ? "تفعيل" : "إيقاف"}
+                      </button>
+                    )}
                     <ShareButton jobId={p.id} title={p.title} />
                     <button onClick={() => setFbPostJob(p)} style={toolBtnStyle}>نسخ نص فيسبوك</button>
                     <button onClick={() => handleDelete(p.id)} style={dangerToolBtnStyle}>حذف</button>
                   </div>
                 </div>
+                {renewNotice?.postId === p.id && (
+                  <div
+                    role={renewNotice.ok ? "status" : "alert"}
+                    style={{
+                      marginTop: 12,
+                      padding: "8px 12px",
+                      borderRadius: 8,
+                      fontSize: 13.5,
+                      lineHeight: 1.7,
+                      background: renewNotice.ok ? "rgba(47,111,78,0.12)" : "rgba(176,58,20,0.10)",
+                      color: renewNotice.ok ? "#2F6F4E" : "#B03A14",
+                    }}
+                  >
+                    {renewNotice.text}
+                  </div>
+                )}
               </div>
 
               {openApplicantsFor === p.id && (
