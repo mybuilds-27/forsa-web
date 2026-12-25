@@ -12,6 +12,7 @@ const { getMessaging } = require("firebase-admin/messaging");
 const { runArticlePush, isDeadTokenError } = require("./articlePush");
 const { createSubmitJobPost, postIndexNow } = require("./submitJobPost");
 const { createRenewJobPost } = require("./renewJobPost");
+const { createEmployerJobExpiryReminders } = require("./jobExpiryReminders");
 const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmin");
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 
@@ -2119,6 +2120,8 @@ exports.signupCompletionReminders = onSchedule(
 // أقصى عدد إيميلات في التشغيل الواحد. 0 مؤقتًا لنفس سبب SIGNUP_REMINDERS_MAX_PER_RUN (حصة Resend): الدالة
 // بتسجّل كام صاحب عمل مؤهل وسبب التوقف من غير إرسال ومن غير ما تعلّم firstJobReminderSent.
 const FIRST_JOB_REMINDERS_MAX_PER_RUN = 0;
+// تنبيه انتهاء الوظايف (employerJobExpiryReminders، مرة في اليوم): أقصى عدد إيميلات في التشغيل، من نفس الحصة المشتركة
+const JOB_EXPIRY_REMINDERS_MAX_PER_RUN = 5;
 
 exports.firstJobPostReminders = onSchedule(
   { schedule: "0 11 * * *", timeZone: "Africa/Cairo", secrets: [RESEND_API_KEY] },
@@ -2202,6 +2205,25 @@ exports.firstJobPostReminders = onSchedule(
     logger.info(
       `firstJobPostReminders: اتبعت ${sentCount} إيميل تذكير من أصل ${candidates.length} صاحب عمل مؤهل، اتخطّى ${skippedFakeEmail} (إيميل وهمي)${cappedEligible ? `، ${cappedEligible} مؤهل باقي ما اتبعتلوش (سبب التوقف: cap ${FIRST_JOB_REMINDERS_MAX_PER_RUN})` : ""}${quotaStopped ? "، واتوقف بسبب حصة الإيميلات" : ""}`
     );
+  }
+);
+
+// تنبيه صاحب العمل بالوظايف اللي بتنتهي خلال 48 ساعة: إشعار + push لكل وظيفة، وإيميل واحد لكل صاحب عمل. المنطق كله في
+// jobExpiryReminders.js. 07:30 قبل ملخص المرشحين (08:00) عشان ياخد مكانه من حصة الإيميلات اليومية المشتركة.
+const runEmployerJobExpiryReminders = createEmployerJobExpiryReminders({
+  getDb: () => getFirestore(),
+  sendEmail: sendViaResend,
+  sendPush: sendPushToUser,
+  isDeliverableEmail,
+  buildEmailHeader,
+  escapeHtml,
+  maxEmails: JOB_EXPIRY_REMINDERS_MAX_PER_RUN,
+  logger,
+});
+exports.employerJobExpiryReminders = onSchedule(
+  { schedule: "30 7 * * *", timeZone: "Africa/Cairo", secrets: [RESEND_API_KEY], timeoutSeconds: 300 },
+  async () => {
+    await runEmployerJobExpiryReminders();
   }
 );
 

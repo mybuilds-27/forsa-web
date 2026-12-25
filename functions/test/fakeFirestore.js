@@ -1,5 +1,5 @@
 // Firestore وهمي في الذاكرة للاختبارات بس (من غير emulator ولا أي بيانات حقيقية). بيدعم اللي submitJobPost.js
-// وcompanyAdmin.js بيستخدموه: doc/collection/get/getAll، where (== و>=) مع count() وget() وlimit()، وrunTransaction
+// وcompanyAdmin.js بيستخدموه: doc/collection/get/getAll، where (== و>= و> و<=) مع count() وget() وlimit()، وrunTransaction
 // (get/create/set/update/delete) بتحقق تفاؤلي، وdoc.update/delete وdb.batch() (update/set/delete) لدوال الحظر. DELETE_FIELD بيمثّل
 // FieldValue.delete() (الحقل بيتشال في update). كل مستند اتقرا
 // جوه الـtransaction (حتى لو مش موجود) بيتسجل برقم نسخته، ولو اتغيّر قبل الـcommit الـtransaction بتتعاد (زي
@@ -95,6 +95,8 @@ class Query {
         if (v === undefined || v === null) return false;
         if (op === "==") return cmp(v, value) === 0;
         if (op === ">=") return cmp(v, value) >= 0;
+        if (op === ">") return cmp(v, value) > 0;
+        if (op === "<=") return cmp(v, value) <= 0;
         throw new Error(`fake: op ${op} مش مدعوم`);
       });
       if (ok) out.push(p);
@@ -113,7 +115,8 @@ class Query {
 }
 
 class CollectionRef extends Query {
-  doc(id) {
+  // من غير id = id تلقائي، زي Admin SDK
+  doc(id = `auto${++this._db._autoId}`) {
     return new DocRef(this._db, `${this.path}/${id}`);
   }
 }
@@ -151,6 +154,7 @@ class Transaction {
 class FakeFirestore {
   constructor() {
     this._docs = new Map();
+    this._autoId = 0;
     this.transactionAttempts = 0;
     this.batchCommits = 0;
   }
