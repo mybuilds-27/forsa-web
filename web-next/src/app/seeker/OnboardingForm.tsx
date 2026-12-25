@@ -9,6 +9,7 @@ import ExperienceTab from "./profile-tabs/ExperienceTab";
 import SkillsAndCVTab from "./profile-tabs/SkillsAndCVTab";
 import AdditionalDetailsTab from "./profile-tabs/AdditionalDetailsTab";
 import PrivacyTab from "./profile-tabs/PrivacyTab";
+import EnglishCvSection from "./EnglishCvSection";
 
 type Props = {
   initialData?: any;
@@ -41,6 +42,9 @@ export default function OnboardingForm({ initialData, onSaved, onDone, autoFocus
   const [data, setData] = useState<any>(initialData || {});
   const [activeTab, setActiveTab] = useState<TabKey>("personal");
   const [scrollTarget, setScrollTarget] = useState<ScrollTarget | null>(null);
+  // القسم الإنجليزي وتاب الخبرات بيكتبوا نفس الـarray (workExperience)، فمفيش غير فورم واحد مفتوح في نفس الوقت: فتح القسم
+  // بيقفل التاب الحالي، واختيار أي تاب بيقفل القسم.
+  const [englishOpen, setEnglishOpen] = useState(false);
   // مفيش initialData يعني ده أول مرة البروفايل بيتعمل فيها — أي تاب يتحفظ الأول بيحتاج
   // يحطّ consentToShare:true افتراضيًا. initialData ثابتة طول عمر الفورم لأن أول ما تاب
   // يتحفظ، loadProfile بيقفل الفورم ده تمامًا (يتستبدل بـProfileTab)، فمفيش خطر إعادة استخدام
@@ -66,6 +70,7 @@ export default function OnboardingForm({ initialData, onSaved, onDone, autoFocus
 
   function jumpToField(field: MissingProfileField) {
     clickNonceRef.current += 1;
+    setEnglishOpen(false);
     setActiveTab(field.tab);
     setScrollTarget({ key: field.key, nonce: clickNonceRef.current });
   }
@@ -80,7 +85,12 @@ export default function OnboardingForm({ initialData, onSaved, onDone, autoFocus
   if (autoFocusNonce && autoFocusNonce !== seenAutoFocusNonce) {
     setSeenAutoFocusNonce(autoFocusNonce);
     const first = missingFields[0];
-    if (first) {
+    // من تنبيه السيرة الإنجليزي في CvPrintCard.tsx
+    const wantsEnglish = autoFocusNonce.startsWith("english");
+    setEnglishOpen(wantsEnglish);
+    if (wantsEnglish) {
+      setScrollTarget({ key: "englishCv", nonce: autoFocusNonce });
+    } else if (first) {
       setActiveTab(first.tab);
       setScrollTarget({ key: first.key, nonce: autoFocusNonce });
     }
@@ -161,14 +171,14 @@ export default function OnboardingForm({ initialData, onSaved, onDone, autoFocus
             <button
               key={t.key}
               type="button"
-              onClick={() => { setActiveTab(t.key); setScrollTarget(null); }}
+              onClick={() => { setEnglishOpen(false); setActiveTab(t.key); setScrollTarget(null); }}
               style={{
                 textAlign: "right",
                 padding: "10px 14px",
                 borderRadius: 8,
                 border: "1px solid #14213D22",
-                background: activeTab === t.key ? "#14213D" : "#fff",
-                color: activeTab === t.key ? "#fff" : "#14213D",
+                background: activeTab === t.key && !englishOpen ? "#14213D" : "#fff",
+                color: activeTab === t.key && !englishOpen ? "#fff" : "#14213D",
                 fontWeight: 600,
                 fontSize: 14,
                 cursor: "pointer",
@@ -179,7 +189,7 @@ export default function OnboardingForm({ initialData, onSaved, onDone, autoFocus
           ))}
         </nav>
 
-        <div style={{ flex: "3 1 400px", minWidth: 280, border: "1px solid #14213D22", borderRadius: 10, padding: 20 }}>
+        {!englishOpen && <div style={{ flex: "3 1 400px", minWidth: 280, border: "1px solid #14213D22", borderRadius: 10, padding: 20 }}>
           {activeTab === "personal" && (
             <PersonalInfoTab initialData={data} onSaved={handleTabSaved} isNewProfile={isNewProfile} missingKeys={missingKeys} scrollTarget={scrollTarget} />
           )}
@@ -194,8 +204,16 @@ export default function OnboardingForm({ initialData, onSaved, onDone, autoFocus
           )}
           {activeTab === "additional" && <AdditionalDetailsTab initialData={data} onSaved={handleTabSaved} isNewProfile={isNewProfile} />}
           {activeTab === "privacy" && <PrivacyTab initialData={data} onSaved={handleTabSaved} />}
-        </div>
+        </div>}
       </div>
+
+      <EnglishCvSection
+        data={data}
+        open={englishOpen}
+        onToggle={() => setEnglishOpen(!englishOpen)}
+        onSaved={handleTabSaved}
+        scrollTarget={scrollTarget}
+      />
     </div>
   );
 }
