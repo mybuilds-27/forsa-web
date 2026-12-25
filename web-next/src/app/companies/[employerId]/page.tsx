@@ -5,6 +5,7 @@ import { db } from "@/lib/firebase";
 import JobListItem from "@/app/jobs/JobListItem";
 import CompanyLogo from "@/components/CompanyLogo";
 import { isPublicCompanyJob } from "@/lib/companyVisibility";
+import { getLinkedAccounts, getRepresentativeId } from "@/lib/companiesQuery";
 import { toJobCardData } from "@/lib/jobCardData";
 import { NOINDEX_FOLLOW, pageSeo } from "@/lib/seoMetadata";
 
@@ -18,7 +19,9 @@ const getCompany = cache(async (employerId: string): Promise<any> => {
 // نفس شرط ظهور الشركة في /companies والرئيسية (isPublicCompanyJob في lib/companyVisibility.ts): وظيفة نشطة
 // غير منتهية وفيها showCompanyName == true. الصفحة بتتفتح بس لو القايمة دي مش فاضية — غير كده
 // الشركة يا إما مخفية الاسم يا إما معندهاش وظايف معلنة، فمينفعش اسمها ونبذتها يبانوا لأي حد معاه الرابط.
-const getCompanyJobs = cache(async (employerId: string) => {
+// حساب من غير وظايف معلنة صفحته 404 حتى لو مرتبط بشركة ليها وظايف (اسمه مخفي). والحساب اللي كارت الشركة المرتبطة بيفتح
+// صفحته (getRepresentativeId) بيعرض الوظايف المعلنة لكل حساباتها (نفس عدد الكارت)؛ أي عضو تاني بيعرض وظايفه هو بس.
+async function getAccountJobs(employerId: string) {
   const q = query(
     collection(db, "job_posts"),
     where("employerId", "==", employerId),
@@ -27,12 +30,25 @@ const getCompanyJobs = cache(async (employerId: string) => {
   );
   const snap = await getDocs(q);
   const now = Date.now();
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() } as any))
-    .filter((p) => isPublicCompanyJob(p, now))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() } as any)).filter((p) => isPublicCompanyJob(p, now));
+}
+
+async function getAccountOrCompanyJobs(employerId: string) {
+  const [own, { companyKey, accountIds }] = await Promise.all([getAccountJobs(employerId), getLinkedAccounts(employerId)]);
+  if (own.length === 0 || accountIds.length === 1) return own;
+  const accounts = await Promise.all(
+    accountIds.map(async (id) => ({ employerId: id, jobs: id === employerId ? own : await getAccountJobs(id) }))
+  );
+  const visible = accounts.filter((a) => a.jobs.length > 0).map((a) => ({ employerId: a.employerId, count: a.jobs.length }));
+  if ((await getRepresentativeId(companyKey, visible)) !== employerId) return own;
+  return accounts.flatMap((a) => a.jobs);
+}
+
+const getCompanyJobs = cache(async (employerId: string) =>
+  (await getAccountOrCompanyJobs(employerId))
     .sort((a, b) => Number(!!b.featured) - Number(!!a.featured))
-    .map(toJobCardData);
-});
+    .map(toJobCardData)
+);
 
 async function getPublicCompany(employerId: string) {
   const [company, jobs] = await Promise.all([getCompany(employerId), getCompanyJobs(employerId)]);

@@ -745,7 +745,7 @@ function EmployerCard({
         <div style={{ marginTop: 8, fontSize: 12.5, fontWeight: 700, color: "#B03A14" }}>{COMPANY_BANNED_NOTE}</div>
       )}
 
-      {companyOpen && <CompanyDetailsPanel uid={row.id} initial={company ?? undefined} onEvent={onCompanyEvent} />}
+      {companyOpen && <CompanyDetailsPanel uid={row.id} initial={company ?? undefined} onEvent={onCompanyEvent} allowLink />}
 
       {message && (
         <div

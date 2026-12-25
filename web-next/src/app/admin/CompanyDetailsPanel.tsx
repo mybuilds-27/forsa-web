@@ -5,10 +5,13 @@ import {
   MAX_MONTHLY_JOBS_OVERRIDE,
   adminActionErrorMessage,
   adminGetCompany,
+  adminLinkEmployers,
+  adminListCompanies,
   adminSetCompanyAgency,
   adminSetCompanyBanned,
   adminSetCompanyLimit,
   adminUnlinkEmployer,
+  type CompaniesListResult,
   type CompanySummary,
   type UnlinkEmployerResult,
 } from "@/lib/adminEmployers";
@@ -17,6 +20,7 @@ import { toolBtnStyle, dangerToolBtnStyle } from "@/lib/jobCardStyles";
 // تفاصيل الشركة (حد الوظائف الشهري، المرحلة 2) وإجراءاتها: وكالة، حد مخصص، حظر الشركة، فك ربط حساب.
 // بيستخدمه كارت صاحب العمل (EmployersAdminTab.tsx، بعد الضغط على «تفاصيل الشركة») وتاب «الشركات المرتبطة».
 // uid = أي حساب في الشركة؛ لو initial مش موجود بيتجاب بـadminGetCompany عند أول عرض بس (مش لكل كارت مع تحميل الصفحة).
+// allowLink (كارت صاحب العمل بس): حساب مش مرتبط بيظهرله «ربط بشركة موجودة». قايمة الشركات بتتجاب عند الضغط بس.
 // مفيش تليفونات ولا إيميلات — الدوال نفسها مش بترجّعها.
 
 export type CompanyActionEvent =
@@ -48,16 +52,20 @@ export default function CompanyDetailsPanel({
   uid,
   initial,
   onEvent,
+  allowLink = false,
 }: {
   uid: string;
   initial?: CompanySummary;
   onEvent?: (event: CompanyActionEvent) => void;
+  allowLink?: boolean;
 }) {
   const [summary, setSummary] = useState<CompanySummary | null>(initial ?? null);
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [limitInput, setLimitInput] = useState(initial?.monthlyJobsOverride != null ? String(initial.monthlyJobsOverride) : "");
+  const [linkTargets, setLinkTargets] = useState<CompaniesListResult | null>(null);
+  const [linkKey, setLinkKey] = useState("");
 
   // الـstate بيتغيّر جوه الـpromise بس (مش متزامن جوه الـeffect)
   function fetchSummary() {
@@ -200,6 +208,46 @@ export default function CompanyDetailsPanel({
     });
   }
 
+  // companyKey غير الحساب نفسه = مرتبط (حتى لو باقي الحسابات اتمسحت)
+  const canLink = allowLink && solo && s.companyKey === uid;
+  const linkOptions = (linkTargets?.companies ?? []).filter((c) => c.companyKey !== s.companyKey);
+
+  async function openLink() {
+    if (busy !== null) return;
+    setBusy("link-list");
+    setMessage(null);
+    try {
+      setLinkTargets(await adminListCompanies());
+      setLinkKey("");
+    } catch (err) {
+      console.error("adminListCompanies failed", err);
+      setMessage({ ok: false, text: adminActionErrorMessage(err) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  function linkToCompany() {
+    const target = linkOptions.find((c) => c.companyKey === linkKey);
+    if (!target) return;
+    const targetName = companyPrimaryName(target);
+    const confirmed = window.confirm(
+      `هل تريد ربط حساب "${primaryName}" بشركة "${targetName}" (${target.memberCount} حساب)؟ سيشترك الحساب معها في حد وظائف شهري واحد، وستظهر الشركة للزوار مرة واحدة.` +
+        (target.banned ? " هذه الشركة محظورة، وسيتم حظر الحساب معها." : "")
+    );
+    if (!confirmed) return;
+    void runAction("link", async () => {
+      const res = await adminLinkEmployers(target.companyKey, [uid]);
+      applySummary(res);
+      setLinkTargets(null);
+      onEvent?.({ kind: res.membersBanned > 0 ? "ban" : "summary", summary: res });
+      return (
+        `تم ربط الحساب بشركة "${targetName}" (${res.memberCount} حساب).` +
+        (res.membersBanned > 0 ? ` الشركة محظورة، فتم حظر ${res.membersBanned} حساب معها.` : "")
+      );
+    });
+  }
+
   const primaryHasOthers = s.memberCount > 1;
 
   return (
@@ -275,6 +323,47 @@ export default function CompanyDetailsPanel({
           </button>
         )}
       </div>
+      {canLink && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
+          {!linkTargets ? (
+            <button type="button" disabled={disabled} onClick={() => void openLink()} style={toolBtnStyle}>
+              {busy === "link-list" ? "جارٍ تحميل الشركات..." : "ربط بشركة موجودة"}
+            </button>
+          ) : (
+            <>
+              {linkOptions.length === 0 ? (
+                <span style={{ fontSize: 13, color: "#4A5568" }}>لا توجد شركات أخرى للربط بها.</span>
+              ) : (
+                <>
+                  <select
+                    value={linkKey}
+                    onChange={(e) => setLinkKey(e.target.value)}
+                    disabled={disabled}
+                    aria-label="الشركة المراد الربط بها"
+                    style={{ padding: "7px 8px", border: "1px solid #14213D33", borderRadius: 8, fontSize: 13, maxWidth: "100%" }}
+                  >
+                    <option value="">اختر الشركة</option>
+                    {linkOptions.map((c) => (
+                      <option key={c.companyKey} value={c.companyKey}>
+                        {companyPrimaryName(c)} ({c.memberCount} حساب){c.banned ? " - محظورة" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" disabled={disabled || !linkKey} onClick={linkToCompany} style={{ ...toolBtnStyle, ...(linkKey ? {} : { opacity: 0.5 }) }}>
+                    {busy === "link" ? "جارٍ الربط..." : "تأكيد الربط"}
+                  </button>
+                </>
+              )}
+              <button type="button" disabled={disabled} onClick={() => setLinkTargets(null)} style={toolBtnStyle}>
+                إلغاء
+              </button>
+              {linkTargets.truncated && (
+                <span style={{ fontSize: 12, color: "#4A5568" }}>يتم عرض أول {linkTargets.companies.length} شركة فقط.</span>
+              )}
+            </>
+          )}
+        </div>
+      )}
       {!parsedLimit.ok && (
         <div style={{ fontSize: 12, color: "#B03A14", marginTop: 6 }}>
           الحد المخصص يجب أن يكون رقمًا صحيحًا من 0 إلى {MAX_MONTHLY_JOBS_OVERRIDE}، أو فارغًا للعودة إلى الحد الافتراضي.

@@ -230,6 +230,10 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == request.resource.data.employerId;
       allow update, delete: if false;
     }
+    match /company_public/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /stats/keyword_usage {
       allow read: if true;
       allow write: if false;

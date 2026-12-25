@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CompaniesPage() {
   // بدل getCompanies (بتجيب لوجو كل شركة دفعة واحدة)، هنا بنجيب القايمة الأساسية بس
-  // (استعلام job_posts واحد، من غير أي قراءات إضافية) — قراءات اللوجو بتتأجل للدفعة
+  // (استعلام job_posts والحسابات المرتبطة، من غير قراءة لكل شركة) — قراءات اللوجو بتتأجل للدفعة
   // المعروضة فعليًا بس عن طريق CompaniesGrid (client component)، عشان الصفحة تفضل خفيفة
   // حتى لو عدد الشركات بقى مئات.
   const companies = await getCompaniesWithoutLogos();

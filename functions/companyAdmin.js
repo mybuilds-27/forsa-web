@@ -14,6 +14,9 @@
 //   وفك ربط حساب من الـbannedByCompany بيسيبه محظور (لوحده) ويشيله من القايمة.
 // - قواعد Firestore (isBannedEmployer) بتقرا employers/{uid}.banned بس، فحظر الشركة لازم يوصل لكل حساب عشان العميل
 //   ميقدرش ينشر من حساب تاني في نفس الشركة.
+// - company_public/{uid} = { companyKey } بس: نسخة عامة (قراءة للكل، والكتابة من السيرفر بس) من الربط، عشان الرئيسية
+//   و/companies يعرضوا الشركة مرة واحدة (web-next/src/lib/companiesQuery.ts). بتتكتب مع الربط لكل أعضاء الشركة، وبتتمسح
+//   مع فك الربط ومسح الحساب. الشركات المرتبطة قبل كده: scripts/backfill-company-public.js.
 // - القراءات بترجع أسماء وباقات وأعداد بس، أبدًا أرقام تليفون أو إيميلات.
 const { HttpsError } = require("firebase-functions/v2/https");
 const { FieldValue, Timestamp } = require("firebase-admin/firestore");
@@ -63,6 +66,7 @@ function createCompanyAdmin({
 }) {
   const companyRef = (db, key) => db.collection("companies").doc(key);
   const linkRef = (db, uid) => db.collection("employer_company").doc(uid);
+  const publicRef = (db, uid) => db.collection("company_public").doc(uid);
   const usageRef = (db, key, month) => companyRef(db, key).collection("job_usage").doc(month);
 
   async function requireEmployers(db, uids) {
@@ -259,6 +263,8 @@ function createCompanyAdmin({
       linkSnaps.forEach((s, i) => {
         if (!s.exists) tx.set(linkRef(db, accounts[i]), { companyKey: primaryUid, linkedAt: serverTimestamp(), linkedBy: adminUid });
       });
+      // كل الأعضاء، مش الجداد بس: شركة اتربطت قبل company_public بتكمل مع أول ربط جديد
+      members.forEach((m) => tx.set(publicRef(db, m), { companyKey: primaryUid }));
       const stored = usageSnap.exists ? Number(usageSnap.get("count")) || 0 : 0;
       tx.set(uRef, {
         ...(usageSnap.exists ? usageSnap.data() : {}),
@@ -303,6 +309,7 @@ function createCompanyAdmin({
       ]);
       if (!again.exists || again.get("companyKey") !== companyKey) throw new HttpsError("failed-precondition", MSG.notLinked);
       tx.delete(linkRef(db, uid));
+      tx.delete(publicRef(db, uid));
       if (uid === companyKey) return false; // الحساب الرئيسي لوحده: سجل الشركة (وكالة/حد/حظر) بيفضل على حسابه زي ما هو
 
       let wasCompanyBanned = false;
@@ -448,7 +455,7 @@ function createCompanyAdmin({
   };
 }
 
-// مسح حساب صاحب عمل (adminDeleteEmployer في index.js): بيشيل employer_company/{uid}، وبيشيل الـuid من members
+// مسح حساب صاحب عمل (adminDeleteEmployer في index.js): بيشيل employer_company/{uid} وcompany_public/{uid}، وبيشيل الـuid من members
 // وbannedByCompany في شركته. لو الحساب هو مفتاح الشركة ومفيش أعضاء غيره، سجل الشركة وعدّاداتها بيتمسحوا كمان.
 async function removeEmployerFromCompany(db, uid, serverTimestamp = () => FieldValue.serverTimestamp()) {
   const linkSnap = await db.collection("employer_company").doc(uid).get();
@@ -477,7 +484,11 @@ async function removeEmployerFromCompany(db, uid, serverTimestamp = () => FieldV
       for (const d of usage.docs) await d.ref.delete();
     }
   }
-  if (linkSnap.exists) await db.collection("employer_company").doc(uid).delete();
+  if (linkSnap.exists) {
+    // العام الأول: لو المسح وقف في النص، الإعادة لسه هتلاقي employer_company وتكمّل
+    await db.collection("company_public").doc(uid).delete();
+    await db.collection("employer_company").doc(uid).delete();
+  }
   return result;
 }
 

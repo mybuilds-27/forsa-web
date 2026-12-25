@@ -1,19 +1,60 @@
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { db } from "./firebase";
 import { isPublicCompanyJob } from "./companyVisibility";
+import { allTiedAccounts, mergeLinkedCompanies, pickRepresentative, tiedAccounts, type CompanyCard, type CompanyKeys } from "./companyGrouping";
 
-export type CompanyCard = {
-  employerId: string;
-  companyName: string;
-  count: number;
-  logoURL?: string | null;
-  // بالميلي ثانية — أحدث createdAt بين كل الوظائف النشطة للشركة دي. مستخدمة بس في ترتيب
-  // الصفحة الرئيسية (شوف getCompanies)، مش في ترتيب aggregateCompanies نفسها ولا /companies.
-  lastPostedAt?: number;
-};
+export type { CompanyCard };
 
-// تجميع job_posts النشطة (showCompanyName==true) حسب صاحب العمل — بيرجع بيانات الشركة
-// الأساسية بس (اسم + عدد وظايف)، من غير أي قراءة إضافية للوجو. مستخدمة كأساس لكل من
+// company_public/{uid} = { companyKey }: الحسابات اللي الأدمن ربطها كشركة واحدة (بيكتبها السيرفر بس، functions/companyAdmin.js).
+// المجموعة فيها الحسابات المرتبطة بس، فقراءتها كلها أرخص من قراءة لكل شركة. لو القراءة فشلت، كل حساب بيظهر لوحده زي الأول.
+async function getCompanyKeys(): Promise<CompanyKeys> {
+  try {
+    const snap = await getDocs(collection(db, "company_public"));
+    return new Map(snap.docs.map((d) => [d.id, d.data().companyKey] as [string, unknown]).filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== ""));
+  } catch (err) {
+    console.error("Failed to load company_public", err);
+    return new Map();
+  }
+}
+
+// الشركة المرتبطة اللي فيها الحساب ده وكل حساباتها، أو الحساب لوحده لو مش مرتبط
+export async function getLinkedAccounts(employerId: string): Promise<{ companyKey: string; accountIds: string[] }> {
+  try {
+    const own = await getDoc(doc(db, "company_public", employerId));
+    const companyKey = own.exists() ? own.data().companyKey : null;
+    if (typeof companyKey === "string" && companyKey) {
+      const snap = await getDocs(query(collection(db, "company_public"), where("companyKey", "==", companyKey)));
+      return { companyKey, accountIds: [...new Set([employerId, ...snap.docs.map((d) => d.id)])] };
+    }
+  } catch (err) {
+    console.error("Failed to load company_public", err);
+  }
+  return { companyKey: employerId, accountIds: [employerId] };
+}
+
+// تاريخ إنشاء الحسابات المتعادلة في عدد الوظايف بس (نادر) — شوف pickRepresentative
+async function getCreatedAt(employerIds: string[]): Promise<Map<string, number>> {
+  const createdAtMs = new Map<string, number>();
+  await Promise.all(
+    employerIds.map(async (id) => {
+      try {
+        const createdAt = (await getDoc(doc(db, "employers", id))).data()?.createdAt;
+        if (createdAt?.toMillis) createdAtMs.set(id, createdAt.toMillis());
+      } catch (err) {
+        console.error(`Failed to load employer ${id}`, err);
+      }
+    })
+  );
+  return createdAtMs;
+}
+
+// الحساب اللي كارت الشركة بيفتح صفحته (نفس اختيار الكارت بالظبط). accounts = الحسابات اللي عندها وظايف معلنة بس
+export async function getRepresentativeId(companyKey: string, accounts: { employerId: string; count: number }[]): Promise<string> {
+  return pickRepresentative(companyKey, accounts, await getCreatedAt(tiedAccounts(companyKey, accounts))).employerId;
+}
+
+// تجميع job_posts النشطة (showCompanyName==true) حسب الشركة (الحسابات المرتبطة = شركة واحدة) — بيرجع بيانات
+// الشركة الأساسية بس (اسم + عدد وظايف)، من غير أي قراءة للوجو. مستخدمة كأساس لكل من
 // getCompanies (بتضيف اللوجوهات لكل النتيجة) وgetCompaniesWithoutLogos (خفيفة، من غير لوجو).
 async function aggregateCompanies(): Promise<CompanyCard[]> {
   const q = query(
@@ -21,7 +62,7 @@ async function aggregateCompanies(): Promise<CompanyCard[]> {
     where("isActive", "==", true),
     where("showCompanyName", "==", true)
   );
-  const snap = await getDocs(q);
+  const [snap, companyKeys] = await Promise.all([getDocs(q), getCompanyKeys()]);
   const now = Date.now();
   const activeJobs = snap.docs
     .map((d) => ({ id: d.id, ...d.data() } as any))
@@ -44,7 +85,8 @@ async function aggregateCompanies(): Promise<CompanyCard[]> {
     }
   }
 
-  return Array.from(byEmployer.values()).sort((a, b) => b.count - a.count);
+  const cards = Array.from(byEmployer.values());
+  return mergeLinkedCompanies(cards, companyKeys, await getCreatedAt(allTiedAccounts(cards, companyKeys)));
 }
 
 // نفس منطق getCompanies اللي كان في companies/page.tsx بالظبط — مستخرجة هنا عشان
@@ -77,7 +119,7 @@ export async function getCompanies(): Promise<CompanyCard[]> {
   });
 }
 
-// زي getCompanies بس من غير قراءة اللوجوهات خالص — استعلام job_posts واحد بس، مفيش قراءات
+// زي getCompanies بس من غير قراءة اللوجوهات خالص — استعلام job_posts والحسابات المرتبطة بس، مفيش قراءات
 // إضافية لكل شركة. مستخدمة في /companies (ممكن يوصل لمئات الشركات) عشان الصفحة تفضل خفيفة
 // عند التحميل الأول، وقراءات اللوجو تتأجل للدفعة المعروضة فعليًا بس عن طريق getCompanyLogos.
 export async function getCompaniesWithoutLogos(): Promise<CompanyCard[]> {
