@@ -25,6 +25,7 @@ type FileRow = { id: string; name: string; count: number };
 const toolFileLabels: [string, string][] = [
   ["payroll-attendance", "كشف المرتبات والحضور"],
   ["hr-calendar-2027", "تقويم التزامات الموارد البشرية 2027"],
+  ["employee-files-tracker", "متابعة ملفات العاملين"],
 ];
 
 // fileId → label لكل ملف في extraDownloads في كل النماذج، وملفات الأدوات اللي فوق
