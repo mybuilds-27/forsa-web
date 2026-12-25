@@ -854,16 +854,21 @@ export default function PostJobTab({ employerPlan, companyName, editingPost, sho
               <label style={labelStyle}>وصف الوظيفة</label>
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="مثال: المهام اليومية، ومواعيد العمل ومكانه، والمهارات المطلوبة، وما تقدمه الشركة للموظف." style={{ ...inputStyle, minHeight: 140 }} />
               <div style={{ fontSize: 12.5, marginTop: 4, color: descWords < MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX ? "#6B7280" : "#2F7D4F" }}>
-                {`عدد الكلمات: ${descWords} — يُنصح بكتابة ${MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX} كلمة على الأقل ليظهر إعلانكم في نتائج البحث على Google`}
+                {descWords < MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX
+                  ? `عدد الكلمات: ${descWords} من ${MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX}. عند بلوغ الوصف ${MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX} كلمة تصبح صفحة الوظيفة مؤهلة للظهور في نتائج البحث على Google.`
+                  : `عدد الكلمات: ${descWords}. الوصف كافٍ لظهور صفحة الوظيفة في نتائج البحث على Google.`}
               </div>
               {descWords < MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX && (
                 <div style={softNoteStyle}>
-                  يُفضّل ألا يقل الوصف عن {MIN_JOB_DESCRIPTION_WORDS_FOR_INDEX} كلمة. الوصف المفصّل يجذب مرشحين أنسب، ويساعد على ظهور الإعلان في محركات البحث. اذكر المهام اليومية، وبيئة العمل ومواعيده، والمهارات المطلوبة، وما تقدمه الشركة للموظف.{" "}
+                  أضف: المهام اليومية، الشروط والمهارات، المزايا، مواعيد العمل ومكانه.{" "}
                   <a href="/articles/how-to-write-a-job-ad" target="_blank" rel="noopener noreferrer" style={{ color: "#14213D", fontWeight: 700 }}>
                     كيف تكتب إعلان وظيفة فعّالًا؟
                   </a>
                 </div>
               )}
+              <div style={{ fontSize: 12, marginTop: 6, color: "#6B7280" }}>
+                يُحتسب نص هذه الخانة فقط، ولا تُحتسب خانتا &quot;شروط أخرى&quot; و&quot;مزايا أخرى&quot;.
+              </div>
             </div>
           </div>
         </fieldset>
