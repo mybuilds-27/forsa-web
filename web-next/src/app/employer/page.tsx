@@ -12,7 +12,8 @@ import UpgradeModal from "./UpgradeModal";
 import TalentSearchTab from "./TalentSearchTab";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import AccountTypeGate from "@/components/AccountTypeGate";
-import { checkSetupAccess } from "@/lib/accountTypeGuard";
+import { ADMIN_EMAILS, checkSetupAccess } from "@/lib/accountTypeGuard";
+import { FREE_JOBS_NOM, PREMIUM_JOBS_NOM } from "@/lib/planLimits";
 
 type Status = "loading" | "no-profile" | "has-profile" | "choose-type" | "wrong-type";
 type EditingPost = { id: string; data: any } | null;
@@ -128,17 +129,14 @@ function EmployerPageInner() {
   }
 
   const isPremium = companyData?.plan === "premium";
+  const isAdmin = ADMIN_EMAILS.includes(auth.currentUser?.email || "");
 
   return (
     <div dir="rtl">
       <div style={{ padding: "24px 20px 60px" }}>
         <EmailVerificationBanner audience="employer" />
+        {!isPremium && !isAdmin && <FreePlanBanner onUpgrade={() => setUpgradeModalOpen(true)} />}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 20 }}>
-          {!isPremium && (
-            <button onClick={() => setUpgradeModalOpen(true)} style={upgradeBtnStyle}>
-              اطلب الترقية للباقة المدفوعة
-            </button>
-          )}
           <a
             href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحبًا، أحتاج مساعدة في حساب الشركة على موقع الشغل.")}`}
             target="_blank"
@@ -185,7 +183,35 @@ function EmployerPageInner() {
   );
 }
 
-const upgradeBtnStyle: React.CSSProperties = { padding: "8px 16px", background: "#E8A33D", color: "#14213D", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 13.5 };
+// بانر الباقة المجانية أعلى الصفحة. الزرار على شمال النص، وبينزل تحته لوحده على الشاشات الضيقة (flex-wrap).
+function FreePlanBanner({ onUpgrade }: { onUpgrade: () => void }) {
+  return (
+    <div style={freePlanBannerStyle}>
+      <div style={{ flex: "1 1 260px", minWidth: 0, color: "#14213D", lineHeight: 1.8 }}>
+        <p style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>أنت الآن على الباقة المجانية: {FREE_JOBS_NOM} شهريًا.</p>
+        <p style={{ margin: "4px 0 0", fontSize: 14 }}>
+          مع الباقة المدفوعة: {PREMIUM_JOBS_NOM} شهريًا، وشارة «مميزة»، والتواصل المباشر مع المرشحين.
+        </p>
+      </div>
+      <button onClick={onUpgrade} style={upgradeBtnStyle}>
+        اطلب الترقية الآن
+      </button>
+    </div>
+  );
+}
+
+const freePlanBannerStyle: React.CSSProperties = {
+  display: "flex",
+  flexWrap: "wrap",
+  alignItems: "center",
+  gap: "12px 20px",
+  background: "#FDF3E1",
+  border: "1px solid #E8A33D",
+  borderRadius: 12,
+  padding: "16px 20px",
+  marginBottom: 16,
+};
+const upgradeBtnStyle: React.CSSProperties = { padding: "10px 20px", background: "#E8A33D", color: "#14213D", border: "none", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: 14.5 };
 const whatsappBtnStyle: React.CSSProperties = {
   padding: "8px 16px",
   background: "rgba(47,111,78,0.12)",

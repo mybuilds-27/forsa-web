@@ -7,7 +7,7 @@ import { completeSignIn, firestoreSignInIo, isAccountType, type AccountType } fr
 export type SetupAccess = "allowed" | "choose-type" | "wrong-type";
 
 // نفس القايمة المستخدمة في Navbar.tsx وRegisterForm.tsx
-const ADMIN_EMAILS = ["elshoghl27@gmail.com", "mohamedzakaria2727@gmail.com"];
+export const ADMIN_EMAILS = ["elshoghl27@gmail.com", "mohamedzakaria2727@gmail.com"];
 
 // الأدمن مستثنى: completeSignIn مبتكتبش users/{uid} ليه، فشاشة الاختيار كانت هتفضل تظهر له.
 // فشل القراءة بيترمي للمستدعي (مش null زي readStoredAccountType) عشان مشكلة شبكة متظهرش كأن الحساب من غير نوع.
