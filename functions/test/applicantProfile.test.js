@@ -1,4 +1,4 @@
-// اختبارات إخفاء أسماء الشركات في getApplicantProfileForAutoCV على الدالة الفعلية من index.js مع Firestore وهمي
+// اختبارات إخفاء أسماء الشركات والراتب المتوقع في getApplicantProfileForAutoCV على الدالة الفعلية من index.js مع Firestore وهمي
 // (fakeFirestore.js): من غير emulator ولا بيانات حقيقية. التشغيل: من فولدر functions: npx jest test/applicantProfile.test.js
 const { FakeFirestore } = require("./fakeFirestore");
 
@@ -14,10 +14,10 @@ const JOB_1 = { jobTitle: "محاسب", titleEn: "Accountant", fromDate: "2020-0
 const JOB_2 = { jobTitle: "مدير حسابات", fromDate: "2022-06", toDate: "", isCurrent: true, responsibilities: "" };
 const STORED = [{ ...JOB_1, company: "شركة سرية", companyEn: "Secret Co" }, { ...JOB_2, company: "شركة تانية" }];
 
-function seed(fields) {
+function seed(fields, privateFields = {}) {
   mockDb = new FakeFirestore();
   mockDb.seed(`job_seekers/${SEEKER}`, { fullName: "منى تجربة", bio: "نبذة", workExperience: STORED, ...fields });
-  mockDb.seed(`job_seekers/${SEEKER}/private/contact`, { phone: "01000000001", email: "mona@example.test" });
+  mockDb.seed(`job_seekers/${SEEKER}/private/contact`, { phone: "01000000001", email: "mona@example.test", ...privateFields });
   mockDb.seed(`applications/job1_${SEEKER}`, { employerId: EMPLOYER.uid, seekerId: SEEKER, jobPostId: "job1" });
 }
 const call = (auth) => getApplicantProfileForAutoCV.run({ auth, data: { seekerId: SEEKER } });
@@ -60,5 +60,46 @@ describe("getApplicantProfileForAutoCV: hideCompanyNames", () => {
   test("an employer the seeker did not apply to is still refused", async () => {
     seed({ hideCompanyNames: true });
     await expect(call(OTHER_EMPLOYER)).rejects.toMatchObject({ code: "permission-denied" });
+  });
+});
+
+describe("getApplicantProfileForAutoCV: expectedSalary", () => {
+  test.each([["false", { showSalaryToEmployers: false }], ["missing", {}], ["not a real true", { showSalaryToEmployers: "true" }]])(
+    "flag %s: employer gets no salary, from either doc",
+    async (_name, flag) => {
+      seed({ expectedSalary: 9000, ...flag });
+      expect(await call(EMPLOYER)).not.toHaveProperty("expectedSalary");
+      seed(flag, { expectedSalary: 9000 });
+      const profile = await call(EMPLOYER);
+      expect(profile).not.toHaveProperty("expectedSalary");
+      expect(profile).toMatchObject({ fullName: "منى تجربة", phone: "01000000001", workExperience: STORED });
+    }
+  );
+
+  test("shown: employer gets the salary", async () => {
+    seed({ expectedSalary: 9000, showSalaryToEmployers: true });
+    expect((await call(EMPLOYER)).expectedSalary).toBe(9000);
+  });
+
+  test("salary and company names are hidden independently", async () => {
+    seed({ expectedSalary: 9000, showSalaryToEmployers: true, hideCompanyNames: true });
+    expect(await call(EMPLOYER)).toMatchObject({ expectedSalary: 9000, workExperience: [JOB_1, JOB_2] });
+  });
+
+  test("hidden: admin gets the salary from the public doc or from private/contact", async () => {
+    seed({ expectedSalary: 9000, showSalaryToEmployers: false });
+    expect((await call(ADMIN)).expectedSalary).toBe(9000);
+    seed({ showSalaryToEmployers: false }, { expectedSalary: 7000 });
+    expect((await call(ADMIN)).expectedSalary).toBe(7000);
+  });
+
+  test("admin: the public value wins when the field exists, even null", async () => {
+    seed({ expectedSalary: null }, { expectedSalary: 7000 });
+    expect((await call(ADMIN)).expectedSalary).toBeNull();
+  });
+
+  test("admin: no salary anywhere stays absent", async () => {
+    seed({});
+    expect(await call(ADMIN)).not.toHaveProperty("expectedSalary");
   });
 });

@@ -2241,6 +2241,15 @@ function withoutCompanyNames(profile) {
   };
 }
 
+// نسخة صاحب العمل من البروفايل: من غير أسماء الشركات لو مخفية، ومن غير الراتب المتوقع إلا لو الباحث سمح بعرضه
+// صراحةً (showSalaryToEmployers === true؛ الحقل الناقص = مخفي، زي SeekerDetailModal.tsx).
+function employerProfileView(profile) {
+  const view = withoutCompanyNames(profile);
+  if (view.showSalaryToEmployers === true) return view;
+  const { expectedSalary: _expectedSalary, ...rest } = view;
+  return rest;
+}
+
 // زرار "عرض سيرة ذاتية تلقائية" في ApplicantCard.tsx كان بيحاول يقرا job_seekers/{seekerId}
 // مباشرة من الكلاينت، وده فاشل بـpermission-denied لأي متقدم عادي (consentToShare == false
 // أو مش موجود) — قاعدة job_seekers الحالية بتسمح بالقراءة للباحث نفسه، أو consentToShare
@@ -2290,8 +2299,12 @@ exports.getApplicantProfileForAutoCV = onCall(async (request) => {
     // بيستخدموها أصلًا لما القراءة كانت مباشرة من الكلاينت، من غير انتقاء حقول معينة. الهاتف
     // والإيميل والـCV من المستند الفرعي private/contact لو موجودة (readSeekerContact).
     const data = seekerSnap.data();
-    const profile = { ...data, ...(await readSeekerContact(db, seekerId, data)) };
-    return isAdmin ? profile : withoutCompanyNames(profile);
+    const privateData = await readSeekerPrivateData(db, seekerId);
+    const profile = { ...data, ...seekerContactFields(privateData, data) };
+    if (!isAdmin) return employerProfileView(profile);
+    // الراتب المخفي ممكن يكون في private/contact بس. قيمة العام (حتى null) ليها الأولوية لو الحقل موجود فيه.
+    if (!("expectedSalary" in data) && "expectedSalary" in privateData) profile.expectedSalary = privateData.expectedSalary;
+    return profile;
   } catch (err) {
     if (err instanceof HttpsError) throw err;
     logger.error("getApplicantProfileForAutoCV: فشل جلب بيانات الباحث", err);
@@ -2311,16 +2324,23 @@ const SEEKER_CONTACT_FIELDS = ["phone", "email", "cvFileURL"];
 // (web-next/src/lib/planLimits.ts)
 const MONTHLY_CONTACT_REVEAL_LIMIT = 30;
 
-// بيرجع الحقول التلاتة بس (مش باقي المستند)
-async function readSeekerContact(db, seekerId, publicData) {
+async function readSeekerPrivateData(db, seekerId) {
   const privateSnap = await db.collection("job_seekers").doc(seekerId).collection("private").doc("contact").get();
-  const privateData = privateSnap.exists ? privateSnap.data() : {};
+  return privateSnap.exists ? privateSnap.data() : {};
+}
+
+// بيرجع الحقول التلاتة بس (مش باقي المستند)
+function seekerContactFields(privateData, publicData) {
   const contact = {};
   for (const field of SEEKER_CONTACT_FIELDS) {
     const value = typeof privateData[field] === "string" ? privateData[field] : publicData?.[field];
     contact[field] = typeof value === "string" && value.trim() !== "" ? value : null;
   }
   return contact;
+}
+
+async function readSeekerContact(db, seekerId, publicData) {
+  return seekerContactFields(await readSeekerPrivateData(db, seekerId), publicData);
 }
 
 // فرق توقيت القاهرة عن UTC (بالمللي ثانية) عند لحظة معيّنة — بيتغيّر مع التوقيت الصيفي
