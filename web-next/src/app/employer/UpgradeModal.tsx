@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FREE_JOBS_ACC, FREE_JOBS_NOM, FREE_PLAN_LIMITS, PREMIUM_JOBS_NOM, PREMIUM_PLAN_LIMITS } from "@/lib/planLimits";
-import { UPGRADE_CONTACT_EMAIL, UPGRADE_WHATSAPP_DISPLAY, upgradeEmailHref, upgradeWhatsAppHref } from "@/lib/upgradeContact";
+import UpgradeContactLinks from "@/components/UpgradeContactLinks";
 
 type Props = {
   onClose: () => void;
@@ -97,12 +97,7 @@ export default function UpgradeModal({ onClose }: Props) {
         </p>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <a href={upgradeWhatsAppHref} target="_blank" rel="noopener noreferrer" style={linkBtnStyle}>
-            واتساب: {UPGRADE_WHATSAPP_DISPLAY}
-          </a>
-          <a href={upgradeEmailHref} style={linkBtnStyle}>
-            البريد الإلكتروني: {UPGRADE_CONTACT_EMAIL}
-          </a>
+          <UpgradeContactLinks linkStyle={linkBtnStyle} />
         </div>
 
         <Link href="/pricing" style={{ display: "inline-block", fontSize: 12.5, color: "#14213D", marginTop: 14 }}>

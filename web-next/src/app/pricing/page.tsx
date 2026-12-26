@@ -6,12 +6,7 @@ import {
   PREMIUM_PRICE_EGP,
   type PlanLimits,
 } from "@/lib/planLimits";
-import {
-  UPGRADE_CONTACT_EMAIL,
-  UPGRADE_WHATSAPP_DISPLAY,
-  upgradeEmailHref,
-  upgradeWhatsAppHref,
-} from "@/lib/upgradeContact";
+import UpgradeContactLinks from "@/components/UpgradeContactLinks";
 import { pageSeo } from "@/lib/seoMetadata";
 
 export const metadata = pageSeo({
@@ -136,12 +131,7 @@ export default function PricingPage() {
         شركتك يدويًا بعد الاتفاق.
       </p>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 32 }}>
-        <a href={upgradeWhatsAppHref} target="_blank" rel="noopener noreferrer" style={buttonStyle}>
-          واتساب: {UPGRADE_WHATSAPP_DISPLAY}
-        </a>
-        <a href={upgradeEmailHref} style={buttonStyle}>
-          البريد الإلكتروني: {UPGRADE_CONTACT_EMAIL}
-        </a>
+        <UpgradeContactLinks linkStyle={buttonStyle} />
       </div>
 
       <h2 style={{ fontSize: 19, marginBottom: 14 }}>أسئلة شائعة</h2>
