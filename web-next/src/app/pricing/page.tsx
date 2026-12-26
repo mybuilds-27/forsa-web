@@ -130,8 +130,8 @@ export default function PricingPage() {
         للاشتراك في الباقة المدفوعة، تواصل معنا عبر واتساب أو البريد الإلكتروني، وسيتم تفعيل الباقة لحساب
         شركتك يدويًا بعد الاتفاق.
       </p>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 32 }}>
-        <UpgradeContactLinks linkStyle={buttonStyle} />
+      <div style={{ marginBottom: 32 }}>
+        <UpgradeContactLinks />
       </div>
 
       <h2 style={{ fontSize: 19, marginBottom: 14 }}>أسئلة شائعة</h2>
@@ -217,14 +217,4 @@ const cardLabelStyle: React.CSSProperties = {
 const cardValueStyle: React.CSSProperties = {
   flex: "0 1 auto",
   textAlign: "left",
-};
-
-const buttonStyle: React.CSSProperties = {
-  display: "inline-block",
-  padding: "10px 18px",
-  border: "1px solid #14213D",
-  borderRadius: 8,
-  color: "#14213D",
-  textDecoration: "none",
-  fontSize: 14,
 };

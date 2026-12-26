@@ -96,9 +96,7 @@ export default function UpgradeModal({ onClose }: Props) {
           للترقية، تواصل معنا وسيتم تفعيل الباقة لك يدويًا:
         </p>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <UpgradeContactLinks linkStyle={linkBtnStyle} />
-        </div>
+        <UpgradeContactLinks />
 
         <Link href="/pricing" style={{ display: "inline-block", fontSize: 12.5, color: "#14213D", marginTop: 14 }}>
           تفاصيل الباقات
@@ -107,16 +105,3 @@ export default function UpgradeModal({ onClose }: Props) {
     </div>
   );
 }
-
-const linkBtnStyle: React.CSSProperties = {
-  padding: "12px 16px",
-  border: "1px solid #14213D22",
-  borderRadius: 8,
-  background: "#fff",
-  textAlign: "right",
-  cursor: "pointer",
-  fontSize: 14,
-  textDecoration: "none",
-  color: "inherit",
-  display: "block",
-};

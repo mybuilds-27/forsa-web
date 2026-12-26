@@ -6,7 +6,6 @@ import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import {
   UPGRADE_CONTACT_EMAIL,
-  UPGRADE_WHATSAPP_DISPLAY,
   upgradeEmailHref,
   upgradeMessage,
   upgradeWhatsAppHref,
@@ -35,10 +34,10 @@ async function loadDetails(uid: string, email: string | null): Promise<UpgradeDe
   };
 }
 
-// زرارين طلب الترقية (واتساب وإيميل) برسالة فيها بيانات الشركة.
+// طلب الترقية برسالة فيها بيانات الشركة: زرار واتساب أساسي بعرض الحاوية، وتحته سطر البريد الإلكتروني.
 // الـhref متعمد يفضل بالرسالة العامة: Google Analytics وMeta Pixel ممكن يسجّلوا رابط أي لينك بيتداس عليه، فالرسالة اللي فيها
 // الإيميل والتليفون بتتبني وقت الضغطة بس ومبتتكتبش في الصفحة.
-export default function UpgradeContactLinks({ linkStyle }: { linkStyle: React.CSSProperties }) {
+export default function UpgradeContactLinks() {
   const [details, setDetails] = useState<UpgradeDetails | null>(null);
 
   useEffect(() => {
@@ -68,13 +67,31 @@ export default function UpgradeContactLinks({ linkStyle }: { linkStyle: React.CS
 
   const generic = upgradeMessage(null);
   return (
-    <>
-      <a href={upgradeWhatsAppHref(generic)} onClick={openWhatsApp} target="_blank" rel="noopener noreferrer" style={linkStyle}>
-        واتساب: {UPGRADE_WHATSAPP_DISPLAY}
+    <div style={{ width: "100%" }}>
+      <a href={upgradeWhatsAppHref(generic)} onClick={openWhatsApp} target="_blank" rel="noopener noreferrer" style={whatsAppButtonStyle}>
+        تواصل معنا عبر واتساب
       </a>
-      <a href={upgradeEmailHref(generic)} onClick={openEmail} style={linkStyle}>
-        البريد الإلكتروني: {UPGRADE_CONTACT_EMAIL}
-      </a>
-    </>
+      <p style={{ margin: "10px 0 0", fontSize: 13, color: "#4A5568", lineHeight: 1.8, textAlign: "center" }}>
+        أو راسلنا عبر البريد الإلكتروني:{" "}
+        <a href={upgradeEmailHref(generic)} onClick={openEmail} dir="ltr" style={{ color: "#14213D", overflowWrap: "anywhere" }}>
+          {UPGRADE_CONTACT_EMAIL}
+        </a>
+      </p>
+    </div>
   );
 }
+
+// لون واتساب، وباقي المقاسات زي الأزرار الأساسية (PostJobCta.tsx)
+const whatsAppButtonStyle: React.CSSProperties = {
+  display: "block",
+  width: "100%",
+  boxSizing: "border-box",
+  padding: "12px 24px",
+  background: "#128C7E",
+  color: "#fff",
+  borderRadius: 8,
+  textDecoration: "none",
+  textAlign: "center",
+  fontWeight: 700,
+  fontSize: 16,
+};
