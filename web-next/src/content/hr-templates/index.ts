@@ -33,10 +33,11 @@ import { hrTemplate as trainingAgreement } from "./training-agreement";
 import { hrTemplate as trainingNeedsAnalysis } from "./training-needs-analysis";
 import { hrTemplate as trainingEvaluation } from "./training-evaluation";
 import { hrTemplate as fixedTermContractRenewal } from "./fixed-term-contract-renewal";
+import { hrTemplate as form2InsuranceWage2027 } from "./form-2-insurance-wage-2027";
 
 // إضافة نموذج جديد: اعمل ملف جديد في المجلد ده (انسخ experience-certificate.ts)، وضيف سطر import فوق
 // وسطر في المصفوفة تحت. النماذج بتتعرض الأحدث الأول حسب date.
-const allTemplates: HrTemplate[] = [experienceCertificate, leaveRequest, violationNoticeInvestigation, jobOfferLetter, resignationAcceptance, employeeClearance, probationEvaluation, salaryCertificate, salaryAdvanceRequest, remoteWorkContractAnnex, missionExitPermit, leavePolicy, jobApplicationForm, interviewEvaluation, onboardingDocuments, employmentContract, confidentialityNonCompete, resignationLetter, exitInterview, absenceWarning, promotionTransferDecision, custodyReceipt, annualPerformanceAppraisal, jobDescription, terminationNoticeLetter, disciplinaryRegulations, performanceImprovementPlan, investigationMinutes, workHandover, trainingAgreement, trainingNeedsAnalysis, trainingEvaluation, fixedTermContractRenewal];
+const allTemplates: HrTemplate[] = [experienceCertificate, leaveRequest, violationNoticeInvestigation, jobOfferLetter, resignationAcceptance, employeeClearance, probationEvaluation, salaryCertificate, salaryAdvanceRequest, remoteWorkContractAnnex, missionExitPermit, leavePolicy, jobApplicationForm, interviewEvaluation, onboardingDocuments, employmentContract, confidentialityNonCompete, resignationLetter, exitInterview, absenceWarning, promotionTransferDecision, custodyReceipt, annualPerformanceAppraisal, jobDescription, terminationNoticeLetter, disciplinaryRegulations, performanceImprovementPlan, investigationMinutes, workHandover, trainingAgreement, trainingNeedsAnalysis, trainingEvaluation, fixedTermContractRenewal, form2InsuranceWage2027];
 
 const slugs = new Set<string>();
 for (const t of allTemplates) {
