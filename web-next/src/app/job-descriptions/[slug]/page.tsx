@@ -145,6 +145,7 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
           <HrTemplateBlocksView blocks={parseHrTemplateBlocks(d.template, d.slug)} />
         </div>
         <HrTemplateActions template={d.template} slug={d.slug} pagePath={`/job-descriptions/${d.slug}`} usageId={`jd-${d.slug}`} />
+        <PostJobCta source="job_description" slug={d.slug} placement="after_actions" />
         {/* النسخة الإنجليزية (اختيارية، templateEn): بتظهر بس لو الحقل موجود، فباقي الصفحات زي ما هي بالظبط.
             نفس شكل المربع العربي بس dir="ltr" وlang="en"، وأزرارها لوحدها (نسخ وطباعة وWord إنجليزي). */}
         {d.templateEn && (
@@ -177,7 +178,7 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
         )}
       </section>
 
-      <PostJobCta source="job_description" slug={d.slug} />
+      {d.templateEn && <PostJobCta source="job_description" slug={d.slug} placement="bottom" />}
 
       {relatedArticles.length > 0 && (
         <section style={{ marginTop: 36 }}>

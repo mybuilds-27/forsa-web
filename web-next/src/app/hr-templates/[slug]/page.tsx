@@ -143,6 +143,7 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
           <HrTemplateBlocksView blocks={parseHrTemplateBlocks(t.template, t.slug)} />
         </div>
         <HrTemplateActions template={t.template} slug={t.slug} />
+        <PostJobCta source="hr_template" slug={t.slug} placement="after_actions" />
         {t.extraDownloads && t.extraDownloads.length > 0 && (
           <div style={extraDownloadsListStyle}>
             {t.extraDownloads.map((d) => (
@@ -187,7 +188,7 @@ export default async function HrTemplatePage({ params }: { params: Promise<{ slu
         )}
       </section>
 
-      <PostJobCta source="hr_template" slug={t.slug} />
+      {t.templateEn && <PostJobCta source="hr_template" slug={t.slug} placement="bottom" />}
 
       {relatedArticles.length > 0 && (
         <section style={{ marginTop: 36 }}>

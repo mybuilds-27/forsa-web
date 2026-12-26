@@ -7,8 +7,8 @@ import { auth } from "@/lib/firebase";
 
 type Props = { audience: "seeker" | "employer" };
 
-// null = لسه مش معروف. مستخدم هنا وفي PostJobCta.tsx (نفس شرط الإخفاء للمسجّلين).
-export function useLoggedIn(): boolean | null {
+// null = لسه مش معروف.
+function useLoggedIn(): boolean | null {
   const [loggedIn, setLoggedIn] = useState<boolean | null>(null);
 
   useEffect(() => {
