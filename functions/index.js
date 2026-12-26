@@ -2227,6 +2227,20 @@ exports.employerJobExpiryReminders = onSchedule(
   }
 );
 
+// الباحث اللي مفعّل "إخفاء أسماء الشركات" (hideCompanyNames في PrivacyTab.tsx): أسماء الشركات (العربي والإنجليزي)
+// بتتشال من الخبرات قبل ما توصل لصاحب العمل. المسمى والتواريخ والمهام زي ما هي.
+function withoutCompanyNames(profile) {
+  if (profile.hideCompanyNames !== true || !Array.isArray(profile.workExperience)) return profile;
+  return {
+    ...profile,
+    workExperience: profile.workExperience.map((row) => {
+      if (!row || typeof row !== "object") return row;
+      const { company: _company, companyEn: _companyEn, ...rest } = row;
+      return rest;
+    }),
+  };
+}
+
 // زرار "عرض سيرة ذاتية تلقائية" في ApplicantCard.tsx كان بيحاول يقرا job_seekers/{seekerId}
 // مباشرة من الكلاينت، وده فاشل بـpermission-denied لأي متقدم عادي (consentToShare == false
 // أو مش موجود) — قاعدة job_seekers الحالية بتسمح بالقراءة للباحث نفسه، أو consentToShare
@@ -2276,7 +2290,8 @@ exports.getApplicantProfileForAutoCV = onCall(async (request) => {
     // بيستخدموها أصلًا لما القراءة كانت مباشرة من الكلاينت، من غير انتقاء حقول معينة. الهاتف
     // والإيميل والـCV من المستند الفرعي private/contact لو موجودة (readSeekerContact).
     const data = seekerSnap.data();
-    return { ...data, ...(await readSeekerContact(db, seekerId, data)) };
+    const profile = { ...data, ...(await readSeekerContact(db, seekerId, data)) };
+    return isAdmin ? profile : withoutCompanyNames(profile);
   } catch (err) {
     if (err instanceof HttpsError) throw err;
     logger.error("getApplicantProfileForAutoCV: فشل جلب بيانات الباحث", err);
