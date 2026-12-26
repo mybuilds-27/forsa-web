@@ -25,15 +25,13 @@ const WHATSAPP_NUMBER = "201012735333";
 
 const COLORS = { ink: "#14213D", inkSoft: "#4A5568" };
 
-// هل المستخدم اختار نوع صريح (chosen) غير نوع الحساب المحفوظ؟ حسابات قديمة عندها البروفايلين مع بعض: رسالة "سجّل بحساب
-// تاني" كانت هتبقى غلط ليها، فبتتوجّه زي ما كانت. فشل القراءة = الرسالة تظهر.
-async function isRoleMismatch(uid: string, chosen: string | null, stored: Role): Promise<boolean> {
-  if (!isAccountType(chosen) || chosen === stored) return false;
+// المستخدم اختار نوع صريح غير نوع الحساب المحفوظ. حسابات قديمة عندها البروفايلين مع بعض، و/employer و/seeker بيفتحوا لأي
+// حساب عنده بروفايل الصفحة مهما كان userType، فبتروح للجهة اللي اختارها. من غير بروفايل (أو القراءة فشلت): RoleMismatchNotice.
+async function hasProfile(uid: string, role: Role): Promise<boolean> {
   try {
-    const profile = await getDoc(doc(db, chosen === "employer" ? "employers" : "job_seekers", uid));
-    return !profile.exists();
+    return (await getDoc(doc(db, role === "employer" ? "employers" : "job_seekers", uid))).exists();
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -103,7 +101,11 @@ function RegisterPageInner() {
         const userDoc = await getDoc(doc(db, "users", user.uid));
         const type = userDoc.exists() ? userDoc.data().userType : null;
         const chosen = new URLSearchParams(window.location.search).get("role");
-        if (isAccountType(type) && (await isRoleMismatch(user.uid, chosen, type))) {
+        if (isAccountType(type) && isAccountType(chosen) && chosen !== type) {
+          if (await hasProfile(user.uid, chosen)) {
+            router.replace(chosen === "employer" ? "/employer" : "/seeker");
+            return;
+          }
           setMismatch(type);
           setCheckingSession(false);
           return;
@@ -132,11 +134,11 @@ function RegisterPageInner() {
     }
     // "جاري التحميل" بدل ما الفورم يرجع تفاعلي لحظة القراءة
     setCheckingSession(true);
-    if (await isRoleMismatch(uid, selectedRole, accountRole)) {
+    if (await hasProfile(uid, selectedRole)) {
+      goToAccount(selectedRole);
+    } else {
       setMismatch(accountRole);
       setCheckingSession(false);
-    } else {
-      goToAccount(accountRole);
     }
   }
 

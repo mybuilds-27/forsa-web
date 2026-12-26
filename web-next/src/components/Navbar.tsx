@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { doc, onSnapshot, updateDoc, serverTimestamp, Timestamp, type DocumentData } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, updateDoc, serverTimestamp, Timestamp, type DocumentData } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import type { AccountType } from "@/lib/accountType";
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { mergeSeekerContact, seekerContactRef } from "@/lib/seekerContact";
 import { refreshPushToken, removePushTokenOnSignOut } from "@/lib/pushNotifications";
@@ -34,6 +35,10 @@ export default function Navbar() {
   const [userLabel, setUserLabel] = useState("");
   const [employerPlan, setEmployerPlan] = useState<string | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  // الـuid اللي userType فوق وصل ليه من السيرفر (null = لسه بيتحمّل، أو زائر)
+  const [typeLoadedFor, setTypeLoadedFor] = useState<string | null>(null);
+  // بروفايل الصفحة الحالية لحساب نوعه المحفوظ مختلف عنها (شوف الـeffect تحت)
+  const [pageProfile, setPageProfile] = useState<{ uid: string; side: AccountType; exists: boolean; plan: string } | null>(null);
   // null يعني "لسه معرفناش" (مش باحث عن عمل أصلًا، أو لسه بيحمّل) — مبيظهرش أي شارة في
   // الحالة دي، بس لو رقم فعلي وأقل من 100 هيظهر تنبيه الاستكمال.
   const [profileCompletion, setProfileCompletion] = useState<number | null>(null);
@@ -78,6 +83,7 @@ export default function Navbar() {
       // نوع الحساب اللي اشتراكات employers/job_seekers الحالية معمولة عليه — undefined يعني لسه
       // مفيش. بيتصفّر مع كل تغيير في المستخدم (uid جديد)، فالاشتراكات بتتعمل من جديد ساعتها.
       let subscribedType: string | null | undefined = undefined;
+      setTypeLoadedFor(null);
 
       if (!user) {
         setSignedIn(false);
@@ -101,6 +107,7 @@ export default function Navbar() {
         (userDoc) => {
           const type = userDoc.exists() ? userDoc.data().userType || null : null;
           setUserType(type);
+          setTypeLoadedFor(user.uid);
 
           // تحديث lastActiveAt لإحصائيات "المستخدمين النشطين" في لوحة الأدمن — بنستخدم نفس
           // الـsnapshot المشترك ده بدل قراءة إضافية، وبنحدّث بس لو آخر تحديث أقدم من ساعة
@@ -206,13 +213,32 @@ export default function Navbar() {
     };
   }, []);
 
+  // حسابات قديمة عندها البروفايلين مع بعض: /employer و/seeker بيفتحوا لأي حساب عنده بروفايل الصفحة مهما كان userType، فلينكات
+  // الصفحة لازم تظهر كمان. قراءة واحدة، وبس لما النوع المحفوظ يكون معروف ومختلف عن الصفحة (الأدمن مستثنى).
+  const pageSide: AccountType | null = pathname.startsWith("/seeker") ? "job_seeker" : pathname.startsWith("/employer") ? "employer" : null;
+  const otherSideUid = pageSide && !isAdmin && userType !== pageSide ? typeLoadedFor : null;
+  const pageProfileKnown = pageProfile !== null && pageProfile.uid === otherSideUid && pageProfile.side === pageSide;
+  useEffect(() => {
+    if (!otherSideUid || !pageSide || pageProfileKnown) return;
+    let active = true;
+    getDoc(doc(db, pageSide === "employer" ? "employers" : "job_seekers", otherSideUid))
+      .then((snap) => {
+        if (active) setPageProfile({ uid: otherSideUid, side: pageSide, exists: snap.exists(), plan: snap.data()?.plan || "free" });
+      })
+      .catch((err) => console.error("[Navbar] فشل قراءة بروفايل الصفحة الحالية", err));
+    return () => {
+      active = false;
+    };
+  }, [otherSideUid, pageSide, pageProfileKnown]);
+  const extraSide = pageProfileKnown && pageProfile.exists ? pageSide : null;
+
   async function handleSignOut() {
     if (auth.currentUser) await removePushTokenOnSignOut(auth.currentUser.uid);
     await signOut(auth);
     router.push("/");
   }
 
-  const isPremium = employerPlan === "premium";
+  const isPremium = (extraSide === "employer" ? pageProfile?.plan : employerPlan) === "premium";
 
   // الهيدر لازم يعكس الصفحة اللي المستخدم واقف فيها دلوقتي، مش آخر دور سجّل بيه دخول —
   // لأن نفس الحساب ممكن يكون عنده بروفايل صاحب عمل وبروفايل باحث عن شغل في نفس الوقت
@@ -220,8 +246,8 @@ export default function Navbar() {
   const isSeekerContext = pathname.startsWith("/seeker");
   const isEmployerContext = pathname.startsWith("/employer") || pathname.startsWith("/admin");
 
-  const showSeekerItems = userType === "job_seeker" && !isEmployerContext;
-  const showEmployerItems = userType === "employer" && !isSeekerContext;
+  const showSeekerItems = (userType === "job_seeker" && !isEmployerContext) || extraSide === "job_seeker";
+  const showEmployerItems = (userType === "employer" && !isSeekerContext) || extraSide === "employer";
   const showAdminLink = isAdmin && !isSeekerContext;
 
   // العنصر الأساسي اللي بيفضل ظاهر في صف الموبايل الواحد (الباقي بيروح في القايمة بنفس ترتيبه):
