@@ -1,11 +1,13 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import RegisterForm, { Role } from "@/components/RegisterForm";
+import RoleMismatchNotice from "@/components/RoleMismatchNotice";
+import { isAccountType } from "@/lib/accountType";
 import { logFunnelEvent } from "@/lib/registrationFunnel";
 import { saveReferralFromUrl } from "@/lib/employerReferral";
 
@@ -22,6 +24,18 @@ const ADMIN_EMAILS = ["elshoghl27@gmail.com", "mohamedzakaria2727@gmail.com"];
 const WHATSAPP_NUMBER = "201012735333";
 
 const COLORS = { ink: "#14213D", inkSoft: "#4A5568" };
+
+// هل المستخدم اختار نوع صريح (chosen) غير نوع الحساب المحفوظ؟ حسابات قديمة عندها البروفايلين مع بعض: رسالة "سجّل بحساب
+// تاني" كانت هتبقى غلط ليها، فبتتوجّه زي ما كانت. فشل القراءة = الرسالة تظهر.
+async function isRoleMismatch(uid: string, chosen: string | null, stored: Role): Promise<boolean> {
+  if (!isAccountType(chosen) || chosen === stored) return false;
+  try {
+    const profile = await getDoc(doc(db, chosen === "employer" ? "employers" : "job_seekers", uid));
+    return !profile.exists();
+  } catch {
+    return true;
+  }
+}
 
 export default function RegisterPage() {
   return (
@@ -47,6 +61,9 @@ function RegisterPageInner() {
     searchParams.get("role") === "employer" ? "employer" : "job_seeker"
   );
   const [checkingSession, setCheckingSession] = useState(true);
+  // نوع الحساب المحفوظ لما يطلع غير اللي المستخدم اختاره: بنعرض RoleMismatchNotice بدل التوجيه
+  const [mismatch, setMismatch] = useState<Role | null>(null);
+  const toggledRef = useRef(false);
 
   // رابط إحالة صاحب عمل (?ref=<uid>) — بيتحفظ بس هنا، والتسجيل الفعلي بعد إنشاء الشركة (EmployerOnboardingForm)
   useEffect(() => {
@@ -58,6 +75,7 @@ function RegisterPageInner() {
   // اللينك، بس سيبه قديم كان مربك بصريًا (?role=employer فاضل مكتوب رغم اختيار باحث شغل).
   function selectRole(newRole: Role) {
     setRole(newRole);
+    toggledRef.current = true;
     (window as any).fbq?.("trackCustom", "SelectAccountType", { type: newRole });
     logFunnelEvent("role_selected", newRole);
     const params = new URLSearchParams(searchParams.toString());
@@ -84,6 +102,12 @@ function RegisterPageInner() {
       try {
         const userDoc = await getDoc(doc(db, "users", user.uid));
         const type = userDoc.exists() ? userDoc.data().userType : null;
+        const chosen = new URLSearchParams(window.location.search).get("role");
+        if (isAccountType(type) && (await isRoleMismatch(user.uid, chosen, type))) {
+          setMismatch(type);
+          setCheckingSession(false);
+          return;
+        }
         router.replace(type === "employer" ? "/employer" : "/seeker");
       } catch (err) {
         console.error("[RegisterPage] فشل التحقق من جلسة المستخدم الحالية", err);
@@ -93,8 +117,27 @@ function RegisterPageInner() {
     return () => unsubscribe();
   }, [router]);
 
-  function handleSuccess(selectedRole: Role) {
-    router.push(selectedRole === "job_seeker" ? "/seeker" : "/employer");
+  function goToAccount(accountRole: Role) {
+    router.push(accountRole === "job_seeker" ? "/seeker" : "/employer");
+  }
+
+  // accountRole = النوع المحفوظ فعلًا، وselectedRole = اللي الفورم دخل بيه (بعد رجوع جوجل بيبقى المحفوظ قبل الـredirect).
+  // الرسالة للاختيار الصريح بس: /register من غير role ممكن يكون صاحب عمل داخل على حسابه والتوجل على الافتراضي (باحث).
+  async function handleSuccess(accountRole: Role, selectedRole: Role) {
+    const uid = auth.currentUser?.uid;
+    const chosen = selectedRole === "employer" || toggledRef.current || isAccountType(searchParams.get("role"));
+    if (!uid || !chosen || selectedRole === accountRole) {
+      goToAccount(accountRole);
+      return;
+    }
+    // "جاري التحميل" بدل ما الفورم يرجع تفاعلي لحظة القراءة
+    setCheckingSession(true);
+    if (await isRoleMismatch(uid, selectedRole, accountRole)) {
+      setMismatch(accountRole);
+      setCheckingSession(false);
+    } else {
+      goToAccount(accountRole);
+    }
   }
 
   if (checkingSession) {
@@ -102,6 +145,16 @@ function RegisterPageInner() {
       <div dir="rtl" style={{ textAlign: "center", padding: 60 }}>
         <p>جاري التحميل...</p>
       </div>
+    );
+  }
+
+  if (mismatch) {
+    return (
+      <RoleMismatchNotice
+        accountType={mismatch}
+        onContinue={() => goToAccount(mismatch)}
+        onSignedOut={() => setMismatch(null)}
+      />
     );
   }
 

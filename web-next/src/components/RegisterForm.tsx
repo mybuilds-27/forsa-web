@@ -30,6 +30,7 @@ import { logFunnelEvent } from "@/lib/registrationFunnel";
 import { sendVerificationEmailWithContinue } from "@/lib/emailVerificationGate";
 import { FREE_JOBS_ACC, FREE_PLAN_LIMITS } from "@/lib/planLimits";
 import { completeSignIn } from "@/lib/accountType";
+import { clearGoogleAccountPicker, shouldPickGoogleAccount } from "@/lib/googleAccountPicker";
 import { trackSignupCompleted } from "@/lib/analyticsEvents";
 
 export type Role = "job_seeker" | "employer";
@@ -97,7 +98,8 @@ type Props = {
   // بيتنادى بعد ما الحساب يتأكد إنه موجود (سواء اتعمله إنشاء أو دخول) ومش حساب أدمن —
   // الصفحة بتستخدمه للتوجيه لـ/seeker أو /employer، والمودال بيستخدمه عشان يكمّل التقديم
   // على الوظيفة فورًا من غير ما يحتاج المستخدم يدوس "قدم الآن" تاني.
-  onSuccess: (role: Role) => void;
+  // role = نوع الحساب المحفوظ، وselectedRole = الدور اللي كان مختار في الفورم وقت الدخول (ممكن يختلفوا).
+  onSuccess: (role: Role, selectedRole: Role) => void;
   // بيتغيّر (counter) كل ما لينك "عندك حساب بالفعل؟" فوق اللوجو في register/page.tsx يتدوس
   // عليه — بيفتح فورم الإيميل في وضع "دخول" مباشرة. undefined يعني معندناش زرار خارجي بيطلب
   // كده (زي مودال التقديم على وظيفة).
@@ -253,6 +255,8 @@ export default function RegisterForm({
   async function routeAfterAuth(selectedRole: Role, displayNameOverride?: string, requiresEmailVerification?: boolean) {
     const user = auth.currentUser;
     if (!user) return;
+    // هنا مش وقت الضغطة: لو المستخدم قفل نافذة جوجل وجرب تاني، اختيار الحساب لازم يظهر برضه
+    clearGoogleAccountPicker();
 
     // لازم نفحص الأدمن هنا قبل أي حاجة — routeAfterAuth هي أول حاجة بتتنفذ فورًا بعد أي
     // تسجيل دخول جديد، بغض النظر عن السياق (صفحة أو مودال).
@@ -276,7 +280,7 @@ export default function RegisterForm({
       return;
     }
 
-    onSuccess(result.role);
+    onSuccess(result.role, selectedRole);
   }
 
   async function handleGoogleSignIn() {
@@ -286,6 +290,8 @@ export default function RegisterForm({
     (window as any).fbq?.("trackCustom", "SelectSignupMethod", { method: "google" });
     logFunnelEvent("method_selected", role, "google");
     const provider = new GoogleAuthProvider();
+    // نفس الـprovider بيتستخدم في الـpopup وفي الـredirect تحت
+    if (shouldPickGoogleAccount()) provider.setCustomParameters({ prompt: "select_account" });
     try {
       const cred = await signInWithPopup(auth, provider);
       trackIfNewAccount(cred, role);
