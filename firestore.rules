@@ -33,8 +33,10 @@ service cloud.firestore {
     match /job_seekers/{userId} {
       allow read: if request.auth != null
                   && (request.auth.uid == userId
-                      || resource.data.consentToShare == true
-                      || isAdmin());
+                      || isAdmin()
+                      || (resource.data.consentToShare == true
+                          && exists(/databases/$(database)/documents/employers/$(request.auth.uid))
+                          && !isBannedEmployer(request.auth.uid)));
       allow create: if request.auth != null && request.auth.uid == userId
                     && (hasUserType(userId, 'job_seeker') || isAdmin());
       allow update: if request.auth != null && request.auth.uid == userId;

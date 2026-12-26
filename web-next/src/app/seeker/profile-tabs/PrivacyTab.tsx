@@ -19,7 +19,8 @@ export default function PrivacyTab({ initialData, onSaved }: Props) {
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    setConsentToShare(initialData.consentToShare !== false);
+    // لازم true صريحة: قاعدة job_seekers والبحث عن كوادر بيعاملوا الحقل الناقص كأنه مخفي
+    setConsentToShare(initialData.consentToShare === true);
     setHideCompanyNames(!!initialData.hideCompanyNames);
     setEmailNotificationsEnabled(initialData.emailNotificationsEnabled !== false);
   }, [initialData]);

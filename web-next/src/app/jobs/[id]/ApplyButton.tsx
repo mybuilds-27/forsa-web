@@ -497,6 +497,10 @@ export default function ApplyButtonProvider({
                 <div style={{ color: "#B03A14", fontSize: 13, marginBottom: 12 }}>{missingInfoError}</div>
               )}
 
+              <p style={{ margin: "0 0 12px", fontSize: 13, color: "#4A5568", lineHeight: 1.8 }}>
+                لما تقدّم، الشركة دي هتشوف اسمك ورقمك وبيانات بروفايلك، وإيميلك وسيرتك الذاتية لو ضفتهم، علشان تتواصل معاك.
+              </p>
+
               <button
                 type="submit"
                 disabled={savingMissingInfo}

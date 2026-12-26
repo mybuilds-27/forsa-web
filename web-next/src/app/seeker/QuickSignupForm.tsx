@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { addSeekerContactWrite } from "@/lib/seekerContact";
@@ -131,6 +132,11 @@ export default function QuickSignupForm({ onSaved }: Props) {
         </div>
 
         {error && <div style={{ color: "#B03A14", marginBottom: 10, fontSize: 13.5 }}>{error}</div>}
+
+        <p style={{ margin: 0, fontSize: 13, color: "#4A5568", lineHeight: 1.8 }}>
+          بروفايلك هيظهر لأصحاب العمل المسجلين على الموقع علشان يلاقوك. رقمك وإيميلك مش بيظهروا غير للشركة اللي تقدّم عندها أو اللي على الباقة المدفوعة، وتقدر تخفي بروفايلك في أي وقت من تبويب الخصوصية في حسابك.{" "}
+          <Link href="/privacy" target="_blank" style={{ color: "#14213D", textDecoration: "underline" }}>سياسة الخصوصية</Link>
+        </p>
 
         <button type="submit" disabled={saving} style={saveBtnStyle}>
           {saving ? "جاري الحفظ..." : "احفظ وابدأ التصفح"}
