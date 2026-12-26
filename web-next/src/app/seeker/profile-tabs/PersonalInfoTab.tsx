@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, db, storage } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { deleteReplacedFile, storedFileProblem, uploadStoredFile } from "@/lib/storageFiles";
 import { addSeekerContactWrite, withoutSeekerContact } from "@/lib/seekerContact";
 import { GOVERNORATES, GOVERNORATE_CITIES, MILITARY_STATUS_LABELS } from "@/lib/constants";
 import FileUploadButton from "@/components/FileUploadButton";
-import { h3Style, descStyle, gridStyle, labelStyle, inputStyle, saveBtnStyle, savedMsgStyle } from "./sharedStyles";
+import { h3Style, descStyle, fileErrorStyle, gridStyle, labelStyle, inputStyle, saveBtnStyle, savedMsgStyle } from "./sharedStyles";
 import { MISSING_BORDER_COLOR, MissingTag, useScrollToField, type ScrollTarget } from "./missingFieldUI";
 
 type Props = {
@@ -28,6 +28,7 @@ export default function PersonalInfoTab({ initialData, onSaved, isNewProfile, mi
   const [militaryStatus, setMilitaryStatus] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoStatus, setPhotoStatus] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [photoURL, setPhotoURL] = useState("");
   const [governorate, setGovernorate] = useState("");
   const [citySelect, setCitySelect] = useState("");
@@ -64,6 +65,14 @@ export default function PersonalInfoTab({ initialData, onSaved, isNewProfile, mi
   useScrollToField(scrollTarget, "governorate");
   useScrollToField(scrollTarget, "city");
 
+  // ملف مرفوض مبيتحفظش في الـstate، فمبيترفعش مع الحفظ
+  function handlePhotoFile(file: File | null) {
+    const problem = file && storedFileProblem("photo", file);
+    setPhotoFile(problem ? null : file);
+    setPhotoStatus("");
+    setPhotoError(problem === "type" ? "الصورة لازم تكون JPG أو PNG" : problem === "size" ? "حجم الصورة لازم يكون أقل من 2 ميجا" : "");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const user = auth.currentUser;
@@ -88,16 +97,10 @@ export default function PersonalInfoTab({ initialData, onSaved, isNewProfile, mi
     };
 
     if (photoFile) {
-      if (photoFile.size > 2 * 1024 * 1024) {
-        alert("حجم الصورة أكبر من 2 ميجا — اختار صورة أصغر.");
-        setSaving(false);
-        return;
-      }
       try {
         setPhotoStatus("جاري رفع الصورة...");
-        const photoRef = ref(storage, `photos/${user.uid}/${photoFile.name}`);
-        await uploadBytes(photoRef, photoFile);
-        data.photoURL = await getDownloadURL(photoRef);
+        data.photoURL = await uploadStoredFile("photo", user.uid, photoFile);
+        setPhotoFile(null);
         setPhotoStatus("تم رفع الصورة ✓");
       } catch (err) {
         console.error("Photo upload failed", err);
@@ -112,6 +115,7 @@ export default function PersonalInfoTab({ initialData, onSaved, isNewProfile, mi
     batch.set(doc(db, "job_seekers", user.uid), withoutSeekerContact(data), { merge: true });
     addSeekerContactWrite(batch, user.uid, { phone, email });
     await batch.commit();
+    if (data.photoURL) deleteReplacedFile("photo", user.uid, initialData.photoURL, data.photoURL);
 
     setSaving(false);
     setSaved(true);
@@ -192,8 +196,9 @@ export default function PersonalInfoTab({ initialData, onSaved, isNewProfile, mi
             label="📷 اختيار صورة"
             accept="image/*"
             fileName={photoFile?.name || (photoURL ? "✓ صورة محفوظة بالفعل" : undefined)}
-            onChange={setPhotoFile}
+            onChange={handlePhotoFile}
           />
+          {photoError && <div role="alert" style={fileErrorStyle}>{photoError}</div>}
           <div style={{ fontSize: 12.5, color: "#4A5568", marginTop: 6 }}>
             {photoStatus || "صورة PNG أو JPG، حد أقصى 2 ميجا"}
           </div>

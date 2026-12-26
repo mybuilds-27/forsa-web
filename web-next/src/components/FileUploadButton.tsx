@@ -25,6 +25,10 @@ export default function FileUploadButton({ label, accept, fileName, onChange }: 
         id={id}
         type="file"
         accept={accept}
+        // تفريغ القيمة قبل الاختيار: من غيره اختيار نفس الملف تاني (بعد رفضه أو بعد الحفظ) مبيشغّلش onChange
+        onClick={(e) => {
+          e.currentTarget.value = "";
+        }}
         onChange={(e) => onChange(e.target.files?.[0] || null)}
         style={hiddenInputStyle}
       />

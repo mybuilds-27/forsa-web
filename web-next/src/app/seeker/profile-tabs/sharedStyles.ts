@@ -1,5 +1,6 @@
 export const h3Style: React.CSSProperties = { marginBottom: 4, fontSize: 18 };
 export const descStyle: React.CSSProperties = { color: "#4A5568", fontSize: 13.5, marginBottom: 18 };
+export const fileErrorStyle: React.CSSProperties = { color: "#B03A14", fontSize: 13.5, marginTop: 6 };
 export const gridStyle: React.CSSProperties = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 };
 export const labelStyle: React.CSSProperties = { display: "block", marginBottom: 4, fontSize: 13.5, fontWeight: 600 };
 export const inputStyle: React.CSSProperties = { width: "100%", padding: 8, border: "1px solid #ccc", borderRadius: 6, fontSize: 14 };

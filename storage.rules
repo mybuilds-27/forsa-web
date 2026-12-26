@@ -1,0 +1,44 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function maxMB(mb) {
+      return request.resource.size <= mb * 1024 * 1024;
+    }
+    // أي صورة ما عدا SVG (ممكن يكون جواه سكريبت)
+    function isRasterImage() {
+      return request.resource.contentType.matches('image/.*')
+          && !request.resource.contentType.matches('image/svg.*');
+    }
+
+    // صورة الباحث
+    match /photos/{uid}/{fileName} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && maxMB(2) && isRasterImage();
+      allow delete: if isOwner(uid);
+    }
+
+    // الـCV
+    match /cvs/{uid}/{fileName} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && maxMB(5)
+                            && request.resource.contentType == 'application/pdf';
+      allow delete: if isOwner(uid);
+    }
+
+    // لوجو الشركة
+    match /logos/{uid}/{fileName} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && maxMB(2) && isRasterImage();
+      allow delete: if isOwner(uid);
+    }
+
+    // أي مسار تاني مرفوض
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

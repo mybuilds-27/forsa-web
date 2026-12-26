@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { doc, writeBatch, serverTimestamp } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, db, storage } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { deleteReplacedFile, storedFileProblem, uploadStoredFile } from "@/lib/storageFiles";
 import { GOVERNORATES, GOVERNORATE_CITIES } from "@/lib/constants";
 import { friendlyErrorMessage } from "@/lib/errorMessages";
 import { logClientError } from "@/lib/errorLog";
@@ -30,6 +30,7 @@ export default function EmployerOnboardingForm({ initialData, onSaved }: Props) 
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoURL, setLogoURL] = useState("");
   const [logoStatus, setLogoStatus] = useState("");
+  const [logoError, setLogoError] = useState("");
   const [saving, setSaving] = useState(false);
   // بانر غير blocking بيبان لو الحفظ عدّى SAVE_TIMEOUT_MS ولسه شغال — نفس نمط PostJobTab.tsx
   // (شوف lib/withGracePeriod.ts). مبيتمسحش لوحده بعد فترة ثابتة، بيتقفل بس لما الحفظ يخلص
@@ -61,6 +62,16 @@ export default function EmployerOnboardingForm({ initialData, onSaved }: Props) 
   const cities = governorate ? GOVERNORATE_CITIES[governorate] || [] : [];
   const isEditMode = !!initialData;
 
+  // ملف مرفوض مبيتحفظش في الـstate، فمبيترفعش مع الحفظ
+  function handleLogoFile(file: File | null) {
+    const problem = file && storedFileProblem("logo", file);
+    setLogoFile(problem ? null : file);
+    setLogoStatus("");
+    setLogoError(
+      problem === "type" ? "يجب أن تكون الصورة بصيغة JPG أو PNG" : problem === "size" ? "يجب ألا يتجاوز حجم الصورة 2 ميجابايت" : ""
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const user = auth.currentUser;
@@ -86,16 +97,9 @@ export default function EmployerOnboardingForm({ initialData, onSaved }: Props) 
     }
 
     if (logoFile) {
-      if (logoFile.size > 2 * 1024 * 1024) {
-        alert("حجم الصورة أكبر من 2 ميجابايت. يرجى اختيار صورة أصغر.");
-        setSaving(false);
-        return;
-      }
       try {
         setLogoStatus("جارٍ رفع الشعار...");
-        const fileRef = ref(storage, `logos/${user.uid}/${logoFile.name}`);
-        await uploadBytes(fileRef, logoFile);
-        data.logoURL = await getDownloadURL(fileRef);
+        data.logoURL = await uploadStoredFile("logo", user.uid, logoFile);
         setLogoStatus("تم رفع الشعار.");
       } catch (err) {
         console.error("Logo upload failed", err);
@@ -139,6 +143,7 @@ export default function EmployerOnboardingForm({ initialData, onSaved }: Props) 
         return { value: undefined };
       });
       setSlowSaveNotice(false);
+      if (data.logoURL) deleteReplacedFile("logo", user.uid, initialData?.logoURL, data.logoURL);
 
       if (!isEditMode) {
         // هنا أول تسجيل مكتمل فعليًا لصاحب العمل (بعد ما يكمّل بيانات شركته)، مش عند أول
@@ -219,8 +224,9 @@ export default function EmployerOnboardingForm({ initialData, onSaved }: Props) 
               label="اختر صورة"
               accept="image/*"
               fileName={logoFile?.name || (logoURL ? "تم حفظ صورة بالفعل" : undefined)}
-              onChange={setLogoFile}
+              onChange={handleLogoFile}
             />
+            {logoError && <div role="alert" style={{ color: "#B03A14", fontSize: 13.5, marginTop: 6 }}>{logoError}</div>}
             <div style={{ fontSize: 12.5, color: "#4A5568", marginTop: 6 }}>
               {logoStatus || "صورة PNG أو JPG، بحد أقصى 2 ميجابايت"}
             </div>

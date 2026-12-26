@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { auth, db, storage } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
+import { deleteReplacedFile, storedFileProblem, uploadStoredFile } from "@/lib/storageFiles";
 import { addSeekerContactWrite, withoutSeekerContact } from "@/lib/seekerContact";
 import { SKILL_OPTIONS, LANGUAGE_OPTIONS, SKILL_LEVELS, LANGUAGE_LEVELS } from "@/lib/constants";
 import { SkillEntry, normalizeEntries } from "@/lib/profileFields";
 import SkillLevelPicker from "../SkillLevelPicker";
 import FileUploadButton from "@/components/FileUploadButton";
-import { h3Style, descStyle, labelStyle, inputStyle, saveBtnStyle, savedMsgStyle } from "./sharedStyles";
+import { h3Style, descStyle, fileErrorStyle, labelStyle, inputStyle, saveBtnStyle, savedMsgStyle } from "./sharedStyles";
 import { MISSING_BORDER_COLOR, MissingTag, useScrollToField, type ScrollTarget } from "./missingFieldUI";
 
 type Props = {
@@ -27,6 +27,7 @@ export default function SkillsAndCVTab({ initialData, onSaved, isNewProfile, mis
   const [cvLink, setCvLink] = useState("");
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvStatus, setCvStatus] = useState("");
+  const [cvError, setCvError] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -42,6 +43,14 @@ export default function SkillsAndCVTab({ initialData, onSaved, isNewProfile, mis
   useScrollToField(scrollTarget, "languages");
   useScrollToField(scrollTarget, "bio");
   useScrollToField(scrollTarget, "cvFileURL");
+
+  // ملف مرفوض مبيتحفظش في الـstate، فمبيترفعش مع الحفظ
+  function handleCvFile(file: File | null) {
+    const problem = file && storedFileProblem("cv", file);
+    setCvFile(problem ? null : file);
+    setCvStatus("");
+    setCvError(problem === "type" ? "الملف لازم يكون PDF" : problem === "size" ? "حجم الملف لازم يكون أقل من 5 ميجا" : "");
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -65,16 +74,11 @@ export default function SkillsAndCVTab({ initialData, onSaved, isNewProfile, mis
     else if (!cvFile && initialData.cvFileURL) data.cvFileURL = "";
 
     if (cvFile) {
-      if (cvFile.size > 5 * 1024 * 1024) {
-        alert("حجم الملف أكبر من 5 ميجا — قلّل حجم الملف أو استخدم رابط بدلاً من الرفع المباشر.");
-        setSaving(false);
-        return;
-      }
       try {
         setCvStatus("جاري رفع الملف...");
-        const fileRef = ref(storage, `cvs/${user.uid}/${cvFile.name}`);
-        await uploadBytes(fileRef, cvFile);
-        data.cvFileURL = await getDownloadURL(fileRef);
+        data.cvFileURL = await uploadStoredFile("cv", user.uid, cvFile);
+        // من غيره الملف كان هيترفع تاني مع أي حفظ بعد كده، حتى لو الباحث فضّى خانة الرابط
+        setCvFile(null);
         setCvStatus("تم رفع الملف ✓");
       } catch (err) {
         console.error("CV upload failed", err);
@@ -88,6 +92,7 @@ export default function SkillsAndCVTab({ initialData, onSaved, isNewProfile, mis
     batch.set(doc(db, "job_seekers", user.uid), withoutSeekerContact(data), { merge: true });
     if (typeof data.cvFileURL === "string") addSeekerContactWrite(batch, user.uid, { cvFileURL: data.cvFileURL });
     await batch.commit();
+    if (typeof data.cvFileURL === "string") deleteReplacedFile("cv", user.uid, initialData.cvFileURL, data.cvFileURL);
 
     setSaving(false);
     setSaved(true);
@@ -141,8 +146,9 @@ export default function SkillsAndCVTab({ initialData, onSaved, isNewProfile, mis
             label="📎 اختيار ملف"
             accept="application/pdf"
             fileName={cvFile?.name || (cvLink ? "✓ ملف محفوظ بالفعل" : undefined)}
-            onChange={setCvFile}
+            onChange={handleCvFile}
           />
+          {cvError && <div role="alert" style={fileErrorStyle}>{cvError}</div>}
           <div style={{ fontSize: 12.5, color: "#4A5568", marginTop: 6 }}>
             {cvStatus || "ارفع ملف PDF (حد أقصى 5 ميجا). لو رفعت ملف، هيتجاهل الرابط تحت لو موجود."}
           </div>
