@@ -8,6 +8,7 @@ import { MILITARY_STATUS_LABELS, SKILL_LEVELS, LANGUAGE_LEVELS, EDUCATION_LEVEL_
 import { calculateProfileCompletion } from "@/lib/profileCompletion";
 import { applicantWhatsAppMessage, buildWhatsAppChatLink, buildWhatsAppLink, whatsappButtonStyle } from "@/lib/whatsappLink";
 import CVPreview from "./CVPreview";
+import SeekerPhoto from "./SeekerPhoto";
 import { fetchApplicantLiveProfile, formatCityGovernorate, mergeApplicantDisplay } from "@/lib/applicantLiveProfile";
 import {
   jobCardContainerStyle,
@@ -160,13 +161,11 @@ export default function ApplicantCard({
     <div style={{ ...jobCardContainerStyle, padding: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          {s.photoURL && (
-            <img
-              src={s.photoURL}
-              alt={s.fullName || "المرشح"}
-              style={{ width: 48, height: 48, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }}
-            />
-          )}
+          <SeekerPhoto
+            src={s.photoURL}
+            alt={s.fullName || "المرشح"}
+            style={{ width: 48, height: 48, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }}
+          />
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               <h4 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: "#14213D" }}>{s.fullName || "بدون اسم"}</h4>

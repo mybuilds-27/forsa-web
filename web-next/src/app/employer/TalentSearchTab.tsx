@@ -15,6 +15,7 @@ import {
 } from "@/lib/constants";
 import { educationDisplay, normalizeEntries } from "@/lib/profileFields";
 import { activePillStyle, pausedPillStyle } from "@/lib/jobCardStyles";
+import SeekerPhoto from "@/components/SeekerPhoto";
 import SeekerDetailModal from "./SeekerDetailModal";
 import { friendlyErrorMessage } from "@/lib/errorMessages";
 
@@ -380,9 +381,7 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
                   alignItems: "center",
                 }}
               >
-                {s.photoURL && (
-                  <img src={s.photoURL} alt={s.fullName || "باحث عن عمل"} style={{ width: 48, height: 48, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
-                )}
+                <SeekerPhoto src={s.photoURL} alt={s.fullName || "باحث عن عمل"} style={{ width: 48, height: 48, objectFit: "cover", borderRadius: "50%", flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <h4 style={{ margin: 0, fontSize: 16 }}>{s.fullName || "بدون اسم"}</h4>

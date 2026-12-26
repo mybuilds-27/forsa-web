@@ -6,6 +6,7 @@ import { MILITARY_STATUS_LABELS, SKILL_LEVELS, LANGUAGE_LEVELS, EXPERIENCE_LEVEL
 import { educationDisplay, normalizeEntries, formatEntries } from "@/lib/profileFields";
 import { revealSeekerContact } from "@/lib/seekerContact";
 import EmailVerificationNotice from "@/components/EmailVerificationNotice";
+import SeekerPhoto from "@/components/SeekerPhoto";
 import UpgradeModal from "./UpgradeModal";
 import InviteToJobModal from "./InviteToJobModal";
 import { buildWhatsAppChatLink, buildWhatsAppLink, talentWhatsAppMessage, whatsappButtonStyle } from "@/lib/whatsappLink";
@@ -202,9 +203,7 @@ export default function SeekerDetailModal({ seeker: s, employerPlan, defaultInvi
             ✕
           </button>
 
-          {s.photoURL && (
-            <img src={s.photoURL} alt={s.fullName || "باحث عن عمل"} style={{ width: 72, height: 72, objectFit: "cover", borderRadius: "50%", marginBottom: 14 }} />
-          )}
+          <SeekerPhoto src={s.photoURL} alt={s.fullName || "باحث عن عمل"} style={{ width: 72, height: 72, objectFit: "cover", borderRadius: "50%", marginBottom: 14 }} />
           <h2 style={{ marginBottom: 4 }}>{s.fullName || "بدون اسم"}</h2>
           <div style={{ color: "#4A5568", marginBottom: 4 }}>{s.jobTitle || ""}</div>
           <div style={{ fontSize: 12.5, color: "#4A5568", marginBottom: 12 }}>
