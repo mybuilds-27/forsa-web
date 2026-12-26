@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
+import { addSeekerSalaryWrite, readOwnSeekerProfile } from "@/lib/seekerContact";
 import { SPECIALIZATION_OPTIONS, EXPERIENCE_LEVELS, SPECIALIZATION_KEYWORD_MAP } from "@/lib/constants";
 import KeywordsPicker, { MAX_KEYWORDS } from "@/components/KeywordsPicker";
-import { h3Style, descStyle, gridStyle, labelStyle, inputStyle, saveBtnStyle, savedMsgStyle } from "./sharedStyles";
+import { h3Style, descStyle, ghostBtnStyle, gridStyle, labelStyle, inputStyle, saveBtnStyle, savedMsgStyle } from "./sharedStyles";
 import { MISSING_BORDER_COLOR, MissingTag, useScrollToField, type ScrollTarget } from "./missingFieldUI";
 import { FIELD_OF_STUDY_MAX_LENGTH, fieldOfStudyLooksLikeContact, normalizeFieldOfStudy } from "@/lib/profileFields";
 
@@ -33,6 +34,9 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
+  // قراءة private/contact فشلت (readOwnSeekerProfile): الراتب المخفي مش معروف، فالفورم مقفول لحد ما القراءة تنجح
+  const loadFailed = initialData.privateContactFailed === true;
+  const [retrying, setRetrying] = useState(false);
 
   useEffect(() => {
     setJobTitle(initialData.jobTitle || "");
@@ -67,10 +71,24 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
   useScrollToField(scrollTarget, "educationLevel");
   useScrollToField(scrollTarget, "jobType");
 
+  async function handleRetry() {
+    const user = auth.currentUser;
+    if (!user) return;
+    setRetrying(true);
+    try {
+      const profile = await readOwnSeekerProfile(user.uid);
+      // بيحدّث بيانات كل التابات (OnboardingForm) بالبروفايل الكامل، من غير أي كتابة
+      if (profile.exists && !profile.data.privateContactFailed) onSaved(profile.data);
+    } catch (err) {
+      console.error("[JobPreferencesTab] فشلت إعادة تحميل البروفايل", err);
+    }
+    setRetrying(false);
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const user = auth.currentUser;
-    if (!user) return;
+    if (!user || loadFailed) return;
 
     setError("");
     setSaved(false);
@@ -108,7 +126,13 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
       ...(isNewProfile ? { consentToShare: true } : {}),
     };
 
-    await setDoc(doc(db, "job_seekers", user.uid), data, { merge: true });
+    // الراتب بيتكتب لوحده (معروض في العام، أو مخفي في private/contact) في نفس الـbatch. data نفسها بالراتب بتروح لـonSaved
+    // عشان الحالة المحلية تفضل كاملة.
+    const { expectedSalary: salary, ...publicData } = data;
+    const batch = writeBatch(db);
+    batch.set(doc(db, "job_seekers", user.uid), publicData, { merge: true });
+    addSeekerSalaryWrite(batch, user.uid, salary, showSalary);
+    await batch.commit();
 
     setSaving(false);
     setSaved(true);
@@ -120,7 +144,16 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
       <h3 style={h3Style}>💼 البيانات الوظيفية</h3>
       <p style={descStyle}>نوع الوظيفة اللي بتدوّر عليها ومتطلباتها.</p>
 
-      <div style={gridStyle}>
+      {loadFailed && (
+        <div role="alert" style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 10, color: "#B03A14", marginBottom: 14, fontSize: 14 }}>
+          <span>حصلت مشكلة في تحميل بياناتك، جرّب تاني</span>
+          <button type="button" onClick={handleRetry} disabled={retrying} style={ghostBtnStyle}>
+            {retrying ? "جاري التحميل..." : "جرّب تاني"}
+          </button>
+        </div>
+      )}
+
+      <div style={{ ...gridStyle, ...(loadFailed && { opacity: 0.5 }) }} inert={loadFailed}>
         <div id="field-jobTitle">
           <label style={labelStyle}>المسمى الوظيفي المطلوب{missingKeys?.has("jobTitle") && <MissingTag />}</label>
           <input
@@ -254,7 +287,7 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
       </div>
 
       {error && <div style={{ color: "#B03A14", marginBottom: 10, fontSize: 13.5 }}>{error}</div>}
-      <button type="submit" disabled={saving} style={saveBtnStyle}>
+      <button type="submit" disabled={saving || loadFailed} style={{ ...saveBtnStyle, ...(loadFailed && { opacity: 0.45, cursor: "not-allowed" }) }}>
         {saving ? "جاري الحفظ..." : "حفظ البيانات الوظيفية"}
       </button>
       {saved && <div style={savedMsgStyle}>✓ اتحفظت البيانات</div>}

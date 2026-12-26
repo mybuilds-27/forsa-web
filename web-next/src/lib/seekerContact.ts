@@ -1,4 +1,4 @@
-import { doc, getDoc, type DocumentData, type WriteBatch } from "firebase/firestore";
+import { deleteField, doc, getDoc, type DocumentData, type WriteBatch } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { db, functions } from "./firebase";
 
@@ -16,12 +16,17 @@ export function seekerContactRef(uid: string) {
 
 // بيدمج المستند الفرعي فوق العام: أي حقل موجود في الفرعي (حتى لو فاضي — الباحث مسحه عمدًا) بياخد
 // قيمته، والحقل المش موجود فيه خالص بيرجع لقيمة العام.
+// الراتب المتوقع بالعكس: العام ليه الأولوية لو الحقل موجود فيه (حتى null)، وإلا الخاص. الهاتف والإيميل والـCV مكانهم
+// الخاص دايمًا، فأي قيمة في العام نسخة قديمة. إنما الراتب مكانه بيتغيّر حسب اختيار الباحث: المعروض في العام بس، والمخفي في
+// الخاص بس (شوف addSeekerSalaryWrite). فوجوده في العام معناه إنه معروض، أو مخفي لسه ما اتنقلش، أو اتكتب من صفحة قديمة
+// مفتوحة من قبل التعديل ده، وفي كل الحالات دي هو الأحدث.
 export function mergeSeekerContact(publicData: DocumentData | null | undefined, privateData: DocumentData | null | undefined) {
   const merged: DocumentData = { ...(publicData || {}) };
   if (privateData) {
     for (const field of SEEKER_CONTACT_FIELDS) {
       if (typeof privateData[field] === "string") merged[field] = privateData[field];
     }
+    if (!("expectedSalary" in merged) && "expectedSalary" in privateData) merged.expectedSalary = privateData.expectedSalary;
   }
   return merged;
 }
@@ -35,28 +40,30 @@ export function withoutSeekerContact<T extends DocumentData>(data: T): T {
   return copy as T;
 }
 
-async function readPrivateContact(uid: string): Promise<DocumentData | null> {
+async function readPrivateContact(uid: string): Promise<{ data: DocumentData | null; failed: boolean }> {
   try {
     const snap = await getDoc(seekerContactRef(uid));
-    return snap.exists() ? snap.data() : null;
+    return { data: snap.exists() ? snap.data() : null, failed: false };
   } catch (err) {
     // فشل قراءة الفرعي ميمنعش عرض البروفايل — بنرجع لقيم المستند العام
     console.error("[seekerContact] فشل قراءة job_seekers/{uid}/private/contact، هيتعرض المستند العام", err);
-    return null;
+    return { data: null, failed: true };
   }
 }
 
 // بروفايل الباحث (لنفسه، أو للأدمن) مدموج مع بيانات التواصل من المستند الفرعي. exists = المستند
-// العام موجود (المعيار القديم لـ"عنده بروفايل").
+// العام موجود (المعيار القديم لـ"عنده بروفايل"). privateContactFailed جوه data (للعرض بس، مبيتكتبش في Firestore): قراءة الفرعي
+// فشلت، فالراتب المخفي مش معروف. JobPreferencesTab بيمنع الحفظ وقتها عشان راتب فاضي ميتكتبش فوق الحقيقي.
 export async function readOwnSeekerProfile(uid: string): Promise<{ exists: boolean; data: DocumentData }> {
-  const [publicSnap, privateData] = await Promise.all([getDoc(doc(db, "job_seekers", uid)), readPrivateContact(uid)]);
+  const [publicSnap, privateContact] = await Promise.all([getDoc(doc(db, "job_seekers", uid)), readPrivateContact(uid)]);
   const publicData = publicSnap.exists() ? publicSnap.data() : null;
-  return { exists: publicSnap.exists(), data: mergeSeekerContact(publicData, privateData) };
+  const data = { ...mergeSeekerContact(publicData, privateContact.data), privateContactFailed: privateContact.failed };
+  return { exists: publicSnap.exists(), data };
 }
 
 // بيانات التواصل بس لباحث معيّن (للأدمن في ReporterInfo وadminExports) — الفرعي ولو مش موجود العام
 export async function readSeekerContactWithFallback(uid: string, publicData: DocumentData | null | undefined): Promise<DocumentData> {
-  const privateData = await readPrivateContact(uid);
+  const { data: privateData } = await readPrivateContact(uid);
   return mergeSeekerContact(publicData, privateData);
 }
 
@@ -68,6 +75,13 @@ export function addSeekerContactWrite(batch: WriteBatch, uid: string, contact: S
     if (typeof contact[field] === "string") fields[field] = contact[field];
   }
   if (Object.keys(fields).length > 0) batch.set(seekerContactRef(uid), fields, { merge: true });
+}
+
+// بيضيف كتابة الراتب المتوقع على نفس الـbatch في مكان واحد بس: معروض لأصحاب العمل = المستند العام، ومخفي = private/contact.
+// الحقل بيتشال من المكان التاني في نفس الـbatch، فصاحب العمل ميقدرش يقرا راتب مخفي.
+export function addSeekerSalaryWrite(batch: WriteBatch, uid: string, salary: number | null, shown: boolean) {
+  batch.set(doc(db, "job_seekers", uid), { expectedSalary: shown ? salary : deleteField() }, { merge: true });
+  batch.set(seekerContactRef(uid), { expectedSalary: !shown && salary !== null ? salary : deleteField() }, { merge: true });
 }
 
 export type RevealSeekerContactResult =

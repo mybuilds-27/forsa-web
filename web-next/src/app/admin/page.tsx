@@ -34,6 +34,7 @@ import AdminTabBar, { type AdminTab } from "./AdminTabBar";
 import LinkedCompaniesAdminTab from "./LinkedCompaniesAdminTab";
 import EmployersAdminTab from "./EmployersAdminTab";
 import SeekerDeletionAdminTab from "./SeekerDeletionAdminTab";
+import PrivateSalaryAdminSection from "./PrivateSalaryAdminSection";
 import ReferralRewardsAdminSection from "./ReferralRewardsAdminSection";
 import HrTemplateUsageAdminSection from "./HrTemplateUsageAdminSection";
 import ArticlePushAdminSection from "./ArticlePushAdminSection";
@@ -998,6 +999,7 @@ export default function AdminPage() {
         <h1 style={{ fontSize: 22, marginBottom: 14 }}>لوحة الإدارة</h1>
         <AdminTabBar tab={adminTab} onChange={setAdminTab} />
         <SeekerDeletionAdminTab />
+        <PrivateSalaryAdminSection />
       </div>
     );
   }

@@ -16,6 +16,7 @@ const { createEmployerJobExpiryReminders } = require("./jobExpiryReminders");
 const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmin");
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 const { createSeekerDeletion, newApplicantMessage } = require("./seekerDeletion");
+const { createPrivateSalaryMigration } = require("./privateSalary");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -3346,3 +3347,7 @@ exports.seekerDeletionFollowUp = onSchedule(
     await seekerDeletion.followUp();
   }
 );
+
+// أداة مؤقتة: نقل الراتب المتوقع المخفي لـprivate/contact (المنطق في privateSalary.js). بتتمسح بعد ما النقل يخلص.
+const privateSalary = createPrivateSalaryMigration({ getDb: () => getFirestore(), logger, assertAdminCaller });
+exports.adminMigratePrivateSalary = onCall({ timeoutSeconds: 540 }, (request) => privateSalary.adminMigratePrivateSalary(request));

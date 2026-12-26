@@ -1,7 +1,8 @@
 // Firestore وهمي في الذاكرة للاختبارات بس (من غير emulator ولا أي بيانات حقيقية). بيدعم اللي submitJobPost.js
 // وcompanyAdmin.js بيستخدموه: doc/collection/get/getAll، where (== و>= و> و<=) مع count() وget() وlimit()، وrunTransaction
 // (get/create/set/update/delete) بتحقق تفاؤلي، وdoc.update/delete وdb.batch() (update/set/delete) لدوال الحظر. DELETE_FIELD بيمثّل
-// FieldValue.delete() (الحقل بيتشال في update). كل مستند اتقرا
+// FieldValue.delete() (الحقل بيتشال في update). db.batch() بتدعم set بـmerge وشرط lastUpdateTime في update (زي Admin SDK: لو
+// المستند اتغيّر الـbatch كله بيفشل بكود 9). كل مستند اتقرا
 // جوه الـtransaction (حتى لو مش موجود) بيتسجل برقم نسخته، ولو اتغيّر قبل الـcommit الـtransaction بتتعاد (زي
 // Firestore الحقيقي: محاولتين متزامنتين على نفس العداد عمرهم ما يكتبوا نفس القيمة).
 const tick = () => new Promise((r) => setImmediate(r));
@@ -23,8 +24,9 @@ function cmp(a, b) {
 }
 
 class Snapshot {
-  constructor(ref, data) {
+  constructor(ref, data, version) {
     this.ref = ref;
+    this.updateTime = version;
     this.id = ref.id;
     this.exists = data !== undefined;
     this._data = data;
@@ -83,11 +85,25 @@ class Query {
     q._group = this._group;
     return q;
   }
+  // get() بترتّب بالـid أصلًا، فـorderBy(documentId) وselect مبيغيّروش حاجة هنا
+  orderBy() {
+    return this;
+  }
+  select() {
+    return this;
+  }
+  startAfter(id) {
+    const q = new Query(this._db, this.path, this._filters);
+    q._limit = this._limit;
+    q._group = this._group;
+    q._after = id;
+    return q;
+  }
   async get() {
     await tick();
-    const paths = this._matches().sort();
+    const paths = this._matches().sort().filter((p) => !this._after || p.split("/").pop() > this._after);
     const limited = this._limit === undefined ? paths : paths.slice(0, this._limit);
-    const docs = limited.map((p) => new Snapshot(new DocRef(this._db, p), this._db._read(p)));
+    const docs = limited.map((p) => new Snapshot(new DocRef(this._db, p), this._db._read(p), this._db._version(p)));
     return { docs, size: docs.length, empty: docs.length === 0 };
   }
   _matches() {
@@ -191,12 +207,21 @@ class FakeFirestore {
   }
   batch() {
     const ops = [];
+    const checks = [];
     const b = {
-      update: (ref, data) => (ops.push(() => this._update(ref.path, data)), b),
-      set: (ref, data) => (ops.push(() => this._write(ref.path, data)), b),
+      update: (ref, data, precondition) => {
+        if (precondition) checks.push([ref.path, precondition.lastUpdateTime]);
+        ops.push(() => this._update(ref.path, data));
+        return b;
+      },
+      set: (ref, data, options) => {
+        ops.push(() => this._write(ref.path, options?.merge ? applyUpdate(this._read(ref.path) || {}, data) : data));
+        return b;
+      },
       delete: (ref) => (ops.push(() => this._write(ref.path, undefined)), b),
       commit: async () => {
         await tick();
+        if (checks.some(([path, version]) => this._version(path) !== version)) throw Object.assign(new Error("FAILED_PRECONDITION"), { code: 9 });
         this.batchCommits += 1;
         ops.forEach((op) => op());
       },
@@ -214,7 +239,11 @@ class FakeFirestore {
   }
   async getAll(...refs) {
     await tick();
-    return refs.map((r) => new Snapshot(r, this._read(r.path)));
+    // آخر عنصر ممكن يكون خيارات ({ fieldMask }) مش مستند
+    return refs.filter((r) => r instanceof DocRef).map((r) => new Snapshot(r, this._read(r.path), this._version(r.path)));
+  }
+  _version(path) {
+    return this._docs.get(path)?.version || 0;
   }
   _read(path) {
     const e = this._docs.get(path);
