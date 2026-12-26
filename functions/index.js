@@ -15,6 +15,7 @@ const { createRenewJobPost } = require("./renewJobPost");
 const { createEmployerJobExpiryReminders } = require("./jobExpiryReminders");
 const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmin");
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
+const { createSeekerDeletion, newApplicantMessage } = require("./seekerDeletion");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -894,7 +895,8 @@ function isDeliverableEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-async function createNotification({ userId, type, message, link }) {
+// seekerId اختياري: الباحث اللي الإشعار عنه (مش المستلم)، عشان seekerDeletion.js يلاقيه ويشيل اسمه لو حسابه اتحذف
+async function createNotification({ userId, type, message, link, seekerId }) {
   try {
     await getFirestore().collection("notifications").add({
       userId,
@@ -903,6 +905,7 @@ async function createNotification({ userId, type, message, link }) {
       link,
       read: false,
       createdAt: FieldValue.serverTimestamp(),
+      ...(seekerId ? { seekerId } : {}),
     });
   } catch (err) {
     logger.error(`createNotification (${type}): فشل إنشاء إشعار لليوزر ${userId}`, err);
@@ -1150,16 +1153,13 @@ exports.onApplicationCreated = onDocumentCreated(
     const db = getFirestore();
     const jobSnap = await db.collection("job_posts").doc(application.jobPostId).get();
     const jobTitle = jobSnap.exists ? jobSnap.data().title || "وظيفة" : "وظيفة";
-    const applicantName = application.seekerSnapshot?.fullName;
-    const message = applicantName
-      ? `تقدّم مرشح جديد على وظيفة "${jobTitle}": ${applicantName}`
-      : `تقدّم مرشح جديد على وظيفة "${jobTitle}"`;
+    const message = newApplicantMessage(jobTitle, application.seekerSnapshot?.fullName);
     const link = `/employer?tab=company`;
 
     // ثاني حدث بيتغطى بـPush Notifications بعد نجاح المرحلة الأولى (onApplicationStatusChanged) —
     // نفس منطق التوازي (Promise.all) عشان الإشعار الداخلي والـpush يشتغلوا مع بعض بدل التسلسل.
     await Promise.all([
-      createNotification({ userId: application.employerId, type: "new_applicant", message, link }),
+      createNotification({ userId: application.employerId, type: "new_applicant", message, link, seekerId: application.seekerId }),
       sendPushToUser({ userId: application.employerId, title: "مرشح جديد", body: message, link }),
     ]);
   }
@@ -3290,3 +3290,24 @@ exports.adminSetCompanyAgency = onCall({ timeoutSeconds: 300 }, (request) => com
 exports.adminSetCompanyLimit = onCall({ timeoutSeconds: 300 }, (request) => companyAdmin.adminSetCompanyLimit(request));
 // حظر/فك حظر شركة كاملة (كل حساباتها بنفس حظر الحساب الواحد، على دفعات) — نفس timeout حذف صاحب العمل
 exports.adminSetCompanyBanned = onCall({ timeoutSeconds: 540 }, (request) => companyAdmin.adminSetCompanyBanned(request));
+
+// ═══ حذف حساب باحث ═══
+// كل المنطق في seekerDeletion.js. زرار الباحث نفسه (المرحلة 2) هيستخدم نفس deleteSeeker بـsource "self" وuid من request.auth.
+const seekerDeletion = createSeekerDeletion({
+  getDb: () => getFirestore(),
+  getAuth: () => getAuth(),
+  getBucket: () => getStorage().bucket(),
+  logger,
+  adminEmails: ADMIN_EMAILS,
+  assertAdminCaller,
+  phoneKey: dupPhoneKey,
+  phoneVariants: phoneContactVariants,
+});
+exports.adminFindSeeker = onCall((request) => seekerDeletion.adminFindSeeker(request));
+exports.adminDeleteSeeker = onCall({ timeoutSeconds: 540 }, (request) => seekerDeletion.adminDeleteSeeker(request));
+exports.seekerDeletionFollowUp = onSchedule(
+  { schedule: "30 4 * * *", timeZone: "Africa/Cairo", timeoutSeconds: 540 },
+  async () => {
+    await seekerDeletion.followUp();
+  }
+);

@@ -33,6 +33,7 @@ import ApplicantCard from "@/components/ApplicantCard";
 import AdminTabBar, { type AdminTab } from "./AdminTabBar";
 import LinkedCompaniesAdminTab from "./LinkedCompaniesAdminTab";
 import EmployersAdminTab from "./EmployersAdminTab";
+import SeekerDeletionAdminTab from "./SeekerDeletionAdminTab";
 import ReferralRewardsAdminSection from "./ReferralRewardsAdminSection";
 import HrTemplateUsageAdminSection from "./HrTemplateUsageAdminSection";
 import ArticlePushAdminSection from "./ArticlePushAdminSection";
@@ -987,6 +988,16 @@ export default function AdminPage() {
         <h1 style={{ fontSize: 22, marginBottom: 14 }}>لوحة الإدارة</h1>
         <AdminTabBar tab={adminTab} onChange={setAdminTab} />
         <LinkedCompaniesAdminTab />
+      </div>
+    );
+  }
+
+  if (adminTab === "seekerDeletion") {
+    return (
+      <div dir="rtl" style={{ width: "100%", boxSizing: "border-box", maxWidth: 900, margin: "0 auto", padding: "30px 20px" }}>
+        <h1 style={{ fontSize: 22, marginBottom: 14 }}>لوحة الإدارة</h1>
+        <AdminTabBar tab={adminTab} onChange={setAdminTab} />
+        <SeekerDeletionAdminTab />
       </div>
     );
   }

@@ -51,6 +51,10 @@ class DocRef {
     return new Snapshot(this, this._db._read(this.path));
   }
   // زي Admin SDK: update على مستند مش موجود بيرمي NOT_FOUND
+  async set(data) {
+    await tick();
+    this._db._write(this.path, data);
+  }
   async update(data) {
     await tick();
     this._db._update(this.path, data);
@@ -70,11 +74,13 @@ class Query {
   where(field, op, value) {
     const q = new Query(this._db, this.path, [...this._filters, { field, op, value }]);
     q._limit = this._limit;
+    q._group = this._group;
     return q;
   }
   limit(n) {
     const q = new Query(this._db, this.path, this._filters);
     q._limit = n;
+    q._group = this._group;
     return q;
   }
   async get() {
@@ -89,7 +95,7 @@ class Query {
     for (const [p, entry] of this._db._docs) {
       if (entry.data === undefined) continue;
       const parent = p.slice(0, p.lastIndexOf("/"));
-      if (parent !== this.path) continue;
+      if (this._group ? parent.split("/").pop() !== this._group : parent !== this.path) continue;
       const ok = this._filters.every(({ field, op, value }) => {
         const v = entry.data[field];
         if (v === undefined || v === null) return false;
@@ -97,6 +103,7 @@ class Query {
         if (op === ">=") return cmp(v, value) >= 0;
         if (op === ">") return cmp(v, value) > 0;
         if (op === "<=") return cmp(v, value) <= 0;
+        if (op === "in") return value.includes(v);
         throw new Error(`fake: op ${op} مش مدعوم`);
       });
       if (ok) out.push(p);
@@ -118,6 +125,15 @@ class CollectionRef extends Query {
   // من غير id = id تلقائي، زي Admin SDK
   doc(id = `auto${++this._db._autoId}`) {
     return new DocRef(this._db, `${this.path}/${id}`);
+  }
+  // زي Admin SDK: بيرجّع كمان المستندات اللي مالهاش غير subcollections
+  async listDocuments() {
+    await tick();
+    const ids = new Set();
+    for (const [p, entry] of this._db._docs) {
+      if (entry.data !== undefined && p.startsWith(`${this.path}/`)) ids.add(p.slice(this.path.length + 1).split("/")[0]);
+    }
+    return [...ids].map((id) => this.doc(id));
   }
 }
 
@@ -163,6 +179,15 @@ class FakeFirestore {
   }
   doc(path) {
     return new DocRef(this, path);
+  }
+  collectionGroup(name) {
+    const q = new Query(this, name);
+    q._group = name;
+    return q;
+  }
+  async recursiveDelete(ref) {
+    await tick();
+    for (const p of [...this._docs.keys()]) if (p === ref.path || p.startsWith(`${ref.path}/`)) this._write(p, undefined);
   }
   batch() {
     const ops = [];
@@ -260,6 +285,40 @@ class FakeAuth {
     this.calls.push(["revokeRefreshTokens", uid]);
     this._get(uid);
   }
+  async deleteUser(uid) {
+    await tick();
+    this.calls.push(["deleteUser", uid]);
+    this._get(uid);
+    this.users.delete(uid);
+  }
+  async _find(field, value) {
+    await tick();
+    return { ...this._get([...this.users.values()].find((u) => u[field] === value)?.uid) };
+  }
+  getUserByEmail(email) {
+    return this._find("email", email);
+  }
+  getUserByPhoneNumber(phone) {
+    return this._find("phoneNumber", phone);
+  }
 }
 
-module.exports = { FakeFirestore, FakeAuth, DELETE_FIELD };
+// Storage bucket وهمي: files = مسارات الملفات. failOn = جزء من اسم ملف مسحه بيفشل.
+class FakeBucket {
+  constructor() {
+    this.files = new Set();
+    this.failOn = null;
+  }
+  async getFiles({ prefix }) {
+    await tick();
+    const names = [...this.files].filter((name) => name.startsWith(prefix));
+    return [names.map((name) => ({ name, delete: () => this._delete(name) }))];
+  }
+  async _delete(name) {
+    await tick();
+    if (this.failOn && name.includes(this.failOn)) throw Object.assign(new Error(`failed ${name}`), { code: 503 });
+    this.files.delete(name);
+  }
+}
+
+module.exports = { FakeFirestore, FakeAuth, FakeBucket, DELETE_FIELD };
