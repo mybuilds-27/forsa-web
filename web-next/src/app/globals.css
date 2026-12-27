@@ -402,3 +402,152 @@ a {
   -webkit-appearance: none;
   appearance: none;
 }
+
+/* /hr-glossary: صندوق البحث لاصق فوق، والتصنيفات سطر واحد بيتسحب على الموبايل، والكروت classes بدل inline عشان
+   حجم الـHTML. [hidden] لازم قاعدة صريحة لأن display هنا بيغلب إخفاء المتصفح. */
+.glossary-search {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 8px 0;
+  background: var(--background);
+}
+.glossary-search input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  padding-inline-end: 50px;
+  border: 2px solid #14213D;
+  border-radius: 10px;
+  background: #fff;
+  color: #14213D;
+  font-family: inherit;
+  font-size: 18px;
+}
+.glossary-search button {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #4A5568;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.glossary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.glossary-chips button {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid #14213D33;
+  border-radius: 999px;
+  background: #fff;
+  color: #14213D;
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.glossary-chips button[aria-pressed="true"] {
+  background: #14213D;
+  border-color: #14213D;
+  color: #fff;
+  font-weight: 700;
+}
+.glossary-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.glossary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.glossary-section h2 {
+  margin: 0 0 12px;
+  color: #14213D;
+  font-size: 19px;
+  font-weight: 800;
+}
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.glossary-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid #14213D22;
+  border-radius: 10px;
+  background: #fff;
+  color: #14213D;
+  scroll-margin-top: 90px;
+}
+.glossary-section[hidden],
+.glossary-card[hidden] {
+  display: none;
+}
+.glossary-card:target {
+  border-color: #E8A33D;
+  background: #FFF8EA;
+}
+.glossary-card h3 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.glossary-full {
+  color: #4A5568;
+  font-size: 14px;
+}
+.glossary-card strong {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.glossary-card p {
+  margin: 0;
+  color: #4A5568;
+  font-size: 14.5px;
+  line-height: 1.8;
+}
+.glossary-card button {
+  margin-top: auto;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  color: #4A5568;
+  font-family: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.glossary-card button::before {
+  content: "نسخ الرابط";
+}
+.glossary-card button[data-copied]::before {
+  content: "اتنسخ";
+}
+@media (max-width: 640px) {
+  .glossary-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -20px;
+    padding: 0 20px 6px;
+  }
+}

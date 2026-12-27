@@ -38,3 +38,8 @@ export function trackJobPosted(jobId: string, plan: string) {
 export function trackLeaveCalcUsed() {
   trackOnce("leave_calc", "leave_calc_used", {});
 }
+
+// قاموس مصطلحات الموارد البشرية: أول بحث (حرفين أو أكتر) في نفس تحميل الصفحة، من غير كلمة البحث
+export function trackHrGlossarySearch() {
+  trackOnce("hr_glossary", "hr_glossary_search", {});
+}

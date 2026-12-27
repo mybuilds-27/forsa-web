@@ -88,6 +88,11 @@ export default function HrTemplatesPage() {
         للمحاسبين والمبيعات والموارد البشرية والمخازن.
       </div>
 
+      <div style={{ marginBottom: 20, padding: "14px 16px", background: "#F8F6F0", border: "1px solid #14213D1F", borderRadius: 10, color: "#14213D", lineHeight: 1.8 }}>
+        لمعرفة معنى مصطلح إنجليزي في الموارد البشرية، مثل KPI أو TNA، ابحث في{" "}
+        <Link href="/hr-glossary" style={{ color: "#14213D", fontWeight: 700 }}>قاموس مصطلحات الموارد البشرية</Link>.
+      </div>
+
       {hrTemplates.length === 0 ? (
         <p style={{ color: "#4A5568" }}>مفيش نماذج لسه.</p>
       ) : (

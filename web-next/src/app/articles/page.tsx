@@ -75,6 +75,25 @@ export default function ArticlesPage() {
         لأصحاب العمل: نماذج وصف وظيفي جاهزة للمحاسبين والمبيعات والموارد البشرية والمخازن ←
       </Link>
 
+      <Link
+        href="/hr-glossary"
+        style={{
+          display: "block",
+          marginBottom: 20,
+          padding: "12px 16px",
+          background: "#F8F6F0",
+          border: "1px solid #14213D22",
+          borderRadius: 10,
+          color: "#14213D",
+          fontSize: 14.5,
+          fontWeight: 700,
+          lineHeight: 1.8,
+          textDecoration: "none",
+        }}
+      >
+        سمعت كلمة زي KPI أو Onboarding ومش فاهمها؟ دوّر عليها في قاموس مصطلحات الموارد البشرية ←
+      </Link>
+
       {articles.length === 0 ? (
         <p style={{ color: "#4A5568" }}>مفيش مقالات لسه.</p>
       ) : (

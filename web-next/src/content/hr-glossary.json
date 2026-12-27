@@ -1,0 +1,1554 @@
+{
+ "categories": {
+  "jobs": "مصطلحات إعلانات الوظايف",
+  "recruit": "التوظيف والاختيار",
+  "onboard": "استلام الشغل",
+  "train": "التدريب والتطوير",
+  "comp": "المرتبات والمزايا",
+  "perf": "الأداء والتقييم",
+  "plan": "التخطيط والتقارير",
+  "time": "الحضور والإجازات",
+  "er": "علاقات العمل والانضباط",
+  "exit": "إنهاء الخدمة",
+  "sys": "الأنظمة والإدارة",
+  "culture": "بيئة العمل والثقافة"
+ },
+ "terms": [
+  {
+   "category": "jobs",
+   "term": "CV",
+   "full": "Curriculum Vitae",
+   "ar": "السيرة الذاتية",
+   "desc": "الورقة اللي فيها بياناتك وخبراتك ومؤهلاتك، وبتبعتها لما تقدّم على وظيفة.",
+   "aliases": "سي في"
+  },
+  {
+   "category": "jobs",
+   "term": "Resume",
+   "full": "Resume",
+   "ar": "السيرة الذاتية المختصرة",
+   "desc": "نفس فكرة الـ CV بس أقصر، غالبًا صفحة أو اتنين، ومستخدمة أكتر في الشركات الأمريكية.",
+   "aliases": "ريزيومي"
+  },
+  {
+   "category": "jobs",
+   "term": "Cover Letter",
+   "full": "Cover Letter",
+   "ar": "خطاب التقديم",
+   "desc": "رسالة قصيرة مع الـ CV بتقول فيها ليه انت مناسب للوظيفة دي بالذات.",
+   "aliases": "كافر ليتر"
+  },
+  {
+   "category": "jobs",
+   "term": "Full-time",
+   "full": "Full-time",
+   "ar": "دوام كامل",
+   "desc": "شغل يومي بعدد الساعات الكامل، غالبًا 8 ساعات.",
+   "aliases": "فول تايم"
+  },
+  {
+   "category": "jobs",
+   "term": "Part-time",
+   "full": "Part-time",
+   "ar": "دوام جزئي",
+   "desc": "شغل بعدد ساعات أقل من الدوام الكامل.",
+   "aliases": "بارت تايم"
+  },
+  {
+   "category": "jobs",
+   "term": "Shift",
+   "full": "Shift",
+   "ar": "وردية",
+   "desc": "فترة شغل محددة، زي وردية الصبح أو الليل، ومنتشرة في المصانع والمستشفيات.",
+   "aliases": "شيفت"
+  },
+  {
+   "category": "jobs",
+   "term": "WFH",
+   "full": "Work From Home",
+   "ar": "الشغل من البيت",
+   "desc": "الوظيفة بتتعمل من البيت ومش محتاج تروح المكتب.",
+   "aliases": "ريموت"
+  },
+  {
+   "category": "jobs",
+   "term": "Remote",
+   "full": "Remote Work",
+   "ar": "الشغل عن بُعد",
+   "desc": "نفس فكرة WFH: تشتغل من أي مكان من غير ما تروح الشركة.",
+   "aliases": "ريموت"
+  },
+  {
+   "category": "jobs",
+   "term": "Hybrid",
+   "full": "Hybrid Work",
+   "ar": "الشغل الهجين",
+   "desc": "أيام في المكتب وأيام من البيت.",
+   "aliases": "هايبرد"
+  },
+  {
+   "category": "jobs",
+   "term": "On-site",
+   "full": "On-site",
+   "ar": "من مقر الشركة",
+   "desc": "لازم تروح الشركة أو المصنع كل يوم.",
+   "aliases": "اون سايت"
+  },
+  {
+   "category": "jobs",
+   "term": "Entry Level",
+   "full": "Entry Level",
+   "ar": "مستوى مبتدئ",
+   "desc": "وظيفة مناسبة للي لسه بادئ ومعندوش خبرة كبيرة.",
+   "aliases": "انتري ليفل"
+  },
+  {
+   "category": "jobs",
+   "term": "Fresh Graduate",
+   "full": "Fresh Graduate",
+   "ar": "خريج جديد",
+   "desc": "اللي لسه متخرج ومعندوش خبرة شغل.",
+   "aliases": "فريش جراد"
+  },
+  {
+   "category": "jobs",
+   "term": "Junior",
+   "full": "Junior",
+   "ar": "موظف مبتدئ",
+   "desc": "مستوى خبرة قليل، غالبًا من سنة لـ 3 سنين.",
+   "aliases": "جونيور"
+  },
+  {
+   "category": "jobs",
+   "term": "Senior",
+   "full": "Senior",
+   "ar": "موظف خبير",
+   "desc": "مستوى خبرة أعلى، وبيشتغل باستقلالية وممكن يوجّه اللي أصغر منه.",
+   "aliases": "سينيور"
+  },
+  {
+   "category": "jobs",
+   "term": "Mid-level",
+   "full": "Mid-level",
+   "ar": "مستوى متوسط",
+   "desc": "بين المبتدئ والخبير، غالبًا من 3 لـ 5 سنين خبرة.",
+   "aliases": "ميد ليفل"
+  },
+  {
+   "category": "jobs",
+   "term": "YOE",
+   "full": "Years of Experience",
+   "ar": "سنين الخبرة",
+   "desc": "عدد سنين الخبرة المطلوبة للوظيفة.",
+   "aliases": "سنين الخبره"
+  },
+  {
+   "category": "jobs",
+   "term": "Immediate Joiner",
+   "full": "Immediate Joiner",
+   "ar": "يقدر يستلم فورًا",
+   "desc": "الشركة عايزة حد يبدأ على طول من غير ما يستنى فترة إخطار في شغله القديم.",
+   "aliases": "ايميديت جوينر"
+  },
+  {
+   "category": "jobs",
+   "term": "Notice Period",
+   "full": "Notice Period",
+   "ar": "فترة الإخطار",
+   "desc": "المدة اللي لازم تفضل فيها في شغلك القديم بعد ما تقدّم استقالتك قبل ما تمشي.",
+   "aliases": "نوتيس بيريد"
+  },
+  {
+   "category": "jobs",
+   "term": "Expected Salary",
+   "full": "Expected Salary",
+   "ar": "المرتب المتوقع",
+   "desc": "المرتب اللي انت عايزه في الوظيفة الجديدة، وغالبًا بيتسأل في الإنترفيو.",
+   "aliases": "اكسبكتد سالاري"
+  },
+  {
+   "category": "jobs",
+   "term": "Negotiable",
+   "full": "Negotiable",
+   "ar": "قابل للتفاوض",
+   "desc": "المرتب أو الشروط ممكن تتناقش ومش ثابتة.",
+   "aliases": "نيجوشيابل"
+  },
+  {
+   "category": "jobs",
+   "term": "Competitive Salary",
+   "full": "Competitive Salary",
+   "ar": "مرتب منافس",
+   "desc": "الشركة بتقول إن مرتبها كويس مقارنة بالسوق، من غير ما تذكر رقم.",
+   "aliases": "كومبيتيتيف سالاري"
+  },
+  {
+   "category": "jobs",
+   "term": "Package",
+   "full": "Salary Package",
+   "ar": "الباكدج",
+   "desc": "المرتب مع كل المزايا التانية، زي التأمين الطبي والمواصلات والبونص.",
+   "aliases": "باكدج"
+  },
+  {
+   "category": "jobs",
+   "term": "References",
+   "full": "References",
+   "ar": "المراجع",
+   "desc": "أسماء ناس اشتغلت معاهم تقدر الشركة تسألهم عنك.",
+   "aliases": "ريفرنسز"
+  },
+  {
+   "category": "jobs",
+   "term": "Portfolio",
+   "full": "Portfolio",
+   "ar": "ملف الأعمال",
+   "desc": "نماذج من شغلك السابق، ومهم في التصميم والبرمجة والتسويق.",
+   "aliases": "بورتفوليو"
+  },
+  {
+   "category": "jobs",
+   "term": "Internship",
+   "full": "Internship",
+   "ar": "تدريب",
+   "desc": "فترة تدريب في شركة، ممكن تكون بمرتب أو من غيره، وغالبًا للطلبة والخريجين.",
+   "aliases": "انترنشيب"
+  },
+  {
+   "category": "jobs",
+   "term": "Freelance",
+   "full": "Freelance",
+   "ar": "عمل حر",
+   "desc": "تشتغل لحسابك وتاخد شغل بالمشروع من أكتر من عميل.",
+   "aliases": "فريلانس"
+  },
+  {
+   "category": "jobs",
+   "term": "Contract Role",
+   "full": "Contract Role",
+   "ar": "وظيفة بعقد مؤقت",
+   "desc": "وظيفة لمدة محددة، زي 6 شهور أو سنة.",
+   "aliases": "كونتراكت"
+  },
+  {
+   "category": "jobs",
+   "term": "Job Title",
+   "full": "Job Title",
+   "ar": "المسمى الوظيفي",
+   "desc": "اسم وظيفتك، زي «محاسب» أو «مندوب مبيعات».",
+   "aliases": "جوب تايتل"
+  },
+  {
+   "category": "jobs",
+   "term": "Requirements",
+   "full": "Requirements",
+   "ar": "المتطلبات",
+   "desc": "الشروط اللي الشركة عايزاها في المتقدم، زي المؤهل والخبرة.",
+   "aliases": "ريكوايرمنتس"
+  },
+  {
+   "category": "jobs",
+   "term": "Responsibilities",
+   "full": "Responsibilities",
+   "ar": "المهام",
+   "desc": "الحاجات اللي هتعملها في الوظيفة يوميًا.",
+   "aliases": "ريسبونسبيليتيز"
+  },
+  {
+   "category": "jobs",
+   "term": "Soft Skills",
+   "full": "Soft Skills",
+   "ar": "المهارات الشخصية",
+   "desc": "مهارات زي التواصل والشغل في فريق وحل المشاكل.",
+   "aliases": "سوفت سكيلز"
+  },
+  {
+   "category": "jobs",
+   "term": "Hard Skills",
+   "full": "Hard Skills",
+   "ar": "المهارات الفنية",
+   "desc": "مهارات تقدر تثبتها، زي Excel أو لغة برمجة أو قيادة عربية.",
+   "aliases": "هارد سكيلز"
+  },
+  {
+   "category": "jobs",
+   "term": "ASAP",
+   "full": "As Soon As Possible",
+   "ar": "في أسرع وقت",
+   "desc": "الشركة محتاجة حد بسرعة.",
+   "aliases": "ازاب"
+  },
+  {
+   "category": "recruit",
+   "term": "JD",
+   "full": "Job Description",
+   "ar": "الوصف الوظيفي",
+   "desc": "ورقة بتوصف الوظيفة: مهامها ومسؤولياتها وشروطها.",
+   "aliases": "جي دي"
+  },
+  {
+   "category": "recruit",
+   "term": "Job Specification",
+   "full": "Job Specification",
+   "ar": "مواصفات شاغل الوظيفة",
+   "desc": "المؤهلات والمهارات المطلوبة في الشخص اللي هيشغل الوظيفة.",
+   "aliases": "جوب سبيسيفيكيشن"
+  },
+  {
+   "category": "recruit",
+   "term": "Requisition",
+   "full": "Job Requisition",
+   "ar": "طلب التعيين",
+   "desc": "طلب رسمي من مدير القسم إن الشركة تعيّن حد جديد.",
+   "aliases": "ريكويزيشن"
+  },
+  {
+   "category": "recruit",
+   "term": "Sourcing",
+   "full": "Sourcing",
+   "ar": "البحث عن المرشحين",
+   "desc": "مرحلة البحث عن ناس مناسبة للوظيفة من مواقع التوظيف واللينكدإن وغيرهم.",
+   "aliases": "سورسنج"
+  },
+  {
+   "category": "recruit",
+   "term": "Screening",
+   "full": "Screening",
+   "ar": "الفرز المبدئي",
+   "desc": "مراجعة الـ CVs أو مكالمة قصيرة علشان تستبعد اللي مش مناسب.",
+   "aliases": "سكريننج"
+  },
+  {
+   "category": "recruit",
+   "term": "Shortlist",
+   "full": "Shortlist",
+   "ar": "القائمة المختصرة",
+   "desc": "المرشحين اللي اتختاروا بعد الفرز علشان يدخلوا الإنترفيو.",
+   "aliases": "شورت ليست"
+  },
+  {
+   "category": "recruit",
+   "term": "ATS",
+   "full": "Applicant Tracking System",
+   "ar": "نظام تتبع المتقدمين",
+   "desc": "برنامج بتستخدمه الشركات علشان تستقبل الـ CVs وتفرزها وتتابع المتقدمين.",
+   "aliases": "اي تي اس"
+  },
+  {
+   "category": "recruit",
+   "term": "Headhunting",
+   "full": "Headhunting",
+   "ar": "اصطياد الكفاءات",
+   "desc": "البحث عن شخص معين شاطر (غالبًا شغال في شركة تانية) وإقناعه ينقل.",
+   "aliases": "هيد هانتنج"
+  },
+  {
+   "category": "recruit",
+   "term": "Talent Acquisition",
+   "full": "Talent Acquisition",
+   "ar": "استقطاب المواهب",
+   "desc": "إدارة التوظيف بالمعنى الأوسع: جذب الناس الكويسة وبناء سمعة الشركة كمكان شغل.",
+   "aliases": "تالنت اكويزيشن"
+  },
+  {
+   "category": "recruit",
+   "term": "Recruiter",
+   "full": "Recruiter",
+   "ar": "مسؤول التوظيف",
+   "desc": "الشخص اللي بيدوّر على المرشحين ويعمل معاهم الإنترفيوهات الأولى.",
+   "aliases": "ريكروتر"
+  },
+  {
+   "category": "recruit",
+   "term": "Phone Screen",
+   "full": "Phone Screening Interview",
+   "ar": "مقابلة تليفونية مبدئية",
+   "desc": "مكالمة قصيرة قبل الإنترفيو الأساسي علشان يتأكدوا من بياناتك وتوقعاتك.",
+   "aliases": "فون سكرين"
+  },
+  {
+   "category": "recruit",
+   "term": "HR Interview",
+   "full": "HR Interview",
+   "ar": "مقابلة الموارد البشرية",
+   "desc": "إنترفيو مع الـ HR عن شخصيتك وتوقعاتك والمرتب.",
+   "aliases": "اتش ار انترفيو"
+  },
+  {
+   "category": "recruit",
+   "term": "Technical Interview",
+   "full": "Technical Interview",
+   "ar": "المقابلة الفنية",
+   "desc": "إنترفيو مع مدير القسم أو حد متخصص علشان يختبر معلوماتك في الشغل نفسه.",
+   "aliases": "تكنيكال انترفيو"
+  },
+  {
+   "category": "recruit",
+   "term": "Competency-based Interview",
+   "full": "Competency-based Interview",
+   "ar": "مقابلة على أساس الكفاءات",
+   "desc": "أسئلة عن مواقف حصلت معاك فعلًا، زي «احكيلي عن مرة حليت مشكلة».",
+   "aliases": "كومبيتنسي"
+  },
+  {
+   "category": "recruit",
+   "term": "STAR",
+   "full": "Situation, Task, Action, Result",
+   "ar": "طريقة STAR للإجابة",
+   "desc": "طريقة ترد بيها في الإنترفيو: الموقف، والمطلوب، وعملت إيه، والنتيجة.",
+   "aliases": "ستار"
+  },
+  {
+   "category": "recruit",
+   "term": "Assessment Center",
+   "full": "Assessment Center",
+   "ar": "مركز التقييم",
+   "desc": "يوم فيه اختبارات وتمارين جماعية لتقييم أكتر من مرشح مع بعض.",
+   "aliases": "اسيسمنت سنتر"
+  },
+  {
+   "category": "recruit",
+   "term": "Offer Letter",
+   "full": "Offer Letter",
+   "ar": "عرض العمل",
+   "desc": "خطاب رسمي من الشركة فيه المسمى والمرتب وميعاد البدء، قبل العقد.",
+   "aliases": "اوفر ليتر"
+  },
+  {
+   "category": "recruit",
+   "term": "Counter Offer",
+   "full": "Counter Offer",
+   "ar": "العرض المضاد",
+   "desc": "لما شركتك الحالية تعرض عليك مرتب أعلى علشان تفضل بعد ما جالك عرض تاني.",
+   "aliases": "كاونتر اوفر"
+  },
+  {
+   "category": "recruit",
+   "term": "Background Check",
+   "full": "Background Check",
+   "ar": "التحقق من الخلفية",
+   "desc": "الشركة بتتأكد من بياناتك وشغلك القديم ومؤهلاتك قبل التعيين.",
+   "aliases": "باك جراوند تشيك"
+  },
+  {
+   "category": "recruit",
+   "term": "Referral",
+   "full": "Employee Referral",
+   "ar": "الترشيح الداخلي",
+   "desc": "موظف في الشركة بيرشّح حد يعرفه لوظيفة، وأحيانًا بياخد مكافأة لو اتعين.",
+   "aliases": "ريفيرال"
+  },
+  {
+   "category": "recruit",
+   "term": "Employer Branding",
+   "full": "Employer Branding",
+   "ar": "سمعة الشركة كصاحب عمل",
+   "desc": "صورة الشركة قدام الناس كمكان كويس للشغل.",
+   "aliases": "امبلوير براندنج"
+  },
+  {
+   "category": "recruit",
+   "term": "Time to Hire",
+   "full": "Time to Hire",
+   "ar": "وقت التعيين",
+   "desc": "المدة من أول ما المرشح يقدّم أو يتواصل معاه لحد ما يقبل العرض.",
+   "aliases": "تايم تو هاير"
+  },
+  {
+   "category": "recruit",
+   "term": "Time to Fill",
+   "full": "Time to Fill",
+   "ar": "وقت شغل الوظيفة",
+   "desc": "المدة من نشر الوظيفة أو الموافقة على طلب التعيين لحد ما المرشح يقبل العرض.",
+   "aliases": "تايم تو فيل"
+  },
+  {
+   "category": "recruit",
+   "term": "Cost per Hire",
+   "full": "Cost per Hire",
+   "ar": "تكلفة التعيين",
+   "desc": "متوسط اللي الشركة بتصرفه علشان تعيّن موظف واحد.",
+   "aliases": "كوست بير هاير"
+  },
+  {
+   "category": "onboard",
+   "term": "Onboarding",
+   "full": "Onboarding",
+   "ar": "إدماج الموظف الجديد",
+   "desc": "كل اللي بيحصل في أول أيام وأسابيع الموظف علشان يفهم الشركة ويبدأ صح.",
+   "aliases": "اونبوردنج"
+  },
+  {
+   "category": "onboard",
+   "term": "Orientation",
+   "full": "Orientation",
+   "ar": "التعريف بالشركة",
+   "desc": "جلسة أو يوم بيعرّفوا فيه الموظف الجديد بالشركة وسياساتها وأقسامها.",
+   "aliases": "اورينتيشن"
+  },
+  {
+   "category": "onboard",
+   "term": "Induction",
+   "full": "Induction",
+   "ar": "برنامج التهيئة",
+   "desc": "نفس فكرة الـ Orientation، ومستخدم أكتر في الشركات البريطانية.",
+   "aliases": "اندكشن"
+  },
+  {
+   "category": "onboard",
+   "term": "Probation",
+   "full": "Probation Period",
+   "ar": "فترة الاختبار",
+   "desc": "أول فترة في الشغل الشركة بتقيّمك فيها قبل ما تثبّتك.",
+   "aliases": "بروبيشن"
+  },
+  {
+   "category": "onboard",
+   "term": "Buddy",
+   "full": "Buddy System",
+   "ar": "الزميل المرافق",
+   "desc": "زميل قديم بيتعين يساعد الموظف الجديد في أول أيامه.",
+   "aliases": "بادي"
+  },
+  {
+   "category": "onboard",
+   "term": "Welcome Pack",
+   "full": "Welcome Pack",
+   "ar": "حقيبة الترحيب",
+   "desc": "حاجات بتتسلم للموظف الجديد، زي دليل الموظف والكارنيه وأدوات الشغل.",
+   "aliases": "ويلكم باك"
+  },
+  {
+   "category": "onboard",
+   "term": "Hiring Documents",
+   "full": "Hiring Documents",
+   "ar": "مسوغات التعيين",
+   "desc": "الورق المطلوب علشان تتعين، زي صورة البطاقة وشهادة الميلاد والمؤهل والفيش.",
+   "aliases": "مسوغات"
+  },
+  {
+   "category": "onboard",
+   "term": "Employment Contract",
+   "full": "Employment Contract",
+   "ar": "عقد العمل",
+   "desc": "العقد الرسمي بينك وبين الشركة، وفيه المرتب والمسمى ومدة العقد.",
+   "aliases": "كونتراكت"
+  },
+  {
+   "category": "onboard",
+   "term": "Fixed-term Contract",
+   "full": "Fixed-term Contract",
+   "ar": "عقد محدد المدة",
+   "desc": "عقد ليه تاريخ بداية ونهاية، وبيتجدد أو بينتهي.",
+   "aliases": "فيكسد ترم"
+  },
+  {
+   "category": "onboard",
+   "term": "Open-ended Contract",
+   "full": "Open-ended Contract",
+   "ar": "عقد غير محدد المدة",
+   "desc": "عقد مالوش تاريخ نهاية.",
+   "aliases": "اوبن اندد"
+  },
+  {
+   "category": "train",
+   "term": "TNA",
+   "full": "Training Needs Analysis",
+   "ar": "تحليل الاحتياجات التدريبية",
+   "desc": "دراسة بتعرف منها الموظفين محتاجين يتدربوا على إيه قبل ما تحط خطة التدريب.",
+   "aliases": "تي ان ايه"
+  },
+  {
+   "category": "train",
+   "term": "L&D",
+   "full": "Learning and Development",
+   "ar": "التعلم والتطوير",
+   "desc": "القسم أو الشغل المسؤول عن تدريب الموظفين وتطويرهم.",
+   "aliases": "ال اند دي"
+  },
+  {
+   "category": "train",
+   "term": "ToT",
+   "full": "Training of Trainers",
+   "ar": "تدريب المدربين",
+   "desc": "برنامج بيعلّم الناس إزاي يدرّبوا غيرهم.",
+   "aliases": "تي او تي"
+  },
+  {
+   "category": "train",
+   "term": "IDP",
+   "full": "Individual Development Plan",
+   "ar": "خطة التطوير الفردية",
+   "desc": "خطة لكل موظف فيها المهارات اللي محتاج يطورها وإزاي.",
+   "aliases": "اي دي بي"
+  },
+  {
+   "category": "train",
+   "term": "OJT",
+   "full": "On-the-Job Training",
+   "ar": "التدريب أثناء العمل",
+   "desc": "التعلم وانت بتشتغل فعلًا جنب حد خبير.",
+   "aliases": "او جي تي"
+  },
+  {
+   "category": "train",
+   "term": "Coaching",
+   "full": "Coaching",
+   "ar": "التوجيه",
+   "desc": "جلسات بيساعدك فيها حد تطوّر أداءك في حاجة معينة.",
+   "aliases": "كوتشينج"
+  },
+  {
+   "category": "train",
+   "term": "Mentoring",
+   "full": "Mentoring",
+   "ar": "الإرشاد",
+   "desc": "علاقة طويلة مع حد خبير بينصحك في شغلك ومستقبلك المهني.",
+   "aliases": "منتورينج"
+  },
+  {
+   "category": "train",
+   "term": "Upskilling",
+   "full": "Upskilling",
+   "ar": "رفع المهارات",
+   "desc": "تعلم مهارات جديدة في نفس مجالك علشان تواكب الشغل.",
+   "aliases": "اب سكيلنج"
+  },
+  {
+   "category": "train",
+   "term": "Reskilling",
+   "full": "Reskilling",
+   "ar": "إعادة التأهيل",
+   "desc": "تعلم مهارات مختلفة علشان تنقل لوظيفة تانية.",
+   "aliases": "ري سكيلنج"
+  },
+  {
+   "category": "train",
+   "term": "Training Plan",
+   "full": "Training Plan",
+   "ar": "خطة التدريب",
+   "desc": "جدول بالبرامج التدريبية للسنة ومين هيحضرها.",
+   "aliases": "ترينينج بلان"
+  },
+  {
+   "category": "train",
+   "term": "ROI of Training",
+   "full": "Return on Investment of Training",
+   "ar": "عائد التدريب",
+   "desc": "قياس هل التدريب أفاد الشغل فعلًا مقارنة بتكلفته.",
+   "aliases": "ار او اي"
+  },
+  {
+   "category": "train",
+   "term": "Succession Planning",
+   "full": "Succession Planning",
+   "ar": "تخطيط الإحلال الوظيفي",
+   "desc": "تجهيز ناس من جوه الشركة يمسكوا الوظايف المهمة لو حد ساب.",
+   "aliases": "سكسيشن بلاننج"
+  },
+  {
+   "category": "train",
+   "term": "Career Path",
+   "full": "Career Path",
+   "ar": "المسار الوظيفي",
+   "desc": "الطريق اللي ممكن تترقى فيه جوه الشركة.",
+   "aliases": "كارير باث"
+  },
+  {
+   "category": "train",
+   "term": "Competency",
+   "full": "Competency",
+   "ar": "الكفاءة",
+   "desc": "مجموعة المعرفة والمهارات والسلوك المطلوبة علشان تعمل الشغل كويس.",
+   "aliases": "كومبيتنسي"
+  },
+  {
+   "category": "comp",
+   "term": "C&B",
+   "full": "Compensation and Benefits",
+   "ar": "التعويضات والمزايا",
+   "desc": "القسم المسؤول عن المرتبات والمكافآت والمزايا.",
+   "aliases": "سي اند بي"
+  },
+  {
+   "category": "comp",
+   "term": "Payroll",
+   "full": "Payroll",
+   "ar": "المرتبات",
+   "desc": "عملية حساب وصرف مرتبات الموظفين كل شهر.",
+   "aliases": "بيرول"
+  },
+  {
+   "category": "comp",
+   "term": "Gross Salary",
+   "full": "Gross Salary",
+   "ar": "المرتب الإجمالي",
+   "desc": "المرتب قبل خصم التأمينات والضرايب.",
+   "aliases": "جروس"
+  },
+  {
+   "category": "comp",
+   "term": "Net Salary",
+   "full": "Net Salary",
+   "ar": "المرتب الصافي",
+   "desc": "المرتب اللي بيوصلك فعلًا بعد الخصومات.",
+   "aliases": "نت"
+  },
+  {
+   "category": "comp",
+   "term": "Basic Salary",
+   "full": "Basic Salary",
+   "ar": "المرتب الأساسي",
+   "desc": "الجزء الثابت من المرتب من غير البدلات.",
+   "aliases": "بيسك"
+  },
+  {
+   "category": "comp",
+   "term": "Allowance",
+   "full": "Allowance",
+   "ar": "البدل",
+   "desc": "مبلغ زيادة على المرتب لسبب معين، زي بدل مواصلات أو بدل وردية.",
+   "aliases": "الاوانس"
+  },
+  {
+   "category": "comp",
+   "term": "Deductions",
+   "full": "Deductions",
+   "ar": "الاستقطاعات",
+   "desc": "المبالغ اللي بتتخصم من المرتب، زي التأمينات والضرايب والجزاءات.",
+   "aliases": "ديداكشنز"
+  },
+  {
+   "category": "comp",
+   "term": "Payslip",
+   "full": "Payslip",
+   "ar": "قسيمة المرتب",
+   "desc": "ورقة بتوضح مرتبك والإضافات والخصومات بالتفصيل.",
+   "aliases": "بي سليب"
+  },
+  {
+   "category": "comp",
+   "term": "Overtime",
+   "full": "Overtime",
+   "ar": "الوقت الإضافي",
+   "desc": "الساعات اللي بتشتغلها زيادة على مواعيدك، وليها أجر إضافي.",
+   "aliases": "اوفر تايم"
+  },
+  {
+   "category": "comp",
+   "term": "Bonus",
+   "full": "Bonus",
+   "ar": "المكافأة",
+   "desc": "مبلغ زيادة بيتصرف مرة أو أكتر في السنة، غالبًا حسب الأداء أو أرباح الشركة.",
+   "aliases": "بونص"
+  },
+  {
+   "category": "comp",
+   "term": "Incentive",
+   "full": "Incentive",
+   "ar": "الحافز",
+   "desc": "مبلغ مرتبط بتحقيق هدف، زي حافز المبيعات.",
+   "aliases": "انسنتيف"
+  },
+  {
+   "category": "comp",
+   "term": "Commission",
+   "full": "Commission",
+   "ar": "العمولة",
+   "desc": "نسبة من المبيعات بياخدها مندوب المبيعات.",
+   "aliases": "كوميشن"
+  },
+  {
+   "category": "comp",
+   "term": "Annual Increase",
+   "full": "Annual Increase",
+   "ar": "العلاوة السنوية",
+   "desc": "زيادة المرتب اللي بتحصل كل سنة.",
+   "aliases": "انكريس"
+  },
+  {
+   "category": "comp",
+   "term": "Merit Increase",
+   "full": "Merit Increase",
+   "ar": "زيادة حسب الأداء",
+   "desc": "زيادة بتختلف من موظف للتاني حسب تقييمه.",
+   "aliases": "ميريت"
+  },
+  {
+   "category": "comp",
+   "term": "Grade",
+   "full": "Job Grade",
+   "ar": "الدرجة الوظيفية",
+   "desc": "مستوى الوظيفة في هيكل الشركة، وبيحدد نطاق المرتب والمزايا.",
+   "aliases": "جريد"
+  },
+  {
+   "category": "comp",
+   "term": "Salary Scale",
+   "full": "Salary Scale",
+   "ar": "سلم الرواتب",
+   "desc": "جدول بيحدد أقل وأعلى مرتب لكل درجة وظيفية.",
+   "aliases": "سالاري سكيل"
+  },
+  {
+   "category": "comp",
+   "term": "Pay Range",
+   "full": "Pay Range",
+   "ar": "نطاق المرتب",
+   "desc": "من كام لكام المرتب لوظيفة أو درجة معينة.",
+   "aliases": "باي رينج"
+  },
+  {
+   "category": "comp",
+   "term": "Benchmarking",
+   "full": "Salary Benchmarking",
+   "ar": "مقارنة المرتبات بالسوق",
+   "desc": "مقارنة مرتبات الشركة بالشركات التانية لنفس الوظايف.",
+   "aliases": "بنش ماركنج"
+  },
+  {
+   "category": "comp",
+   "term": "Benefits",
+   "full": "Benefits",
+   "ar": "المزايا",
+   "desc": "حاجات غير المرتب، زي التأمين الطبي والمواصلات والوجبات.",
+   "aliases": "بينيفيتس"
+  },
+  {
+   "category": "comp",
+   "term": "Medical Insurance",
+   "full": "Medical Insurance",
+   "ar": "التأمين الطبي",
+   "desc": "تأمين صحي خاص بتوفره الشركة للموظف وأحيانًا لعيلته.",
+   "aliases": "ميديكال"
+  },
+  {
+   "category": "comp",
+   "term": "Social Insurance",
+   "full": "Social Insurance",
+   "ar": "التأمينات الاجتماعية",
+   "desc": "اشتراك بيدفعه الموظف وصاحب العمل للهيئة القومية للتأمين الاجتماعي، وبيضمن المعاش وتعويضات الإصابة.",
+   "aliases": "سوشيال انشورنس"
+  },
+  {
+   "category": "comp",
+   "term": "R&R",
+   "full": "Rewards and Recognition",
+   "ar": "المكافآت والتقدير",
+   "desc": "برنامج بيكافئ الموظفين المتميزين، بفلوس أو بتقدير زي شهادة أو موظف الشهر.",
+   "aliases": "ار اند ار"
+  },
+  {
+   "category": "comp",
+   "term": "Total Rewards",
+   "full": "Total Rewards",
+   "ar": "إجمالي العائد",
+   "desc": "كل اللي الموظف بياخده من الشركة: مرتب ومزايا وتدريب وبيئة شغل.",
+   "aliases": "توتال ريواردز"
+  },
+  {
+   "category": "comp",
+   "term": "Loan",
+   "full": "Employee Loan",
+   "ar": "سلفة الموظف",
+   "desc": "مبلغ بتسلفه الشركة للموظف ويتخصم من مرتبه على أقساط.",
+   "aliases": "لون"
+  },
+  {
+   "category": "perf",
+   "term": "KPI",
+   "full": "Key Performance Indicator",
+   "ar": "مؤشر الأداء الرئيسي",
+   "desc": "رقم بيقيس أداءك، زي عدد المبيعات أو نسبة الغياب.",
+   "aliases": "كي بي اي"
+  },
+  {
+   "category": "perf",
+   "term": "OKR",
+   "full": "Objectives and Key Results",
+   "ar": "الأهداف والنتائج الرئيسية",
+   "desc": "طريقة لتحديد هدف كبير ونتايج قابلة للقياس توصلك ليه.",
+   "aliases": "او كي ار"
+  },
+  {
+   "category": "perf",
+   "term": "SMART Goals",
+   "full": "Specific, Measurable, Achievable, Relevant, Time-bound",
+   "ar": "الأهداف الذكية",
+   "desc": "هدف واضح وتقدر تقيسه وممكن يتحقق ومرتبط بشغلك وليه ميعاد.",
+   "aliases": "سمارت"
+  },
+  {
+   "category": "perf",
+   "term": "Appraisal",
+   "full": "Performance Appraisal",
+   "ar": "تقييم الأداء",
+   "desc": "التقييم الدوري لأدائك، غالبًا مرة أو مرتين في السنة.",
+   "aliases": "ابريزال"
+  },
+  {
+   "category": "perf",
+   "term": "PMS",
+   "full": "Performance Management System",
+   "ar": "نظام إدارة الأداء",
+   "desc": "النظام اللي الشركة بتحدد بيه الأهداف وتتابعها وتقيّم الموظفين.",
+   "aliases": "بي ام اس"
+  },
+  {
+   "category": "perf",
+   "term": "PIP",
+   "full": "Performance Improvement Plan",
+   "ar": "خطة تحسين الأداء",
+   "desc": "خطة لفترة محددة لموظف أداؤه ضعيف، فيها أهداف لازم يحققها.",
+   "aliases": "بي اي بي"
+  },
+  {
+   "category": "perf",
+   "term": "360 Feedback",
+   "full": "360-degree Feedback",
+   "ar": "التقييم الشامل 360",
+   "desc": "تقييم بييجي من مديرك وزمايلك واللي تحت إدارتك مع بعض.",
+   "aliases": "ثري سكستي"
+  },
+  {
+   "category": "perf",
+   "term": "Forced Ranking",
+   "full": "Forced Ranking",
+   "ar": "التوزيع الإجباري",
+   "desc": "ترتيب الموظفين على نسب ثابتة، زي 20% ممتاز و70% متوسط و10% ضعيف.",
+   "aliases": "فورسد رانكنج"
+  },
+  {
+   "category": "perf",
+   "term": "Bell Curve",
+   "full": "Bell Curve",
+   "ar": "منحنى التوزيع الطبيعي",
+   "desc": "شكل التوزيع اللي بيتبني عليه الترتيب الإجباري: الأغلبية في النص.",
+   "aliases": "بيل كيرف"
+  },
+  {
+   "category": "perf",
+   "term": "Calibration",
+   "full": "Calibration",
+   "ar": "معايرة التقييمات",
+   "desc": "اجتماع المديرين علشان يتأكدوا إن التقييمات عادلة ومتقاربة بين الأقسام.",
+   "aliases": "كاليبريشن"
+  },
+  {
+   "category": "perf",
+   "term": "Feedback",
+   "full": "Feedback",
+   "ar": "الملاحظات",
+   "desc": "رأي في أدائك بيساعدك تتحسن.",
+   "aliases": "فيدباك"
+  },
+  {
+   "category": "perf",
+   "term": "Promotion",
+   "full": "Promotion",
+   "ar": "الترقية",
+   "desc": "انتقالك لوظيفة أو درجة أعلى.",
+   "aliases": "بروموشن"
+  },
+  {
+   "category": "perf",
+   "term": "Talent Review",
+   "full": "Talent Review",
+   "ar": "مراجعة المواهب",
+   "desc": "مراجعة دورية للموظفين علشان يعرفوا مين المتميز ومين محتاج دعم.",
+   "aliases": "تالنت ريفيو"
+  },
+  {
+   "category": "perf",
+   "term": "9-Box Grid",
+   "full": "9-Box Grid",
+   "ar": "مصفوفة التسعة مربعات",
+   "desc": "جدول بيقسّم الموظفين حسب أدائهم الحالي وقدرتهم على النمو.",
+   "aliases": "ناين بوكس"
+  },
+  {
+   "category": "perf",
+   "term": "HiPo",
+   "full": "High Potential",
+   "ar": "موظف واعد",
+   "desc": "موظف عنده قدرة يترقى ويمسك مسؤوليات أكبر.",
+   "aliases": "هاي بو"
+  },
+  {
+   "category": "plan",
+   "term": "Manpower Planning",
+   "full": "Manpower Planning",
+   "ar": "تخطيط القوى العاملة",
+   "desc": "تحديد الشركة محتاجة كام موظف وفي أنهي وظايف خلال الفترة الجاية.",
+   "aliases": "مان باور"
+  },
+  {
+   "category": "plan",
+   "term": "Headcount",
+   "full": "Headcount",
+   "ar": "عدد الموظفين",
+   "desc": "عدد الموظفين الفعلي في الشركة أو القسم.",
+   "aliases": "هيد كاونت"
+  },
+  {
+   "category": "plan",
+   "term": "FTE",
+   "full": "Full-Time Equivalent",
+   "ar": "المعادل بدوام كامل",
+   "desc": "طريقة لحساب الموظفين: موظفين بدوام نص يوم = موظف واحد بدوام كامل.",
+   "aliases": "اف تي اي"
+  },
+  {
+   "category": "plan",
+   "term": "Turnover",
+   "full": "Employee Turnover",
+   "ar": "معدل دوران العمالة",
+   "desc": "نسبة الموظفين اللي سابوا الشركة خلال فترة.",
+   "aliases": "تيرن اوفر"
+  },
+  {
+   "category": "plan",
+   "term": "Attrition",
+   "full": "Attrition",
+   "ar": "التسرب الوظيفي",
+   "desc": "الموظفين اللي بيمشوا ومش بيتعين حد مكانهم.",
+   "aliases": "اتريشن"
+  },
+  {
+   "category": "plan",
+   "term": "Retention",
+   "full": "Employee Retention",
+   "ar": "الاحتفاظ بالموظفين",
+   "desc": "جهود الشركة علشان الموظفين الكويسين يفضلوا.",
+   "aliases": "ريتنشن"
+  },
+  {
+   "category": "plan",
+   "term": "Business Plan",
+   "full": "Business Plan",
+   "ar": "خطة العمل",
+   "desc": "خطة الشركة للسنة: الأهداف والميزانية وعدد الموظفين المطلوب.",
+   "aliases": "بيزنس بلان"
+  },
+  {
+   "category": "plan",
+   "term": "HR Budget",
+   "full": "HR Budget",
+   "ar": "ميزانية الموارد البشرية",
+   "desc": "الفلوس المتخصصة للمرتبات والتدريب والتوظيف خلال السنة.",
+   "aliases": "بادجت"
+  },
+  {
+   "category": "plan",
+   "term": "Org Chart",
+   "full": "Organizational Chart",
+   "ar": "الهيكل التنظيمي",
+   "desc": "رسمة بتوضح الأقسام ومين بيتبع مين.",
+   "aliases": "اورج تشارت"
+  },
+  {
+   "category": "plan",
+   "term": "Span of Control",
+   "full": "Span of Control",
+   "ar": "نطاق الإشراف",
+   "desc": "عدد الموظفين اللي بيتبعوا مدير واحد مباشرة.",
+   "aliases": "سبان اوف كونترول"
+  },
+  {
+   "category": "plan",
+   "term": "HR Dashboard",
+   "full": "HR Dashboard",
+   "ar": "لوحة مؤشرات الموارد البشرية",
+   "desc": "تقرير فيه أهم أرقام الـ HR في مكان واحد، زي العدد والغياب والدوران.",
+   "aliases": "داش بورد"
+  },
+  {
+   "category": "plan",
+   "term": "HR Analytics",
+   "full": "HR Analytics",
+   "ar": "تحليلات الموارد البشرية",
+   "desc": "استخدام البيانات علشان تفهم مشاكل الموظفين وتاخد قرارات أحسن.",
+   "aliases": "اناليتكس"
+  },
+  {
+   "category": "plan",
+   "term": "Outsourcing",
+   "full": "Outsourcing",
+   "ar": "الاستعانة بمصادر خارجية",
+   "desc": "الشركة بتدي جزء من الشغل أو الموظفين لشركة تانية تديره.",
+   "aliases": "اوت سورسنج"
+  },
+  {
+   "category": "plan",
+   "term": "Casual Labor",
+   "full": "Casual Labor",
+   "ar": "العمالة اليومية",
+   "desc": "عمال بيشتغلوا باليومية أو لفترات قصيرة حسب الحاجة.",
+   "aliases": "كاجوال"
+  },
+  {
+   "category": "time",
+   "term": "T&A",
+   "full": "Time and Attendance",
+   "ar": "الحضور والانصراف",
+   "desc": "تسجيل مواعيد دخول وخروج الموظفين.",
+   "aliases": "تايم اند اتندانس"
+  },
+  {
+   "category": "time",
+   "term": "Absenteeism",
+   "full": "Absenteeism",
+   "ar": "الغياب",
+   "desc": "نسبة أيام غياب الموظفين من غير إذن أو بإذن.",
+   "aliases": "ابسنتيزم"
+  },
+  {
+   "category": "time",
+   "term": "Tardiness",
+   "full": "Tardiness",
+   "ar": "التأخير",
+   "desc": "التأخير عن ميعاد الحضور.",
+   "aliases": "تارديناس"
+  },
+  {
+   "category": "time",
+   "term": "Annual Leave",
+   "full": "Annual Leave",
+   "ar": "الإجازة السنوية",
+   "desc": "الأيام المدفوعة اللي من حقك تاخدها كل سنة.",
+   "aliases": "انيوال ليف"
+  },
+  {
+   "category": "time",
+   "term": "Casual Leave",
+   "full": "Casual Leave",
+   "ar": "الإجازة العارضة",
+   "desc": "إجازة لظرف طارئ، بتتخصم من رصيد الإجازة السنوية.",
+   "aliases": "كاجوال ليف"
+  },
+  {
+   "category": "time",
+   "term": "Sick Leave",
+   "full": "Sick Leave",
+   "ar": "الإجازة المرضية",
+   "desc": "إجازة بسبب المرض بشهادة طبية.",
+   "aliases": "سيك ليف"
+  },
+  {
+   "category": "time",
+   "term": "Maternity Leave",
+   "full": "Maternity Leave",
+   "ar": "إجازة الوضع",
+   "desc": "إجازة للأم بعد الولادة.",
+   "aliases": "ماترنيتي"
+  },
+  {
+   "category": "time",
+   "term": "Unpaid Leave",
+   "full": "Unpaid Leave",
+   "ar": "إجازة بدون أجر",
+   "desc": "إجازة مش بتاخد عنها مرتب.",
+   "aliases": "انبيد ليف"
+  },
+  {
+   "category": "time",
+   "term": "Leave Balance",
+   "full": "Leave Balance",
+   "ar": "رصيد الإجازات",
+   "desc": "عدد أيام الإجازة اللي لسه فاضلة لك.",
+   "aliases": "ليف بالانس"
+  },
+  {
+   "category": "time",
+   "term": "Public Holiday",
+   "full": "Public Holiday",
+   "ar": "العطلة الرسمية",
+   "desc": "أيام الأعياد والمناسبات الرسمية.",
+   "aliases": "بابليك هوليداي"
+  },
+  {
+   "category": "time",
+   "term": "Flexible Hours",
+   "full": "Flexible Hours",
+   "ar": "المواعيد المرنة",
+   "desc": "تقدر تختار ميعاد بداية ونهاية يومك في حدود معينة.",
+   "aliases": "فليكسبل"
+  },
+  {
+   "category": "time",
+   "term": "Permission",
+   "full": "Permission",
+   "ar": "الإذن",
+   "desc": "خروج أو تأخير لساعات بموافقة المدير.",
+   "aliases": "بيرميشن"
+  },
+  {
+   "category": "er",
+   "term": "ER",
+   "full": "Employee Relations",
+   "ar": "علاقات الموظفين",
+   "desc": "الشغل المسؤول عن العلاقة بين الشركة والموظفين وحل مشاكلهم.",
+   "aliases": "اي ار"
+  },
+  {
+   "category": "er",
+   "term": "Grievance",
+   "full": "Grievance",
+   "ar": "التظلم",
+   "desc": "شكوى رسمية من موظف عن حاجة حصلت معاه في الشغل.",
+   "aliases": "جريفانس"
+  },
+  {
+   "category": "er",
+   "term": "Disciplinary Action",
+   "full": "Disciplinary Action",
+   "ar": "الإجراء التأديبي",
+   "desc": "الجزاء اللي بيتاخد على مخالفة، زي إنذار أو خصم.",
+   "aliases": "ديسيبلينري"
+  },
+  {
+   "category": "er",
+   "term": "Warning Letter",
+   "full": "Warning Letter",
+   "ar": "خطاب الإنذار",
+   "desc": "خطاب رسمي بينبّه الموظف إنه عمل مخالفة.",
+   "aliases": "وورننج ليتر"
+  },
+  {
+   "category": "er",
+   "term": "Investigation",
+   "full": "Investigation",
+   "ar": "التحقيق",
+   "desc": "سماع أقوال الموظف قبل توقيع جزاء عليه.",
+   "aliases": "انفستجيشن"
+  },
+  {
+   "category": "er",
+   "term": "Code of Conduct",
+   "full": "Code of Conduct",
+   "ar": "مدونة السلوك",
+   "desc": "القواعد اللي الموظفين لازم يلتزموا بيها في التعامل والشغل.",
+   "aliases": "كود اوف كوندكت"
+  },
+  {
+   "category": "er",
+   "term": "Labor Law",
+   "full": "Labor Law",
+   "ar": "قانون العمل",
+   "desc": "القانون اللي بينظم العلاقة بين العامل وصاحب العمل.",
+   "aliases": "ليبور لو"
+  },
+  {
+   "category": "er",
+   "term": "Labor Office",
+   "full": "Labor Office",
+   "ar": "مكتب العمل",
+   "desc": "الجهة الحكومية اللي بتتابع تطبيق قانون العمل وبتستقبل شكاوى العمال.",
+   "aliases": "مكتب العمل"
+  },
+  {
+   "category": "er",
+   "term": "Union",
+   "full": "Trade Union",
+   "ar": "النقابة العمالية",
+   "desc": "كيان بيمثل العمال ويدافع عن حقوقهم.",
+   "aliases": "يونيون"
+  },
+  {
+   "category": "er",
+   "term": "Whistleblowing",
+   "full": "Whistleblowing",
+   "ar": "الإبلاغ عن المخالفات",
+   "desc": "إبلاغ موظف عن فساد أو مخالفة جوه الشركة.",
+   "aliases": "ويسل بلوينج"
+  },
+  {
+   "category": "er",
+   "term": "Harassment",
+   "full": "Harassment",
+   "ar": "التحرش أو المضايقة",
+   "desc": "أي سلوك مسيء أو مضايقة في مكان الشغل، والشركات المحترمة عندها سياسة واضحة ضده.",
+   "aliases": "هراسمنت"
+  },
+  {
+   "category": "exit",
+   "term": "Offboarding",
+   "full": "Offboarding",
+   "ar": "إجراءات إنهاء الخدمة",
+   "desc": "كل خطوات خروج الموظف: تسليم العهدة والحسابات وإلغاء الصلاحيات.",
+   "aliases": "اوف بوردنج"
+  },
+  {
+   "category": "exit",
+   "term": "Resignation",
+   "full": "Resignation",
+   "ar": "الاستقالة",
+   "desc": "لما الموظف يقرر يسيب الشغل بنفسه.",
+   "aliases": "ريزيجنيشن"
+  },
+  {
+   "category": "exit",
+   "term": "Termination",
+   "full": "Termination",
+   "ar": "إنهاء الخدمة",
+   "desc": "انتهاء علاقة العمل، سواء بقرار الشركة أو لأي سبب تاني.",
+   "aliases": "ترمنيشن"
+  },
+  {
+   "category": "exit",
+   "term": "Layoff",
+   "full": "Layoff",
+   "ar": "التسريح",
+   "desc": "إنهاء خدمة موظفين لأسباب اقتصادية، مش بسبب أدائهم.",
+   "aliases": "لاي اوف"
+  },
+  {
+   "category": "exit",
+   "term": "Exit Interview",
+   "full": "Exit Interview",
+   "ar": "مقابلة الخروج",
+   "desc": "مقابلة مع الموظف اللي ماشي علشان الشركة تعرف سبب خروجه.",
+   "aliases": "اكزت انترفيو"
+  },
+  {
+   "category": "exit",
+   "term": "Clearance",
+   "full": "Clearance",
+   "ar": "إخلاء الطرف",
+   "desc": "ورقة بتأكد إن الموظف سلّم كل العهد، ومالوش ولا عليه أي حاجة عند الشركة.",
+   "aliases": "كليرانس"
+  },
+  {
+   "category": "exit",
+   "term": "Final Settlement",
+   "full": "Final Settlement",
+   "ar": "التسوية النهائية",
+   "desc": "حساب كل مستحقات الموظف لما يسيب، زي آخر مرتب ورصيد الإجازات.",
+   "aliases": "فاينال سيتلمنت"
+  },
+  {
+   "category": "exit",
+   "term": "Experience Certificate",
+   "full": "Experience Certificate",
+   "ar": "شهادة الخبرة",
+   "desc": "شهادة من الشركة بمدة شغلك ووظيفتك.",
+   "aliases": "اكسبيريانس سيرتفيكت"
+  },
+  {
+   "category": "exit",
+   "term": "Garden Leave",
+   "full": "Garden Leave",
+   "ar": "الإجازة قبل الخروج",
+   "desc": "الموظف بيقعد في البيت بمرتبه في فترة الإخطار، ومش بيشتغل.",
+   "aliases": "جاردن ليف"
+  },
+  {
+   "category": "exit",
+   "term": "Non-compete",
+   "full": "Non-compete Clause",
+   "ar": "شرط عدم المنافسة",
+   "desc": "بند في العقد بيمنعك تشتغل عند منافس لفترة بعد ما تسيب.",
+   "aliases": "نون كومبيت"
+  },
+  {
+   "category": "sys",
+   "term": "HRIS",
+   "full": "Human Resources Information System",
+   "ar": "نظام معلومات الموارد البشرية",
+   "desc": "برنامج فيه بيانات الموظفين والمرتبات والإجازات.",
+   "aliases": "اتش ار اي اس"
+  },
+  {
+   "category": "sys",
+   "term": "HRMS",
+   "full": "Human Resources Management System",
+   "ar": "نظام إدارة الموارد البشرية",
+   "desc": "برنامج أكبر من الـ HRIS، بيدير كل شغل الـ HR.",
+   "aliases": "اتش ار ام اس"
+  },
+  {
+   "category": "sys",
+   "term": "ERP",
+   "full": "Enterprise Resource Planning",
+   "ar": "نظام تخطيط موارد المؤسسة",
+   "desc": "برنامج شامل للشركة كلها، زي SAP أو Oracle، والـ HR جزء منه.",
+   "aliases": "اي ار بي"
+  },
+  {
+   "category": "sys",
+   "term": "ESS",
+   "full": "Employee Self-Service",
+   "ar": "الخدمة الذاتية للموظف",
+   "desc": "بوابة بيطلب منها الموظف إجازة أو يشوف قسيمة مرتبه بنفسه.",
+   "aliases": "اي اس اس"
+  },
+  {
+   "category": "sys",
+   "term": "HRBP",
+   "full": "HR Business Partner",
+   "ar": "شريك الأعمال للموارد البشرية",
+   "desc": "مسؤول HR بيشتغل جنب مديري قسم معين ويساعدهم في كل حاجة تخص الموظفين.",
+   "aliases": "اتش ار بي بي"
+  },
+  {
+   "category": "sys",
+   "term": "HR Generalist",
+   "full": "HR Generalist",
+   "ar": "أخصائي موارد بشرية عام",
+   "desc": "موظف HR بيعمل في كل المجالات: توظيف وشؤون عاملين ومرتبات.",
+   "aliases": "جنراليست"
+  },
+  {
+   "category": "sys",
+   "term": "HR Specialist",
+   "full": "HR Specialist",
+   "ar": "أخصائي موارد بشرية متخصص",
+   "desc": "موظف HR متخصص في حاجة واحدة، زي التوظيف أو المرتبات.",
+   "aliases": "سبيشاليست"
+  },
+  {
+   "category": "sys",
+   "term": "Personnel",
+   "full": "Personnel",
+   "ar": "شؤون العاملين",
+   "desc": "الشغل الإداري الخاص بملفات الموظفين والتأمينات والإجازات.",
+   "aliases": "بيرسونيل"
+  },
+  {
+   "category": "sys",
+   "term": "SOP",
+   "full": "Standard Operating Procedure",
+   "ar": "إجراء التشغيل القياسي",
+   "desc": "خطوات مكتوبة لطريقة عمل حاجة معينة بنفس الشكل كل مرة.",
+   "aliases": "اس او بي"
+  },
+  {
+   "category": "sys",
+   "term": "Policy",
+   "full": "Policy",
+   "ar": "السياسة",
+   "desc": "قاعدة مكتوبة في الشركة، زي سياسة الإجازات أو الحضور.",
+   "aliases": "بوليسي"
+  },
+  {
+   "category": "sys",
+   "term": "Employee Handbook",
+   "full": "Employee Handbook",
+   "ar": "دليل الموظف",
+   "desc": "كتيب فيه سياسات الشركة وحقوق وواجبات الموظف.",
+   "aliases": "هاند بوك"
+  },
+  {
+   "category": "sys",
+   "term": "Personnel File",
+   "full": "Personnel File",
+   "ar": "ملف الموظف",
+   "desc": "الملف اللي فيه كل ورق الموظف من أول التعيين.",
+   "aliases": "فايل"
+  },
+  {
+   "category": "sys",
+   "term": "Compliance",
+   "full": "Compliance",
+   "ar": "الالتزام بالقوانين",
+   "desc": "التأكد إن الشركة ماشية حسب القانون واللوايح.",
+   "aliases": "كومبلاينس"
+  },
+  {
+   "category": "sys",
+   "term": "Audit",
+   "full": "HR Audit",
+   "ar": "مراجعة الموارد البشرية",
+   "desc": "مراجعة ملفات وإجراءات الـ HR علشان يتأكدوا إنها سليمة.",
+   "aliases": "اوديت"
+  },
+  {
+   "category": "sys",
+   "term": "CHRO",
+   "full": "Chief Human Resources Officer",
+   "ar": "الرئيس التنفيذي للموارد البشرية",
+   "desc": "أعلى منصب في الموارد البشرية في الشركة.",
+   "aliases": "سي اتش ار او"
+  },
+  {
+   "category": "culture",
+   "term": "Engagement",
+   "full": "Employee Engagement",
+   "ar": "ارتباط الموظفين",
+   "desc": "قد إيه الموظفين متحمسين ومهتمين بشغلهم والشركة.",
+   "aliases": "انجيجمنت"
+  },
+  {
+   "category": "culture",
+   "term": "Engagement Survey",
+   "full": "Engagement Survey",
+   "ar": "استبيان رضا الموظفين",
+   "desc": "استبيان بتعرف منه الشركة رأي الموظفين وإيه اللي مضايقهم.",
+   "aliases": "سيرفاي"
+  },
+  {
+   "category": "culture",
+   "term": "Company Culture",
+   "full": "Company Culture",
+   "ar": "ثقافة الشركة",
+   "desc": "الطريقة اللي الناس بتتعامل وتشتغل بيها في الشركة.",
+   "aliases": "كالتشر"
+  },
+  {
+   "category": "culture",
+   "term": "Core Values",
+   "full": "Core Values",
+   "ar": "القيم الأساسية",
+   "desc": "المبادئ اللي الشركة شايفة إنها بتمثلها، زي الأمانة والتعاون.",
+   "aliases": "فاليوز"
+  },
+  {
+   "category": "culture",
+   "term": "Work-life Balance",
+   "full": "Work-life Balance",
+   "ar": "التوازن بين الشغل والحياة",
+   "desc": "إن الشغل مياخدش كل وقتك على حساب حياتك.",
+   "aliases": "وورك لايف بالانس"
+  },
+  {
+   "category": "culture",
+   "term": "Burnout",
+   "full": "Burnout",
+   "ar": "الاحتراق الوظيفي",
+   "desc": "تعب وإرهاق شديد بسبب ضغط الشغل لفترة طويلة.",
+   "aliases": "بيرن اوت"
+  },
+  {
+   "category": "culture",
+   "term": "DEI",
+   "full": "Diversity, Equity and Inclusion",
+   "ar": "التنوع والعدالة والشمول",
+   "desc": "سياسات بتضمن إن كل الناس ليهم فرص متساوية في الشغل.",
+   "aliases": "دي اي اي"
+  },
+  {
+   "category": "culture",
+   "term": "Team Building",
+   "full": "Team Building",
+   "ar": "بناء الفريق",
+   "desc": "أنشطة علشان أعضاء الفريق يقربوا من بعض ويشتغلوا مع بعض أحسن.",
+   "aliases": "تيم بيلدنج"
+  },
+  {
+   "category": "culture",
+   "term": "Open Door Policy",
+   "full": "Open Door Policy",
+   "ar": "سياسة الباب المفتوح",
+   "desc": "أي موظف يقدر يكلم المديرين مباشرة في أي مشكلة.",
+   "aliases": "اوبن دور"
+  },
+  {
+   "category": "culture",
+   "term": "Wellbeing",
+   "full": "Employee Wellbeing",
+   "ar": "رفاهية الموظفين",
+   "desc": "برامج بتهتم بصحة الموظف النفسية والجسدية.",
+   "aliases": "ويل بيينج"
+  }
+ ]
+}
