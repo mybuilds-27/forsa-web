@@ -36,7 +36,7 @@ export default function PostJobCta({
   slug,
   placement,
 }: {
-  source: "hr_template" | "job_description";
+  source: "hr_template" | "job_description" | "tool";
   slug: string;
   placement: Placement;
 }) {

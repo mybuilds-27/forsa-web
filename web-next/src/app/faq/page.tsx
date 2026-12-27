@@ -127,6 +127,7 @@ const faqItems = [
         فيه <Link href="/hr-templates" style={{ color: "#14213D" }}>أكتر من 20 نموذج موارد بشرية جاهز</Link> تنزّله
         Word وتعدّل عليه، زي عقد العمل وشهادة الخبرة وطلب الإجازة وخطاب الاستقالة. وفيه كمان{" "}
         <Link href="/tools/salary-calculator" style={{ color: "#14213D" }}>حاسبة المرتب الصافي بعد الضرايب والتأمينات</Link>،
+        و<Link href="/tools/leave-balance-calculator" style={{ color: "#14213D" }}>حاسبة رصيد الإجازات</Link>،
         وملفات Excel لمتابعة الموظفين والإجازات. وكلها مجانية.
       </>
     ),

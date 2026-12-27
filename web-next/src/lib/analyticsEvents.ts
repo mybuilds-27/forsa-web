@@ -33,3 +33,8 @@ export function trackJobApply(jobId: string, method: string) {
 export function trackJobPosted(jobId: string, plan: string) {
   trackOnce(`posted:${jobId}`, "job_posted", { plan: plan === "premium" ? "premium" : "free" });
 }
+
+// حاسبة رصيد الإجازات: أول نتيجة صحيحة في نفس تحميل الصفحة، من غير أي خاصية ولا أي حاجة من اللي الزائر كتبه
+export function trackLeaveCalcUsed() {
+  trackOnce("leave_calc", "leave_calc_used", {});
+}

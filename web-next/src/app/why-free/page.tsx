@@ -31,7 +31,8 @@ export default function WhyFreePage() {
         </li>
         <li>
           للكل: <Link href="/hr-templates" style={{ color: "#14213D" }}>أكتر من 20 نموذج موارد بشرية Word</Link>، و
-          <Link href="/tools/salary-calculator" style={{ color: "#14213D" }}>حاسبة المرتب</Link>، وملفات Excel جاهزة.
+          <Link href="/tools/salary-calculator" style={{ color: "#14213D" }}>حاسبة المرتب</Link>، و
+          <Link href="/tools/leave-balance-calculator" style={{ color: "#14213D" }}>حاسبة رصيد الإجازات</Link>، وملفات Excel جاهزة.
         </li>
       </ul>
 

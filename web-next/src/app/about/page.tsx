@@ -50,6 +50,13 @@ export default function AboutPage() {
           </Link>
           ).
         </li>
+        <li>
+          حاسبة رصيد الإجازات السنوية حسب قانون العمل الجديد (
+          <Link href="/tools/leave-balance-calculator" style={{ color: "#14213D" }}>
+            احسب رصيدك
+          </Link>
+          ).
+        </li>
       </ul>
 
       <h2 style={{ fontSize: 16, marginBottom: 8 }}>مين بيدير الموقع</h2>
