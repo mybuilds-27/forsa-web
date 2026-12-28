@@ -1,7 +1,7 @@
 import { track } from "@vercel/analytics";
 
-// الأحداث الأساسية الثلاثة في Vercel Analytics: signup_completed وjob_apply وjob_posted. بتتبعت خاصية واحدة بس لكل حدث
-// (قيم ثابتة)، من غير أي uid أو إيميل أو تليفون أو اسم أو نص وظيفة.
+// الأحداث الأساسية الثلاثة في Vercel Analytics: signup_completed وjob_apply وjob_posted. بتتبعت خصائص قيمها
+// ثابتة بس، من غير أي uid أو إيميل أو تليفون أو اسم أو نص وظيفة.
 // المفتاح (uid أو jobId) بيفضل في ذاكرة الصفحة بس عشان نمنع التكرار (StrictMode، إعادة محاولة، ضغطتين)، ومبيتبعتش.
 const sentKeys = new Set<string>();
 
@@ -23,10 +23,13 @@ export function trackSignupCompleted(uid: string, role: "job_seeker" | "employer
 // site = تقديم من الموقع نفسه (applications). الباقي = تواصل مباشر مع صاحب العمل.
 const APPLY_METHODS = ["site", "email", "whatsapp", "phone"];
 
+// مكان الزرار في صفحة الوظيفة: top = الزرار الكبير تحت العنوان، lower = الزراير اللي تحت. بيتبعت من صفحة الوظيفة بس.
+export type ApplyPlacement = "top" | "lower";
+
 // مرة واحدة لكل وظيفة وطريقة في نفس تحميل الصفحة
-export function trackJobApply(jobId: string, method: string) {
+export function trackJobApply(jobId: string, method: string, placement?: ApplyPlacement) {
   if (!APPLY_METHODS.includes(method)) return;
-  trackOnce(`apply:${jobId}:${method}`, "job_apply", { method });
+  trackOnce(`apply:${jobId}:${method}`, "job_apply", placement ? { method, placement } : { method });
 }
 
 // بتتنادى بس لما السيرفر (submitJobPost) يرجّع created: true

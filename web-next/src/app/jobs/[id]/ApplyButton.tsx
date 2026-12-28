@@ -17,10 +17,11 @@ import EmailVerificationNotice from "@/components/EmailVerificationNotice";
 import SpecializationMismatchModal, { MismatchItem } from "@/components/SpecializationMismatchModal";
 import { EmployerBlockedNotice, JobCtaContext } from "./JobCtaSlot";
 import { readStoredAccountType, type AccountType } from "@/lib/accountType";
-import { trackJobApply } from "@/lib/analyticsEvents";
+import { ADMIN_EMAILS } from "@/lib/accountTypeGuard";
+import { trackJobApply, type ApplyPlacement } from "@/lib/analyticsEvents";
 
 // الحالة والمودالات هنا مرة واحدة بس، وشكل الزرار بيتحط في JobCtaContext: كل <JobCtaSlot> جوه children
-// (فوق الوصف وبعد الشروط في page.tsx) بيعرض نفس الزرار بنفس الحالة.
+// (تحت العنوان، وفوق الوصف، وبعد الشروط في page.tsx) بيعرض نفس الزرار بنفس الحالة.
 type Props = {
   children: ReactNode;
   jobId: string;
@@ -76,9 +77,14 @@ export default function ApplyButtonProvider({
   // المودال)، undefined = لسه مااتقراش، وhandleApplyClick بيقراه لو لسه مش معروف.
   const [blockedAsEmployer, setBlockedAsEmployer] = useState(false);
   const accountTypeRef = useRef<AccountType | null | undefined>(undefined);
+  // الأدمن: الزرار الكبير اللي تحت العنوان مبيظهرلوش، والزراير اللي تحت زي ما هي.
+  const [isAdmin, setIsAdmin] = useState(false);
+  // آخر زرار اتداس عليه، بيتبعت مع حدث job_apply بس
+  const placementRef = useRef<ApplyPlacement>("lower");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setIsAdmin(ADMIN_EMAILS.includes(user?.email || ""));
       if (!user) {
         accountTypeRef.current = undefined;
         setBlockedAsEmployer(false);
@@ -146,7 +152,7 @@ export default function ApplyButtonProvider({
         screeningAnswers: answers,
         appliedAt: serverTimestamp(),
       });
-      trackJobApply(jobId, "site");
+      trackJobApply(jobId, "site", placementRef.current);
       setApplied(true);
       setShowQuestionsModal(false);
 
@@ -362,13 +368,19 @@ export default function ApplyButtonProvider({
     setBusy(false);
   }
 
+  // نفس الضغطة لكل النسخ: لسه بنتحقق من الدخول → بنفتكرها، زائر → مودال التسجيل، مسجّل → التقديم العادي.
+  function handleCtaClick(placement: ApplyPlacement) {
+    placementRef.current = placement;
+    if (loading) pendingClickRef.current = true;
+    else if (!loggedIn) setShowRegisterModal(true);
+    else handleApplyClick();
+  }
+
   const button = loggedIn && blockedAsEmployer ? (
     <EmployerBlockedNotice />
   ) : loading ? (
     <button
-      onClick={() => {
-        pendingClickRef.current = true;
-      }}
+      onClick={() => handleCtaClick("lower")}
       style={{ padding: "14px 30px", fontSize: 15.5, fontWeight: 700, background: "#14213D", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}
     >
       📩 قدم الآن
@@ -377,7 +389,7 @@ export default function ApplyButtonProvider({
     <>
       {!loggedIn && (
         <button
-          onClick={() => setShowRegisterModal(true)}
+          onClick={() => handleCtaClick("lower")}
           style={{ padding: "14px 30px", fontSize: 15.5, fontWeight: 700, background: "#14213D", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}
         >
           📩 قدم الآن
@@ -399,7 +411,7 @@ export default function ApplyButtonProvider({
           </button>
         ) : (
           <button
-            onClick={handleApplyClick}
+            onClick={() => handleCtaClick("lower")}
             disabled={busy || checkingMatch}
             style={{ padding: "14px 30px", fontSize: 15.5, fontWeight: 700, background: "#14213D", color: "#fff", border: "none", borderRadius: 8, cursor: "pointer" }}
           >
@@ -410,8 +422,24 @@ export default function ApplyButtonProvider({
     </>
   );
 
+  // الزرار الكبير تحت العنوان: "قدّم على الوظيفة" للزائر (وقبل ما التحقق من الدخول يخلص)، و"قدّم الآن" للباحث. لو
+  // الإيميل محتاج تأكيد بيعرض نفس العنصر اللي تحت بالظبط، وبعد التقديم صندوق مبيتداسش عليه (الإلغاء من تحت بس).
+  // بعد التسجيل من المودال على طول، الزرار بيفضل مكانه (متوقف) لحد ما فحص الإيميل يخلص.
+  const canApply = loading || !loggedIn || (!emailVerification?.blocked && !applied);
+  const checkingEmail = !loading && !!loggedIn && emailVerification === null;
+  const heroButton =
+    loggedIn && (blockedAsEmployer || isAdmin) ? null : canApply ? (
+      <button className="job-hero-cta-button" onClick={() => handleCtaClick("top")} disabled={busy || checkingMatch || checkingEmail}>
+        {loggedIn ? "قدّم الآن" : "قدّم على الوظيفة"}
+      </button>
+    ) : emailVerification?.blocked ? (
+      button
+    ) : (
+      <p className="job-hero-cta-applied">✓ قدّمت على الوظيفة دي</p>
+    );
+
   return (
-    <JobCtaContext.Provider value={{ button, showSignupHint: !loading && loggedIn === false }}>
+    <JobCtaContext.Provider value={{ button, heroButton, showSignupHint: !loading && loggedIn === false }}>
       {children}
 
       {showRegisterModal && (

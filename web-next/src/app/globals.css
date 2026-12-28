@@ -551,3 +551,74 @@ a {
     padding: 0 20px 6px;
   }
 }
+
+/* صفحة الوظيفة: الزرار الكبير تحت العنوان واسم الشركة (JobCtaSlot position="hero"). عرض كامل على الموبايل. */
+.job-hero-cta {
+  margin-bottom: 18px;
+}
+.job-hero-cta-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 10px;
+  background: #14213d;
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.job-hero-cta-button:hover {
+  background: #1f3157;
+}
+.job-hero-cta-button:focus-visible {
+  outline: 3px solid #e8a33d;
+  outline-offset: 2px;
+}
+.job-hero-cta-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.job-hero-cta-contact {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px solid #14213d;
+  border-radius: 10px;
+  background: #fff;
+  color: #14213d;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.job-hero-cta-applied {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px solid #1e7b4f;
+  border-radius: 10px;
+  background: #eef8f2;
+  color: #1e7b4f;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-align: center;
+}
+.job-hero-cta-note {
+  margin: 8px 0 0;
+  color: #4a5568;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+@media (min-width: 768px) {
+  .job-hero-cta-button {
+    width: auto;
+    min-width: 340px;
+    display: inline-flex;
+  }
+}

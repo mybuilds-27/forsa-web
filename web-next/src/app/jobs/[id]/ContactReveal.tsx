@@ -10,6 +10,7 @@ import { logContactReveal } from "@/lib/contactReveal";
 import { readPrivateJobContact } from "@/lib/jobContact";
 import JobCtaSlot, { EmployerBlockedNotice, JobCtaContext } from "./JobCtaSlot";
 import { readStoredAccountType } from "@/lib/accountType";
+import { ADMIN_EMAILS } from "@/lib/accountTypeGuard";
 import { trackJobApply } from "@/lib/analyticsEvents";
 
 const CONTACT_METHOD_LABELS: Record<string, string> = { email: "إيميل", whatsapp: "واتساب", phone: "تليفون" };
@@ -56,6 +57,8 @@ export function ContactRevealProvider({
   // تحت بتشوف الاتنين مع بعض. وطول ما مودال التسجيل مفتوح، onSuccess (بالنوع الفعلي) هو اللي بيحدد الحالة.
   const [blockedAsEmployer, setBlockedAsEmployer] = useState(false);
   const modalOpenRef = useRef(false);
+  // الأدمن: الزرار الكبير اللي تحت العنوان مبيظهرلوش، واللي تحت زي ما هو.
+  const [isAdmin, setIsAdmin] = useState(false);
 
   function openRegisterModal() {
     modalOpenRef.current = true;
@@ -64,6 +67,7 @@ export function ContactRevealProvider({
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setIsAdmin(ADMIN_EMAILS.includes(user?.email || ""));
       if (!blockEmployers) {
         setLoggedIn(!!user);
         if (pendingClickRef.current) {
@@ -119,9 +123,20 @@ export function ContactRevealProvider({
     if (loggedIn && !blockedAsEmployer) logContactReveal(jobId);
   }, [loggedIn, blockedAsEmployer, jobId]);
 
+  // blockEmployers بيتبعت false بس من برا صفحة الوظيفة (seeker/JobsTab.tsx)، فمفيش placement هناك
+  const lowerPlacement = blockEmployers ? "lower" : undefined;
+  const whatsappHref = contact?.whatsappNumber
+    ? `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
+        `مرحبًا، شفت إعلان وظيفة ${contact.jobTitle} على موقع الشغل وحابب أتقدملها`
+      )}`
+    : "";
+
   let button: ReactNode;
+  // نفس الحالة بشكل الزرار الكبير اللي تحت العنوان (JobCtaSlot position="hero")
+  let heroButton: ReactNode;
   if (loggedIn && blockedAsEmployer) {
     button = <EmployerBlockedNotice />;
+    heroButton = null;
   } else if (loggedIn === null) {
     button = showWhileLoading ? (
       <button
@@ -133,25 +148,44 @@ export function ContactRevealProvider({
         📩 قدّم على الوظيفة
       </button>
     ) : null;
+    heroButton = (
+      <button
+        className="job-hero-cta-button"
+        onClick={() => {
+          pendingClickRef.current = true;
+        }}
+      >
+        قدّم على الوظيفة
+      </button>
+    );
   } else if (!loggedIn) {
     button = (
       <button onClick={openRegisterModal} style={revealButtonStyle}>
         📩 قدّم على الوظيفة
       </button>
     );
+    heroButton = (
+      <button className="job-hero-cta-button" onClick={openRegisterModal}>
+        قدّم على الوظيفة
+      </button>
+    );
   } else if (contact === undefined) {
     button = <p style={{ color: "#4A5568", margin: 0 }}>جاري التحميل...</p>;
+    heroButton = (
+      <button className="job-hero-cta-button" disabled>
+        جاري التحميل...
+      </button>
+    );
   } else if (contact === null) {
     button = <p style={{ color: "#B42318", margin: 0 }}>تعذّر تحميل وسيلة التواصل. أعد تحميل الصفحة وحاول مرة أخرى.</p>;
-  } else if (contactMethod === "whatsapp" && contact.whatsappNumber) {
+    heroButton = button;
+  } else if (contactMethod === "whatsapp" && whatsappHref) {
     button = (
       <a
-        href={`https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
-          `مرحبًا، شفت إعلان وظيفة ${contact.jobTitle} على موقع الشغل وحابب أتقدملها`
-        )}`}
+        href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackJobApply(jobId, "whatsapp")}
+        onClick={() => trackJobApply(jobId, "whatsapp", lowerPlacement)}
         style={{
           display: "flex",
           alignItems: "center",
@@ -168,17 +202,40 @@ export function ContactRevealProvider({
         <WhatsAppIcon size={18} /> تواصل عبر واتساب
       </a>
     );
+    heroButton = (
+      <a
+        className="job-hero-cta-button"
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackJobApply(jobId, "whatsapp", "top")}
+      >
+        <WhatsAppIcon size={20} /> تواصل عبر واتساب
+      </a>
+    );
   } else {
     // الإيميل والتليفون نص من غير لينك، فأقرب فعل حقيقي هو نسخ وسيلة التواصل — مجرد ظهورها مبيتحسبش تقديم
-    button = (
-      <p style={{ color: "#4A5568", margin: 0 }} onCopy={() => trackJobApply(jobId, contactMethod)}>
+    const contactText = (
+      <>
         <strong>التواصل ({CONTACT_METHOD_LABELS[contactMethod] || contactMethod}):</strong> {contact.value}
+      </>
+    );
+    button = (
+      <p style={{ color: "#4A5568", margin: 0 }} onCopy={() => trackJobApply(jobId, contactMethod, lowerPlacement)}>
+        {contactText}
+      </p>
+    );
+    // نص مش زرار، فشكله صندوق بإطار مش زرار كحلي (عشان محدش يدوس عليه ومايحصلش حاجة)
+    heroButton = (
+      <p className="job-hero-cta-contact" onCopy={() => trackJobApply(jobId, contactMethod, "top")}>
+        {contactText}
       </p>
     );
   }
+  if (loggedIn && isAdmin) heroButton = null;
 
   return (
-    <JobCtaContext.Provider value={{ button, showSignupHint: loggedIn === false }}>
+    <JobCtaContext.Provider value={{ button, heroButton, showSignupHint: loggedIn === false }}>
       {children}
       {showRegisterModal && (
         <RegisterModal

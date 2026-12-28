@@ -373,6 +373,11 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         )}
       </div>
 
+      {/* زرار التقديم (أو التواصل) بيظهر 3 مرات: الكبير هنا تحت العنوان، وفوق الوصف، وتاني بعد التفاصيل والشروط.
+          JobCtaProvider فيه الحالة والمودالات مرة واحدة، وكل JobCtaSlot بيعرض نفس الحالة (شوف JobCtaSlot.tsx). */}
+      <JobCtaProvider job={job}>
+      <JobCtaSlot position="hero" />
+
       {job.featured && (
         <div style={{ marginBottom: 12 }}>
           <span style={featuredPillStyle}>⭐ مميز</span>
@@ -415,9 +420,6 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         }}
       />
 
-      {/* زرار التقديم (أو التواصل) بيظهر مرتين: هنا، وتاني بعد التفاصيل والشروط. JobCtaProvider فيه الحالة
-          والمودالات مرة واحدة، وكل JobCtaSlot بيعرض نفس الزرار بنفس الحالة (شوف JobCtaSlot.tsx). */}
-      <JobCtaProvider job={job}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
         <JobCtaSlot position="top" />
         <ShareButton
