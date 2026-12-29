@@ -245,6 +245,15 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    match /company_links/{uid} {
+      allow get: if !isBannedEmployer(uid);
+      allow list, write: if false;
+    }
+    match /company_link_reviews/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
     match /stats/keyword_usage {
       allow read: if true;
       allow write: if false;
