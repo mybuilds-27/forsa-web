@@ -142,6 +142,11 @@ class CollectionRef extends Query {
   doc(id = `auto${++this._db._autoId}`) {
     return new DocRef(this._db, `${this.path}/${id}`);
   }
+  async add(data) {
+    const ref = this.doc();
+    await ref.set(data);
+    return ref;
+  }
   // زي Admin SDK: بيرجّع كمان المستندات اللي مالهاش غير subcollections
   async listDocuments() {
     await tick();
@@ -204,6 +209,10 @@ class FakeFirestore {
   async recursiveDelete(ref) {
     await tick();
     for (const p of [...this._docs.keys()]) if (p === ref.path || p.startsWith(`${ref.path}/`)) this._write(p, undefined);
+  }
+  bulkWriter() {
+    const refs = [];
+    return { delete: (ref) => void refs.push(ref), close: async () => { for (const r of refs) await r.delete(); } };
   }
   batch() {
     const ops = [];

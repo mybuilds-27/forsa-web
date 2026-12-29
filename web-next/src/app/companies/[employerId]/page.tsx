@@ -8,6 +8,8 @@ import { isPublicCompanyJob } from "@/lib/companyVisibility";
 import { getLinkedAccounts, getRepresentativeId } from "@/lib/companiesQuery";
 import { toJobCardData } from "@/lib/jobCardData";
 import { NOINDEX_FOLLOW, pageSeo } from "@/lib/seoMetadata";
+import { publicCompanyLinks } from "@/lib/companyLinks";
+import { ReportCompanyButton } from "@/app/jobs/[id]/ReportJobButton";
 
 // cache() عشان generateMetadata والصفحة يشاركوا نفس القراءتين في نفس الطلب بدل ما كل واحد يقرا لوحده.
 const getCompany = cache(async (employerId: string): Promise<any> => {
@@ -52,8 +54,18 @@ const getCompanyJobs = cache(async (employerId: string) =>
 
 async function getPublicCompany(employerId: string) {
   const [company, jobs] = await Promise.all([getCompany(employerId), getCompanyJobs(employerId)]);
-  if (!company || jobs.length === 0) return null;
+  if (!company || company.banned === true || jobs.length === 0) return null;
   return { company, jobs };
+}
+
+// company_links/{uid}: المنشور بس (الموقع بعد موافقة الأدمن)، لصاحب الصفحة نفسه حتى لو الوظايف لكذا حساب مرتبط.
+// أي فشل في القراءة = صفحة من غير روابط، مش صفحة خطأ.
+async function getCompanyLinks(employerId: string) {
+  try {
+    return publicCompanyLinks((await getDoc(doc(db, "company_links", employerId))).data());
+  } catch {
+    return [];
+  }
 }
 
 // industry نص حر من صاحب العمل، وبعضهم بيكتب فيه إعلان كامل بأرقام تليفون. ده تعقيم للعرض العام
@@ -105,6 +117,7 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
   }
 
   const { company, jobs } = result;
+  const links = await getCompanyLinks(employerId);
 
   return (
     <div dir="rtl" style={{ maxWidth: 700, margin: "0 auto", padding: "40px 20px" }}>
@@ -140,6 +153,26 @@ export default async function CompanyProfilePage({ params }: { params: Promise<{
       {typeof company.industry === "string" && company.industry.trim() && (
         <p style={{ color: "#4A5568", lineHeight: 1.8, marginBottom: 24 }}>{industryForDisplay(company.industry)}</p>
       )}
+
+      {links.length > 0 && (
+        <nav aria-label="روابط الشركة" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+          {links.map(({ field, label, url }) => (
+            <a
+              key={field}
+              href={url}
+              target="_blank"
+              rel="nofollow ugc noopener noreferrer"
+              style={{ padding: "10px 14px", border: "1px solid #14213D33", borderRadius: 8, background: "#fff", color: "#14213D", fontSize: 14, fontWeight: 600, textDecoration: "none" }}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <div style={{ marginBottom: 24 }}>
+        <ReportCompanyButton employerId={employerId} companyName={company.companyName || ""} />
+      </div>
 
       <h2 style={{ fontSize: 18, marginBottom: 16 }}>الوظائف المفتوحة حاليًا ({jobs.length})</h2>
 

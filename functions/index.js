@@ -4,7 +4,7 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
-const { initializeApp } = require("firebase-admin/app");
+const { initializeApp, applicationDefault } = require("firebase-admin/app");
 const { getFirestore, FieldValue, Timestamp } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const { getStorage } = require("firebase-admin/storage");
@@ -17,6 +17,7 @@ const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmi
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 const { createSeekerDeletion, newApplicantMessage } = require("./seekerDeletion");
 const { createPrivateSalaryMigration } = require("./privateSalary");
+const { createCompanyLinks, createWebRiskCheck, deleteCompanyLinks } = require("./companyLinks");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -136,7 +137,21 @@ function buildInvitationEmailText({ companyName, jobTitle, jobLink }) {
   ].join("\n");
 }
 
-function buildJobReportEmailHtml({ jobTitle, reason, details, jobLink }) {
+// بلاغ عن شركة (type: "company" في job_reports، من صفحة الشركة) بيستخدم نفس الإيميل بنصوص الشركة. بلاغ الوظيفة هو الافتراضي.
+const JOB_REPORT_COPY = {
+  title: "بلاغ عن وظيفة",
+  intro: "بلاغ جديد من زائر عن وظيفة",
+  button: "عرض الوظيفة",
+  textLink: "اعرض الوظيفة من هنا",
+};
+const COMPANY_REPORT_COPY = {
+  title: "بلاغ عن شركة",
+  intro: "بلاغ جديد من زائر عن شركة",
+  button: "عرض صفحة الشركة",
+  textLink: "اعرض صفحة الشركة من هنا",
+};
+
+function buildJobReportEmailHtml({ jobTitle, reason, details, jobLink, copy = JOB_REPORT_COPY }) {
   const safeJobTitle = escapeHtml(jobTitle);
   const safeReason = escapeHtml(reason);
   const safeDetails = escapeHtml(details || "");
@@ -146,7 +161,7 @@ function buildJobReportEmailHtml({ jobTitle, reason, details, jobLink }) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>بلاغ عن وظيفة</title>
+<title>${copy.title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
 <body style="margin:0;padding:0;background-color:#FAF6EC;">
@@ -160,7 +175,7 @@ function buildJobReportEmailHtml({ jobTitle, reason, details, jobLink }) {
           <tr>
             <td style="padding:28px;direction:rtl;text-align:right;">
               <p style="margin:0 0 18px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:15px;color:#14213D;line-height:1.8;">
-                🚩 بلاغ جديد من زائر عن وظيفة على الموقع:
+                🚩 ${copy.intro} على الموقع:
               </p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F1EAD9;border-radius:10px;margin-bottom:20px;">
                 <tr>
@@ -186,7 +201,7 @@ function buildJobReportEmailHtml({ jobTitle, reason, details, jobLink }) {
                       <tr>
                         <td style="border-radius:8px;background-color:#14213D;">
                           <a href="${jobLink}" target="_blank" style="display:inline-block;padding:13px 30px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">
-                            عرض الوظيفة
+                            ${copy.button}
                           </a>
                         </td>
                       </tr>
@@ -212,13 +227,13 @@ function buildJobReportEmailHtml({ jobTitle, reason, details, jobLink }) {
 </html>`;
 }
 
-function buildJobReportEmailText({ jobTitle, reason, details, jobLink }) {
+function buildJobReportEmailText({ jobTitle, reason, details, jobLink, copy = JOB_REPORT_COPY }) {
   return [
-    `بلاغ جديد من زائر عن وظيفة "${jobTitle}".`,
+    `${copy.intro} "${jobTitle}".`,
     `السبب: ${reason}`,
     ...(details ? ["", `تفاصيل إضافية: ${details}`] : []),
     "",
-    `اعرض الوظيفة من هنا: ${jobLink}`,
+    `${copy.textLink}: ${jobLink}`,
     "",
     "الشغل — موقع توظيف مصري · elshoghl.com",
   ].join("\n");
@@ -1657,10 +1672,21 @@ exports.onNewJobReport = onDocumentCreated(
     if (!snap) return;
 
     const report = snap.data();
-    const jobTitle = report.jobTitle || "وظيفة";
-    const jobLink = `https://www.elshoghl.com/jobs/${report.jobId}`;
-    const emailFields = { jobTitle, reason: report.reason || "سبب غير محدد", details: report.details || "", jobLink };
-    const message = `بلاغ جديد عن وظيفة "${jobTitle}"`;
+    // بلاغ عن شركة: jobTitle فيه اسم الشركة. أي بلاغ تاني (من غير type) = بلاغ وظيفة زي الأول بالظبط.
+    const isCompany = report.type === "company";
+    const kind = isCompany ? "شركة" : "وظيفة";
+    const jobTitle = report.jobTitle || kind;
+    const jobLink = isCompany
+      ? `https://www.elshoghl.com/companies/${encodeURIComponent(report.employerId)}`
+      : `https://www.elshoghl.com/jobs/${report.jobId}`;
+    const emailFields = {
+      jobTitle,
+      reason: report.reason || "سبب غير محدد",
+      details: report.details || "",
+      jobLink,
+      ...(isCompany ? { copy: COMPANY_REPORT_COPY } : {}),
+    };
+    const message = `بلاغ جديد عن ${kind} "${jobTitle}"`;
 
     const tasks = [
       (async () => {
@@ -1672,7 +1698,7 @@ exports.onNewJobReport = onDocumentCreated(
             // مش أساسي: job_reports بتتنشئ من أي حد (حتى من غير تسجيل)، فلازم يتحسب من حصة Resend
             // ويتوقف لما تخلص بدل ما سيل بلاغات يستهلكها. البلاغ نفسه بيتسجّل وبيوصل كإشعار داخلي للأدمن.
             essential: false,
-            subject: `🚩 بلاغ عن وظيفة: ${jobTitle}`,
+            subject: `🚩 بلاغ عن ${kind}: ${jobTitle}`,
             html: buildJobReportEmailHtml(emailFields),
             text: buildJobReportEmailText(emailFields),
             logPrefix: "onNewJobReport",
@@ -1690,7 +1716,7 @@ exports.onNewJobReport = onDocumentCreated(
       const adminUser = await getAuth().getUserByEmail("mohamedzakaria2727@gmail.com");
       tasks.push(
         createNotification({ userId: adminUser.uid, type: "new_job_report_admin", message, link: "/admin" }),
-        sendPushToUser({ userId: adminUser.uid, title: "🚩 بلاغ عن وظيفة", body: message, link: "/admin" })
+        sendPushToUser({ userId: adminUser.uid, title: `🚩 بلاغ عن ${kind}`, body: message, link: "/admin" })
       );
     } catch (err) {
       logger.error("onNewJobReport: فشل جلب حساب الأدمن", err);
@@ -2807,6 +2833,8 @@ exports.adminDeleteEmployer = onCall({ timeoutSeconds: 540 }, async (request) =>
     const companyCleanup = await removeEmployerFromCompany(db, employerId);
     counts.companyLinks = companyCleanup.linkRemoved ? 1 : 0;
     counts.companiesUpdated = companyCleanup.companiesUpdated;
+    // company_links/{uid} وcompany_link_reviews/{uid} (روابط الموقع والسوشيال) — شوف companyLinks.js
+    await deleteCompanyLinks(db, employerId);
 
     await db.recursiveDelete(ref);
     logger.info(`adminDeleteEmployer: اتمسح صاحب العمل ${employerId} (${expectedName})`, counts);
@@ -3351,3 +3379,24 @@ exports.seekerDeletionFollowUp = onSchedule(
 // أداة مؤقتة: نقل الراتب المتوقع المخفي لـprivate/contact (المنطق في privateSalary.js). بتتمسح بعد ما النقل يخلص.
 const privateSalary = createPrivateSalaryMigration({ getDb: () => getFirestore(), logger, assertAdminCaller });
 exports.adminMigratePrivateSalary = onCall({ timeoutSeconds: 540 }, (request) => privateSalary.adminMigratePrivateSalary(request));
+
+// ═══ روابط الشركة (الموقع الإلكتروني وفيسبوك ولينكدإن وإنستجرام) ═══
+// المنطق كله في companyLinks.js. فحص Web Risk بحساب الخدمة الافتراضي للدالة نفسها، من غير أي مفتاح أو secret. الـcredential
+// بيتعمل عند أول فحص بس.
+let webRiskCredential = null;
+const companyLinks = createCompanyLinks({
+  getDb: () => getFirestore(),
+  isUnsafe: createWebRiskCheck({
+    getAccessToken: async () => {
+      webRiskCredential ||= applicationDefault();
+      return (await webRiskCredential.getAccessToken()).access_token;
+    },
+    logger,
+  }),
+  assertAdminCaller,
+  guardedAdminAction,
+  logger,
+});
+exports.submitCompanyLinks = onCall((request) => companyLinks.submitCompanyLinks(request));
+exports.adminReviewCompanyWebsite = onCall((request) => companyLinks.adminReviewCompanyWebsite(request));
+exports.adminClearCompanyLinks = onCall((request) => companyLinks.adminClearCompanyLinks(request));

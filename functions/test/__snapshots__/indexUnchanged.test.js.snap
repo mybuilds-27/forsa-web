@@ -1,0 +1,361 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`adminDeleteEmployer كل اللي بيتمسح واللي بيفضل زي الأول بالظبط 1`] = `
+{
+  "authCalls": [
+    [
+      "updateUser",
+      "employerUid0000000000001",
+      {
+        "disabled": true,
+      },
+    ],
+    [
+      "revokeRefreshTokens",
+      "employerUid0000000000001",
+    ],
+    [
+      "deleteUser",
+      "employerUid0000000000001",
+    ],
+  ],
+  "docs": {
+    "applications/job2_s1": {
+      "employerId": "employerUid0000000000002",
+      "seekerId": "s1",
+    },
+    "companies/employerUid0000000000002": {
+      "banned": false,
+      "bannedByCompany": [],
+      "members": [
+        "employerUid0000000000002",
+      ],
+      "updatedAt": "<now>",
+    },
+    "company_public/employerUid0000000000002": {
+      "companyKey": "employerUid0000000000002",
+    },
+    "contact_reveals/c2": {
+      "employerId": "employerUid0000000000002",
+    },
+    "employer_company/employerUid0000000000002": {
+      "companyKey": "employerUid0000000000002",
+    },
+    "employers/employerUid0000000000002": {
+      "companyName": "شركة 2",
+      "plan": "free",
+    },
+    "employers/employerUid0000000000002/private/contact": {
+      "phone": "01000000002",
+    },
+    "invitations/i2": {
+      "employerId": "employerUid0000000000002",
+    },
+    "job_contact_views/job2/viewers/s1": {
+      "fullName": "x",
+    },
+    "job_posts/job2": {
+      "employerId": "employerUid0000000000002",
+      "title": "وظيفة",
+    },
+    "job_posts/job2/private/contact": {
+      "contactValue": "x",
+    },
+    "job_reports/r2": {
+      "employerId": "employerUid0000000000002",
+    },
+    "job_views/job2": {
+      "count": 3,
+    },
+    "notifications/n2": {
+      "userId": "employerUid0000000000002",
+    },
+    "saved_jobs/s1_job1": {
+      "jobId": "job1",
+      "seekerId": "s1",
+    },
+    "saved_jobs/s1_job2": {
+      "jobId": "job2",
+      "seekerId": "s1",
+    },
+    "users/employerUid0000000000002": {
+      "userType": "employer",
+    },
+    "users/employerUid0000000000002/fcmTokens/t2": {
+      "x": 1,
+    },
+  },
+  "prefixes": [
+    "logos/employerUid0000000000001/",
+  ],
+  "result": {
+    "counts": {
+      "applications": 1,
+      "companiesUpdated": 1,
+      "companyLinks": 1,
+      "contactReveals": 1,
+      "invitations": 1,
+      "jobReports": 1,
+      "jobs": 1,
+      "notifications": 1,
+    },
+    "deleted": true,
+  },
+}
+`;
+
+exports[`onNewJobReport: بلاغ وظيفة عادي زي الأول بالظبط بلاغ كامل 1`] = `
+{
+  "docs": {
+    "email_quota/day-<date>": {
+      "count": "<+1>",
+    },
+    "email_quota/month-<date>": {
+      "count": "<+1>",
+    },
+    "notifications/auto1": {
+      "createdAt": "<now>",
+      "link": "/admin",
+      "message": "بلاغ جديد عن وظيفة "محاسب <عام>"",
+      "read": false,
+      "type": "new_job_report_admin",
+      "userId": "reportAdmin",
+    },
+    "users/reportAdmin/fcmTokens/token1": {
+      "x": 1,
+    },
+  },
+  "emails": [
+    {
+      "from": "الشغل <noreply@elshoghl.com>",
+      "html": "<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بلاغ عن وظيفة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background-color:#FAF6EC;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF6EC;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#ffffff;border-radius:14px;border:1px solid #DED2B5;">
+          <tr>
+            
+            <td style="background-color:#14213D;padding:24px 28px;text-align:center;border-radius:14px 14px 0 0;">
+              <img src="https://www.elshoghl.com/email-logo.png" width="160" height="40" alt="الشغل" style="display:block;margin:0 auto;border:0;outline:none;" />
+              <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;color:#E8A33D;font-size:13px;margin-top:8px;">موقع توظيف مصري</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;direction:rtl;text-align:right;">
+              <p style="margin:0 0 18px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:15px;color:#14213D;line-height:1.8;">
+                🚩 بلاغ جديد من زائر عن وظيفة على الموقع:
+              </p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F1EAD9;border-radius:10px;margin-bottom:20px;">
+                <tr>
+                  <td style="padding:16px 18px;direction:rtl;text-align:right;">
+                    <div style="font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:16px;font-weight:700;color:#14213D;margin-bottom:10px;">
+                      محاسب &lt;عام&gt;
+                    </div>
+                    <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:14px;color:#4A5568;margin-bottom:8px;">
+                      السبب: <strong style="color:#B03A14;">معلومات الوظيفة غلط</strong>
+                    </div>
+                    <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:13.5px;color:#4A5568;line-height:1.7;white-space:pre-wrap;">تفاصيل &amp; تجربة</div>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <table role="presentation" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="border-radius:8px;background-color:#14213D;">
+                          <a href="https://www.elshoghl.com/jobs/job1" target="_blank" style="display:inline-block;padding:13px 30px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">
+                            عرض الوظيفة
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px;background-color:#F1EAD9;text-align:center;border-radius:0 0 14px 14px;">
+              <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:12px;color:#4A5568;">
+                الشغل — موقع توظيف مصري ·
+                <a href="https://www.elshoghl.com" style="color:#14213D;text-decoration:underline;">elshoghl.com</a>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+      "method": "POST",
+      "subject": "🚩 بلاغ عن وظيفة: محاسب <عام>",
+      "text": "بلاغ جديد من زائر عن وظيفة "محاسب <عام>".
+السبب: معلومات الوظيفة غلط
+
+تفاصيل إضافية: تفاصيل & تجربة
+
+اعرض الوظيفة من هنا: https://www.elshoghl.com/jobs/job1
+
+الشغل — موقع توظيف مصري · elshoghl.com",
+      "to": "mohamedzakaria2727@gmail.com",
+      "url": "https://api.resend.com/emails",
+    },
+  ],
+  "pushes": [
+    {
+      "notification": {
+        "body": "بلاغ جديد عن وظيفة "محاسب <عام>"",
+        "title": "🚩 بلاغ عن وظيفة",
+      },
+      "tokens": [
+        "token1",
+      ],
+      "webpush": {
+        "fcmOptions": {
+          "link": "https://www.elshoghl.com/admin",
+        },
+        "notification": {
+          "icon": "/icon-192.png",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`onNewJobReport: بلاغ وظيفة عادي زي الأول بالظبط من غير تفاصيل ولا عنوان ولا سبب 1`] = `
+{
+  "docs": {
+    "email_quota/day-<date>": {
+      "count": "<+1>",
+    },
+    "email_quota/month-<date>": {
+      "count": "<+1>",
+    },
+    "notifications/auto1": {
+      "createdAt": "<now>",
+      "link": "/admin",
+      "message": "بلاغ جديد عن وظيفة "وظيفة"",
+      "read": false,
+      "type": "new_job_report_admin",
+      "userId": "reportAdmin",
+    },
+    "users/reportAdmin/fcmTokens/token1": {
+      "x": 1,
+    },
+  },
+  "emails": [
+    {
+      "from": "الشغل <noreply@elshoghl.com>",
+      "html": "<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بلاغ عن وظيفة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background-color:#FAF6EC;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF6EC;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#ffffff;border-radius:14px;border:1px solid #DED2B5;">
+          <tr>
+            
+            <td style="background-color:#14213D;padding:24px 28px;text-align:center;border-radius:14px 14px 0 0;">
+              <img src="https://www.elshoghl.com/email-logo.png" width="160" height="40" alt="الشغل" style="display:block;margin:0 auto;border:0;outline:none;" />
+              <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;color:#E8A33D;font-size:13px;margin-top:8px;">موقع توظيف مصري</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;direction:rtl;text-align:right;">
+              <p style="margin:0 0 18px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:15px;color:#14213D;line-height:1.8;">
+                🚩 بلاغ جديد من زائر عن وظيفة على الموقع:
+              </p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F1EAD9;border-radius:10px;margin-bottom:20px;">
+                <tr>
+                  <td style="padding:16px 18px;direction:rtl;text-align:right;">
+                    <div style="font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:16px;font-weight:700;color:#14213D;margin-bottom:10px;">
+                      وظيفة
+                    </div>
+                    <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:14px;color:#4A5568;margin-bottom:0;">
+                      السبب: <strong style="color:#B03A14;">سبب غير محدد</strong>
+                    </div>
+                    
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <table role="presentation" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="border-radius:8px;background-color:#14213D;">
+                          <a href="https://www.elshoghl.com/jobs/job1" target="_blank" style="display:inline-block;padding:13px 30px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">
+                            عرض الوظيفة
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px;background-color:#F1EAD9;text-align:center;border-radius:0 0 14px 14px;">
+              <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:12px;color:#4A5568;">
+                الشغل — موقع توظيف مصري ·
+                <a href="https://www.elshoghl.com" style="color:#14213D;text-decoration:underline;">elshoghl.com</a>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>",
+      "method": "POST",
+      "subject": "🚩 بلاغ عن وظيفة: وظيفة",
+      "text": "بلاغ جديد من زائر عن وظيفة "وظيفة".
+السبب: سبب غير محدد
+
+اعرض الوظيفة من هنا: https://www.elshoghl.com/jobs/job1
+
+الشغل — موقع توظيف مصري · elshoghl.com",
+      "to": "mohamedzakaria2727@gmail.com",
+      "url": "https://api.resend.com/emails",
+    },
+  ],
+  "pushes": [
+    {
+      "notification": {
+        "body": "بلاغ جديد عن وظيفة "وظيفة"",
+        "title": "🚩 بلاغ عن وظيفة",
+      },
+      "tokens": [
+        "token1",
+      ],
+      "webpush": {
+        "fcmOptions": {
+          "link": "https://www.elshoghl.com/admin",
+        },
+        "notification": {
+          "icon": "/icon-192.png",
+        },
+      },
+    },
+  ],
+}
+`;

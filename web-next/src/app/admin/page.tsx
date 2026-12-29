@@ -39,6 +39,8 @@ import ReferralRewardsAdminSection from "./ReferralRewardsAdminSection";
 import HrTemplateUsageAdminSection from "./HrTemplateUsageAdminSection";
 import ArticlePushAdminSection from "./ArticlePushAdminSection";
 import ReporterInfo from "./ReporterInfo";
+import CompanyWebsiteReviewSection from "./CompanyWebsiteReviewSection";
+import ClearCompanyLinksButton from "./ClearCompanyLinksButton";
 import ContactRevealViewers from "@/components/ContactRevealViewers";
 import FacebookPostModal from "@/components/FacebookPostModal";
 import type { FacebookPostJob } from "@/lib/facebookPostText";
@@ -425,8 +427,10 @@ type AuthErrorStats = {
 
 // reviewed مش موجود في المستندات القديمة خالص (لسه محدش راجعها) — undefined بيتعامل معاه
 // زي false في كل مكان هنا، مش حقل لازم يتحط وقت الإنشاء في ReportJobButton.tsx.
+// type: "company" = بلاغ من صفحة شركة (jobTitle فيه اسم الشركة)؛ بلاغات الوظايف من غير type.
 type JobReport = {
   id: string;
+  type?: string;
   jobId: string;
   employerId: string;
   jobTitle: string;
@@ -1356,6 +1360,8 @@ export default function AdminPage() {
           ))}
       </div>
 
+      <CompanyWebsiteReviewSection />
+
       {(jobReports || jobReportsError) && (
         <div style={{ marginBottom: 20 }}>
           <h2 style={{ fontSize: 16, marginBottom: 12 }}>بلاغات الوظائف</h2>
@@ -1779,17 +1785,20 @@ function JobReportRow({
   dimmed?: boolean;
   autoLoadReporter?: boolean;
 }) {
+  const isCompany = report.type === "company";
   return (
     <div style={{ border: "1px solid #14213D22", borderRadius: 8, padding: 14, opacity: dimmed ? 0.6 : 1 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10, flexWrap: "wrap" }}>
         <div>
-          <Link href={`/jobs/${report.jobId}`} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, color: "#14213D", fontSize: 14.5, textDecoration: "none" }}>
-            {report.jobTitle || "وظيفة"}
+          {isCompany && <div style={{ fontSize: 12, color: "#4A5568", marginBottom: 2 }}>بلاغ عن شركة</div>}
+          <Link href={isCompany ? `/companies/${encodeURIComponent(report.employerId)}` : `/jobs/${report.jobId}`} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700, color: "#14213D", fontSize: 14.5, textDecoration: "none" }}>
+            {report.jobTitle || (isCompany ? "شركة" : "وظيفة")}
           </Link>
           <div style={{ fontSize: 13, color: "#B03A14", marginTop: 4 }}>السبب: {report.reason}</div>
           {report.details && <div style={{ fontSize: 13, color: "#4A5568", marginTop: 4 }}>{report.details}</div>}
           <div style={{ fontSize: 11.5, color: "#4A5568", marginTop: 4 }}>{formatDate(report.createdAt)}</div>
           <ReporterInfo reporterId={report.reporterId} autoLoad={autoLoadReporter} />
+          {isCompany && <ClearCompanyLinksButton uid={report.employerId} reportName={report.jobTitle} />}
         </div>
         {onMarkReviewed && (
           <button

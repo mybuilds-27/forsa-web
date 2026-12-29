@@ -17,6 +17,7 @@ import EmployerOnboardingForm from "./EmployerOnboardingForm";
 import UpgradeModal, { PremiumFeaturesList } from "./UpgradeModal";
 import EmployerReferralSection from "./EmployerReferralSection";
 import CompanyVisibilitySection from "./CompanyVisibilitySection";
+import CompanyLinksSection from "./CompanyLinksSection";
 import { toggleJobActive, deleteJobPost, fetchApplicants, exportApplicantsExcel, jobRenewState, renewJobPost } from "@/lib/jobPostActions";
 import { friendlyErrorMessage } from "@/lib/errorMessages";
 import { logClientError } from "@/lib/errorLog";
@@ -533,6 +534,9 @@ export default function CompanyTab({ companyData, onCompanyUpdated, onEditPost }
       >
         تعديل بيانات الشركة
       </button>
+
+      {/* السيرفر بيرفض الحفظ لشركة محظورة، وصفحتها العامة مش متاحة */}
+      {auth.currentUser && companyData.banned !== true && <CompanyLinksSection employerId={auth.currentUser.uid} />}
 
       {/* حالة الباقة — محتوى مختلف تمامًا حسب companyData?.plan. للمجانية: رسالة الحالة + زرار
           يفتح UpgradeModal (نفس المودال اللي بيتفتح من زرار "طلب الترقية" في employer/page.tsx،

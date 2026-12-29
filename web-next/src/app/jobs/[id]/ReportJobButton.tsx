@@ -17,18 +17,46 @@ const REPORT_REASONS = [
   "سبب تاني",
 ];
 
-type Props = {
-  jobId: string;
-  employerId: string;
-  jobTitle: string;
+const COMPANY_REPORT_REASONS = [
+  "رابط مضلل أو غير آمن",
+  "الشركة مش حقيقية",
+  "معلومات الشركة غلط",
+  "محتوى غير لائق",
+  "سبب تاني",
+];
+
+type Props = { jobId: string; employerId: string; jobTitle: string };
+
+const JOB_COPY = {
+  open: "🚩 فيه مشكلة في الوظيفة دي؟ بلغنا",
+  heading: "🚩 بلّغ عن مشكلة في الوظيفة",
+  thanks: "هنراجع الوظيفة دي في أقرب وقت.",
+  reasons: REPORT_REASONS,
+};
+const COMPANY_COPY = {
+  open: "🚩 فيه مشكلة في صفحة الشركة دي؟ بلغنا",
+  heading: "🚩 بلّغ عن مشكلة في الشركة",
+  thanks: "هنراجع صفحة الشركة دي في أقرب وقت.",
+  reasons: COMPANY_REPORT_REASONS,
 };
 
 // زرار "بلغنا" في صفحة تفاصيل الوظيفة — بيكتب بلاغ في job_reports (create-only من العميل،
 // مفيش read/update/delete)، وCloud Function (onNewJobReport) بتبعت إيميل تنبيه للأدمن.
-// مفيش لوحة أدمن لعرض البلاغات لسه — الإيميل كافي كبداية.
+// والبلاغات بتظهر في /admin.
 export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) {
+  return <ReportButton copy={JOB_COPY} subject={jobTitle} target={{ jobId, employerId, jobTitle }} />;
+}
+
+// نفس الزرار في صفحة الشركة: نفس المجموعة بـtype "company"، وjobTitle فيه اسم الشركة
+export function ReportCompanyButton({ employerId, companyName }: { employerId: string; companyName: string }) {
+  return <ReportButton copy={COMPANY_COPY} subject={companyName} target={{ type: "company", jobId: "", employerId, jobTitle: companyName }} />;
+}
+
+type ReportButtonProps = { copy: typeof JOB_COPY; subject: string; target: Props & { type?: "company" } };
+
+function ReportButton({ copy, subject, target }: ReportButtonProps) {
   const [open, setOpen] = useState(false);
-  const [reason, setReason] = useState(REPORT_REASONS[0]);
+  const [reason, setReason] = useState(copy.reasons[0]);
   const [details, setDetails] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -37,7 +65,7 @@ export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) 
   function handleClose() {
     setOpen(false);
     setSent(false);
-    setReason(REPORT_REASONS[0]);
+    setReason(copy.reasons[0]);
     setDetails("");
     setError("");
   }
@@ -50,9 +78,7 @@ export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) 
     try {
       await Promise.race([
         addDoc(collection(db, "job_reports"), {
-          jobId,
-          employerId,
-          jobTitle,
+          ...target,
           reason,
           details: details.trim(),
           reporterId: auth.currentUser?.uid || null,
@@ -92,7 +118,7 @@ export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) 
           fontFamily: "inherit",
         }}
       >
-        🚩 فيه مشكلة في الوظيفة دي؟ بلغنا
+        {copy.open}
       </button>
 
       {open && (
@@ -117,7 +143,7 @@ export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) 
             {sent ? (
               <>
                 <h2 style={{ marginBottom: 6, fontSize: 18 }}>✓ شكرًا، وصلنا بلاغك</h2>
-                <p style={{ color: "#4A5568", fontSize: 13.5, marginBottom: 16 }}>هنراجع الوظيفة دي في أقرب وقت.</p>
+                <p style={{ color: "#4A5568", fontSize: 13.5, marginBottom: 16 }}>{copy.thanks}</p>
                 <button
                   type="button"
                   onClick={handleClose}
@@ -137,8 +163,8 @@ export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) 
               </>
             ) : (
               <>
-                <h2 style={{ marginBottom: 6, fontSize: 18 }}>🚩 بلّغ عن مشكلة في الوظيفة</h2>
-                <p style={{ color: "#4A5568", fontSize: 13.5, marginBottom: 16 }}>{jobTitle}</p>
+                <h2 style={{ marginBottom: 6, fontSize: 18 }}>{copy.heading}</h2>
+                <p style={{ color: "#4A5568", fontSize: 13.5, marginBottom: 16 }}>{subject}</p>
 
                 <form onSubmit={handleSubmit}>
                   <div style={{ marginBottom: 12 }}>
@@ -150,7 +176,7 @@ export default function ReportJobButton({ jobId, employerId, jobTitle }: Props) 
                       onChange={(e) => setReason(e.target.value)}
                       style={{ width: "100%", padding: 9, border: "1px solid #ccc", borderRadius: 6, fontSize: 14 }}
                     >
-                      {REPORT_REASONS.map((r) => (
+                      {copy.reasons.map((r) => (
                         <option key={r} value={r}>{r}</option>
                       ))}
                     </select>
