@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { articleModifiedDate, articles, formatArticleDate, getArticle, getRelatedArticles } from "@/content/articles";
 import type { Article } from "@/content/articles/types";
 import ArticleBody from "@/lib/articleMarkdown";
+import { articleFaq } from "@/lib/articleFaq";
 import ArticleCard, { articleGridStyle } from "@/components/ArticleCard";
 import { getTemplatesForArticle } from "@/content/hr-templates";
 import HrTemplateCard from "@/components/HrTemplateCard";
@@ -43,6 +44,19 @@ function articleJsonLd(article: Article) {
         { "@type": "ListItem", position: 3, name: article.title, item: url },
       ],
     },
+    ...(article.faqJsonLd
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: articleFaq(article.body).map(({ question, answer }) => ({
+              "@type": "Question",
+              name: question,
+              acceptedAnswer: { "@type": "Answer", text: answer },
+            })),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -59,7 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) {
     return { title: "مقال غير متاح - الشغل" };
   }
-  const title = `${article.title} - الشغل`;
+  const title = article.seoTitle ?? `${article.title} - الشغل`;
   const url = `/articles/${article.slug}`;
   return {
     title,

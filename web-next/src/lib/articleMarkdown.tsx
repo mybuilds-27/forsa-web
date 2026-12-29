@@ -10,16 +10,17 @@ import TrackedDownloadLink from "@/components/TrackedDownloadLink";
 // مش مطابق بالظبط (رابط خارجي، ..، //، alt فاضي، أبعاد ناقصة) بيتعرض نص عادي.
 // الجداول: سطور ورا بعض كل سطر فيها بيبدأ ويخلص بـ|، وتاني سطر فاصل (|---|---|، والنقطتين للمحاذاة اختياري).
 // أول سطر هو الهيدر. من غير سطر فاصل صحيح السطور بتفضل نص عادي. الخانة بتقبل **غامق** و[نص](رابط)، و\| علامة |
-// عادية جوه الخانة (جوه template literal في ملفات content بتتكتب \\|).
+// عادية جوه الخانة (جوه template literal في ملفات content بتتكتب \\|). سطر ": نص" بعد آخر صف على طول = عنوان الجدول (caption).
+// الملاحظات: سطر بيبدأ بـ"> " بيتعرض في صندوق صغير.
 
 type Align = "left" | "center" | "right" | undefined;
 
 type Block =
   | { type: "h2" | "h3"; text: string }
-  | { type: "p"; text: string }
+  | { type: "p" | "note"; text: string }
   | { type: "ul" | "ol"; items: string[] }
   | { type: "img"; alt: string; src: string; width: number; height: number }
-  | { type: "table"; align: Align[]; header: string[]; rows: string[][] };
+  | { type: "table"; align: Align[]; header: string[]; rows: string[][]; caption?: string };
 
 const IMAGE_LINE = /^!\[([^\]]+)\]\((\/articles-images\/[^)\s|]+\.(?:png|jpg|webp|avif))\|([1-9]\d*)\|([1-9]\d*)\)$/;
 
@@ -57,7 +58,8 @@ function parseTable(lines: string[], start: number, slug: string): { block: Bloc
       );
     }
   });
-  return { block: { type: "table", align: separator.map(cellAlign), header, rows }, end };
+  const caption = lines[end]?.trim().match(/^:\s+(.+)$/)?.[1];
+  return { block: { type: "table", align: separator.map(cellAlign), header, rows, caption }, end: caption ? end + 1 : end };
 }
 
 function parseBlocks(markdown: string, slug: string): Block[] {
@@ -86,6 +88,13 @@ function parseBlocks(markdown: string, slug: string): Block[] {
     const heading = line.match(/^(#{2,3})\s+(.+)$/);
     if (heading) {
       blocks.push({ type: heading[1].length === 2 ? "h2" : "h3", text: heading[2] });
+      open = null;
+      continue;
+    }
+
+    const note = line.match(/^>\s+(.+)$/);
+    if (note) {
+      blocks.push({ type: "note", text: note[1] });
       open = null;
       continue;
     }
@@ -175,6 +184,16 @@ const bodyColor = "#2D3748";
 const h2Style: CSSProperties = { fontSize: 22, fontWeight: 800, color: "#14213D", margin: "32px 0 12px", lineHeight: 1.5 };
 const h3Style: CSSProperties = { fontSize: 18, fontWeight: 700, color: "#14213D", margin: "24px 0 10px", lineHeight: 1.5 };
 const pStyle: CSSProperties = { fontSize: 16.5, color: bodyColor, lineHeight: 2, margin: "0 0 16px" };
+const noteStyle: CSSProperties = {
+  fontSize: 14.5,
+  color: bodyColor,
+  lineHeight: 1.8,
+  margin: "0 0 16px",
+  padding: "8px 14px",
+  background: "#14213D0A",
+  border: "1px solid #14213D26",
+  borderRadius: 8,
+};
 // Tailwind preflight بيشيل علامات القوايم (list-style: none) من كل ul/ol، فلازم نرجّعها هنا صراحة.
 // paddingInlineStart بدل left/right عشان العلامة تفضل على اليمين في RTL ومتداخلش مع النص.
 const listStyle: CSSProperties = { fontSize: 16.5, color: bodyColor, lineHeight: 2, margin: "0 0 16px", paddingInlineStart: "1.5em" };
@@ -186,6 +205,7 @@ const figureStyle: CSSProperties = { margin: "8px 0 20px" };
 const tableWrapStyle: CSSProperties = { overflowX: "auto", width: 0, minWidth: "100%", margin: "8px 0 20px" };
 const tableStyle: CSSProperties = { width: "100%", borderCollapse: "collapse", fontSize: 15.5, color: bodyColor, lineHeight: 1.7 };
 const cellStyle: CSSProperties = { border: "1px solid #14213D26", padding: "8px 10px", textAlign: "start", verticalAlign: "top" };
+const captionStyle: CSSProperties = { captionSide: "top", textAlign: "start", fontSize: 14, fontWeight: 700, color: "#4A5568", paddingBottom: 8 };
 const headCellStyle: CSSProperties = { ...cellStyle, background: "#14213D12", color: "#14213D", fontWeight: 700 };
 
 // slug للرسالة بس لو فيه جدول غلط
@@ -200,6 +220,8 @@ export default function ArticleBody({ markdown, slug = "" }: { markdown: string;
             return <h3 key={i} style={h3Style}>{renderInline(block.text)}</h3>;
           case "p":
             return <p key={i} style={pStyle}>{renderInline(block.text)}</p>;
+          case "note":
+            return <p key={i} style={noteStyle}>{renderInline(block.text)}</p>;
           case "ul":
             return (
               <ul key={i} style={ulStyle}>
@@ -232,6 +254,7 @@ export default function ArticleBody({ markdown, slug = "" }: { markdown: string;
             return (
               <div key={i} style={tableWrapStyle}>
                 <table dir="rtl" style={tableStyle}>
+                  {block.caption && <caption style={captionStyle}>{renderInline(block.caption)}</caption>}
                   <thead>
                     <tr>
                       {block.header.map((cell, j) => (

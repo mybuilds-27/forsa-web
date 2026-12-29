@@ -83,3 +83,11 @@ test("Excel links under /tools are download links; other links unchanged", () =>
   assert.equal(html("[ملف](/tools/sub/x.xlsx)"), `<div><p><a href="/tools/sub/x.xlsx">ملف</a></p></div>`);
   assert.equal(html("[ملف](/tools/Payroll.xlsx)"), `<div><p><a href="/tools/Payroll.xlsx">ملف</a></p></div>`);
 });
+
+test("caption line right after the table, and note lines", () => {
+  const out = html("> ملاحظة **مهمة**\n\n| أ | ب |\n|---|---|\n| 1 | 2 |\n: عنوان الجدول\n\nبعده");
+  assert.equal(
+    out,
+    `<div><p>ملاحظة <strong>مهمة</strong></p><div><table dir="rtl"><caption>عنوان الجدول</caption><thead><tr>${th("أ") + th("ب")}</tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table></div><p>بعده</p></div>`
+  );
+});
