@@ -6,7 +6,7 @@ const INK_COLOR = "#14213D";
 // نفس --paper في globals.css (خلفية الموقع الفعلية) — background_color بتتحكم في خلفية
 // شاشة الـsplash اللي نظام التشغيل بيولّدها تلقائيًا لما التطبيق المثبّت يتفتح، فلازم تتطابق
 // مع خلفية الموقع الحقيقية بدل الكحلي (theme_color) عشان الانتقال يبقى سلس بصريًا.
-const PAPER_COLOR = "#FAF6EC";
+const PAPER_COLOR = "#FCFAF5";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

@@ -18,7 +18,7 @@ const homeAboutLinkStyle = { color: "#14213D" };
 const COLORS = {
   ink: "#14213D",
   inkSoft: "#4A5568",
-  paper: "#FAF6EC",
+  paper: "#FCFAF5",
   stamp: "#B03A14",
   success: "#2F6F4E",
 };
