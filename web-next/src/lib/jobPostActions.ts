@@ -5,6 +5,7 @@ import { db, functions } from "@/lib/firebase";
 import { jobContactRef } from "@/lib/jobContact";
 import type { ScreeningQuestion } from "@/components/ScreeningQuestionsModal";
 import { fetchApplicantLiveProfile, mergeApplicantDisplay, type ApplicantDisplay } from "@/lib/applicantLiveProfile";
+import { NOT_SPECIFIED } from "@/lib/profileFields";
 
 // بيانات المتقدمين للـExcel من نفس مصدر كارت المتقدم والسيرة التلقائية (lib/applicantLiveProfile.ts): البروفايل
 // الحي لو اتجاب، وإلا الـsnapshot. حد الـ5 نداءات في نفس الوقت والكاش جوه fetchApplicantLiveProfile نفسها.
@@ -100,7 +101,7 @@ export async function exportApplicantsExcel(
       s.specialization || "",
       s.governorate || "",
       s.city || "",
-      s.yearsOfExperience || 0,
+      s.yearsOfExperience ?? NOT_SPECIFIED,
       s.phone || "",
       s.email || "",
       // النص المعروض بس — الـhyperlink الفعلي بيتحط على الخلية نفسها تحت بعد بناء الشيت

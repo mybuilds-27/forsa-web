@@ -1,4 +1,4 @@
-import { normalizeEntries, normalizeFieldOfStudy } from "@/lib/profileFields";
+import { knownYearsOfExperience, normalizeEntries, normalizeFieldOfStudy } from "@/lib/profileFields";
 
 export function buildSeekerSnapshot(s: any) {
   return {
@@ -9,7 +9,8 @@ export function buildSeekerSnapshot(s: any) {
     specialization: s.specialization || "",
     city: s.city || "",
     governorate: s.governorate || "",
-    yearsOfExperience: s.yearsOfExperience || 0,
+    // null = الباحث ماحددش سنين الخبرة (مش 0)
+    yearsOfExperience: knownYearsOfExperience(s),
     cvFileURL: s.cvFileURL || null,
     photoURL: s.photoURL || null,
     skills: normalizeEntries(s.skills),

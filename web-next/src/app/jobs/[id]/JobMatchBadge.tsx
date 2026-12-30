@@ -43,6 +43,7 @@ export default function JobMatchBadge({ job }: Props) {
           specialization: s.specialization || undefined,
           jobLevel: s.jobLevel || undefined,
           yearsOfExperience: typeof s.yearsOfExperience === "number" ? s.yearsOfExperience : undefined,
+          jobTitle: s.jobTitle || undefined,
           keywords: Array.isArray(s.keywords) && s.keywords.length > 0 ? s.keywords : undefined,
           governorate: s.governorate || undefined,
         };

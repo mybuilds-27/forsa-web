@@ -11,21 +11,17 @@ import {
   startAfter,
   getDocs,
   doc,
-  setDoc,
   deleteDoc,
-  getDoc,
-  serverTimestamp,
+  DocumentData,
   QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { GOVERNORATES, SPECIALIZATION_OPTIONS, EXPERIENCE_LEVELS } from "@/lib/constants";
-import { buildSeekerSnapshot } from "@/lib/seekerSnapshot";
-import { readOwnSeekerProfile } from "@/lib/seekerContact";
+import { prepareApplyProfile, submitApplication, type ApplyContact } from "@/lib/applyProfile";
 import { fetchSavedJobIds, setJobSaved } from "@/lib/savedJobs";
 import { getActiveJobsSeoData, JobCombo } from "@/lib/publicJobsQuery";
 import { friendlyErrorMessage } from "@/lib/errorMessages";
-import { calculateProfileCompletion } from "@/lib/profileCompletion";
-import { shouldShowProfileNudge } from "@/lib/profileNudge";
+import { postApplyPrompt, type PostApplyPromptState } from "@/lib/profileNudge";
 import JobCard, { JobPost, isContactJob } from "./JobCard";
 import ContactReveal from "@/app/jobs/[id]/ContactReveal";
 import { tagStyle, ApplicationStatus, applicationStatusOf, salaryDisplay } from "@/lib/jobCardStyles";
@@ -36,7 +32,8 @@ import ProfileCompletionBar from "@/components/ProfileCompletionBar";
 import JobListItem from "@/app/jobs/JobListItem";
 import { toJobCardData } from "@/lib/jobCardData";
 import { trackJobApply } from "@/lib/analyticsEvents";
-import PostApplyProfileNudge from "@/components/PostApplyProfileNudge";
+import ApplyContactModal from "@/components/ApplyContactModal";
+import PostApplyPrompt from "@/components/PostApplyPrompt";
 
 const PAGE_SIZE = 12;
 const RECOMMENDED_COUNT = 6;
@@ -80,9 +77,8 @@ function keywordOverlapCount(jobKeywords: string[] | undefined, seekerKeywords: 
 }
 
 // الوظيفة من غير minExperience/maxExperience خالص = مفيش قيد أصلًا (زي jobLevel الفاضية
-// بالظبط) → تتعامل كـ"متطابقة" مع أي حد. الباحث من غير yearsOfExperience متسجلة (نادر —
-// الحقل بيتحفظ بـ0 افتراضيًا من JobPreferencesTab.tsx، بس ممكن يكون undefined لبروفايل قديم
-// جدًا) بترجع "متطابقة" كمان، بنفس فلسفة "الحقل المفقود = مش قيد، مش عدم تطابق".
+// بالظبط) → تتعامل كـ"متطابقة" مع أي حد. الباحث من غير yearsOfExperience متسجلة
+// (ماحددهاش) بترجع "متطابقة" كمان، بنفس فلسفة "الحقل المفقود = مش قيد، مش عدم تطابق".
 function matchesExperienceRange(job: RecommendedJob, years: number | undefined): boolean {
   if (years === undefined) return true;
   if (job.minExperience == null && job.maxExperience == null) return true;
@@ -195,9 +191,11 @@ type Props = {
   jobLevel?: string;
   governorate?: string;
   yearsOfExperience?: number;
+  // بعد حفظ بيانات ناقصة من هنا: الصفحة تعيد قراءة البروفايل (نسبة الاكتمال والوظائف الموصى بيها)
+  onProfileChanged?: () => void;
 };
 
-export default function JobsTab({ completionPercent, specialization, keywords, jobLevel, governorate, yearsOfExperience }: Props) {
+export default function JobsTab({ completionPercent, specialization, keywords, jobLevel, governorate, yearsOfExperience, onProfileChanged }: Props) {
   const [jobs, setJobs] = useState<JobPost[]>([]);
   const [recommendedJobs, setRecommendedJobs] = useState<RecommendedJob[]>([]);
   const [lastDoc, setLastDoc] = useState<QueryDocumentSnapshot | null>(null);
@@ -220,7 +218,8 @@ export default function JobsTab({ completionPercent, specialization, keywords, j
   const [showDetailsModal, setShowDetailsModal] = useState(false);
   const [applying, setApplying] = useState(false);
   const [showQuestionsModal, setShowQuestionsModal] = useState(false);
-  const [nudgePercent, setNudgePercent] = useState<number | null>(null);
+  const [postApply, setPostApply] = useState<PostApplyPromptState | null>(null);
+  const [missingContact, setMissingContact] = useState<ApplyContact | null>(null);
   // بيتحط بس لو فيه اختلاف واحد أو أكتر (تخصص و/أو مستوى) بين بروفايل الباحث ووظيفة
   // selectedJob — شوف handleApplyClick.
   const [applyMismatches, setApplyMismatches] = useState<MismatchItem[] | null>(null);
@@ -343,29 +342,23 @@ export default function JobsTab({ completionPercent, specialization, keywords, j
     if (isContactJob(job)) return;
     setApplying(true);
     try {
-      // مدموج مع private/contact عشان seekerSnapshot (اللي صاحب العمل بيشوفه) فيه الهاتف والإيميل والـCV
-      const { data: s } = await readOwnSeekerProfile(user.uid);
-      const appId = `${job.id}_${user.uid}`;
-      await setDoc(doc(db, "applications", appId), {
-        jobPostId: job.id,
-        employerId: job.employerId,
-        seekerId: user.uid,
-        seekerSnapshot: buildSeekerSnapshot(s),
-        screeningAnswers: answers,
-        appliedAt: serverTimestamp(),
-      });
+      const profile = await submitApplication(user.uid, job.id, job.employerId, answers);
+      if (!profile) {
+        // الاسم أو الموبايل اتشال بعد ما handleApplyClick اتأكد منه: مفيش تقديم، ونرجع للفورم
+        setShowQuestionsModal(false);
+        setApplying(false);
+        handleApplyClick(job);
+        return;
+      }
       trackJobApply(job.id, "site");
       setMyApplications((prev) => new Map(prev).set(job.id, "submitted"));
       setShowQuestionsModal(false);
 
-      // تنبيه اكتمال البروفايل — تحفيزي بس، بعد نجاح التقديم فعليًا. try/catch منفصل
+      // استكمال البيانات الناقصة أو تنبيه اكتمال البروفايل — تحفيزي بس، بعد نجاح التقديم فعليًا. try/catch منفصل
       // ومعزول تمامًا عن نجاح التقديم نفسه (اللي خلص فوق قبل السطر ده)؛ لو حصل أي خطأ
       // غير متوقع هنا بنتجاهله بصمت من غير ما يبان للمستخدم أو يأثر على أي حاجة تانية.
       try {
-        const percent = calculateProfileCompletion(s);
-        if (shouldShowProfileNudge(percent)) {
-          setNudgePercent(percent);
-        }
+        setPostApply(postApplyPrompt(profile));
       } catch {
         // متجاهلينها عمدًا — التقديم نجح بالفعل، ده مجرد تحفيز إضافي مش أساسي
       }
@@ -383,45 +376,47 @@ export default function JobsTab({ completionPercent, specialization, keywords, j
     }
   }
 
-  // فحص تطابق التخصص والمستوى قبل التقديم — نفس منطق ApplyButton.tsx بالظبط، بقراءة واحدة
-  // لـjob_seekers/{uid} هنا (handleApply بتقراها تاني لبناء seekerSnapshot)، عمدًا عشان
-  // مانلمسش handleApply نفسها اللي بتكتب فعليًا على Firestore. لو فيه أكتر من اختلاف،
-  // بيتعرضوا كلهم مع بعض في مودال واحد بدل تنبيهين متتاليين.
+  // نفس خطوات ApplyButton.tsx: الاسم والموبايل الأول (prepareApplyProfile)، ومن غيرهم بيظهر ApplyContactModal ومفيش
+  // تقديم. بعدها فحص تطابق التخصص والمستوى من نفس القراءة، وكل الاختلافات في مودال واحد بدل تنبيهين متتاليين.
   async function handleApplyClick(job: JobPost) {
     setSelectedJob(job);
     const user = auth.currentUser;
     if (!user) return;
-    if (job.specialization || job.jobLevel) {
-      setCheckingMatch(true);
-      try {
-        const seekerDoc = await getDoc(doc(db, "job_seekers", user.uid));
-        const seekerData = seekerDoc.exists() ? seekerDoc.data() : {};
-        const mismatches: MismatchItem[] = [];
-
-        if (job.specialization && seekerData.specialization && seekerData.specialization !== job.specialization) {
-          mismatches.push({
-            label: "التخصص",
-            message: `الوظيفة دي في تخصص ${job.specialization}، وبروفايلك موضّح إن تخصصك ${seekerData.specialization}.`,
-          });
-        }
-
-        if (job.jobLevel && seekerData.jobLevel && seekerData.jobLevel !== job.jobLevel) {
-          mismatches.push({
-            label: "المستوى",
-            message: `الوظيفة دي بتستهدف مستوى ${EXPERIENCE_LEVELS[job.jobLevel] || job.jobLevel}، وانت بتدوّر على مستوى ${EXPERIENCE_LEVELS[seekerData.jobLevel] || seekerData.jobLevel}.`,
-          });
-        }
-
-        if (mismatches.length > 0) {
-          setCheckingMatch(false);
-          setApplyMismatches(mismatches);
-          return;
-        }
-      } catch (err) {
-        console.error("[JobsTab] فشل فحص تطابق التخصص/المستوى", err);
-        // فشل الفحص نفسه ميوقفش التقديم — نكمل عادي زي لو الباحث معندوش بيانات محفوظة خالص
+    setCheckingMatch(true);
+    let seekerData: DocumentData;
+    try {
+      const prepared = await prepareApplyProfile(user);
+      if (!prepared.ready) {
+        setMissingContact(prepared.contact);
+        return;
       }
+      seekerData = prepared.profile;
+    } catch (err) {
+      console.error("[JobsTab] فشل تحميل بيانات الباحث قبل التقديم", err);
+      alert(friendlyErrorMessage(err));
+      return;
+    } finally {
       setCheckingMatch(false);
+    }
+    const mismatches: MismatchItem[] = [];
+
+    if (job.specialization && seekerData.specialization && seekerData.specialization !== job.specialization) {
+      mismatches.push({
+        label: "التخصص",
+        message: `الوظيفة دي في تخصص ${job.specialization}، وبروفايلك موضّح إن تخصصك ${seekerData.specialization}.`,
+      });
+    }
+
+    if (job.jobLevel && seekerData.jobLevel && seekerData.jobLevel !== job.jobLevel) {
+      mismatches.push({
+        label: "المستوى",
+        message: `الوظيفة دي بتستهدف مستوى ${EXPERIENCE_LEVELS[job.jobLevel] || job.jobLevel}، وانت بتدوّر على مستوى ${EXPERIENCE_LEVELS[seekerData.jobLevel] || seekerData.jobLevel}.`,
+      });
+    }
+
+    if (mismatches.length > 0) {
+      setApplyMismatches(mismatches);
+      return;
     }
     proceedWithApply(job);
   }
@@ -713,9 +708,19 @@ export default function JobsTab({ completionPercent, specialization, keywords, j
         />
       )}
 
-      {nudgePercent !== null && (
-        <PostApplyProfileNudge percent={nudgePercent} onClose={() => setNudgePercent(null)} />
+      {missingContact && selectedJob && (
+        <ApplyContactModal
+          contact={missingContact}
+          onClose={() => setMissingContact(null)}
+          onSaved={() => {
+            setMissingContact(null);
+            onProfileChanged?.();
+            handleApplyClick(selectedJob);
+          }}
+        />
       )}
+
+      <PostApplyPrompt prompt={postApply} onClose={() => setPostApply(null)} onSaved={onProfileChanged} />
     </div>
   );
 }

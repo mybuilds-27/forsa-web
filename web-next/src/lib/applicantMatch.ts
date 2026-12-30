@@ -8,6 +8,8 @@
 // عشان وظيفة من غير نطاق خبرة محدد متحطش سقف مصطنع على كل المتقدمين. لو مفيش أي معيار متاح
 // خالص، بترجع null (الواجهة تخفي الشارة بدل ما تعرض رقم مضلل).
 
+import { knownYearsOfExperience } from "@/lib/profileFields";
+
 export type MatchJob = {
   specialization?: string;
   jobLevel?: string;
@@ -20,7 +22,9 @@ export type MatchJob = {
 export type MatchSeeker = {
   specialization?: string;
   jobLevel?: string;
-  yearsOfExperience?: number;
+  yearsOfExperience?: number | null;
+  // بيفرّق 0 الحقيقي عن 0 القديم اللي معناه "ماتحددتش" (knownYearsOfExperience)
+  jobTitle?: string;
   keywords?: string[];
   governorate?: string;
 };
@@ -43,10 +47,11 @@ export function calculateMatchPercent(job: MatchJob, seeker: MatchSeeker): numbe
   }
 
   if (job.minExperience != null || job.maxExperience != null) {
-    if (typeof seeker.yearsOfExperience === "number") {
+    const years = knownYearsOfExperience(seeker);
+    if (years !== null) {
       totalWeight += WEIGHTS.experience;
-      const aboveMin = job.minExperience == null || seeker.yearsOfExperience >= job.minExperience;
-      const belowMax = job.maxExperience == null || seeker.yearsOfExperience <= job.maxExperience;
+      const aboveMin = job.minExperience == null || years >= job.minExperience;
+      const belowMax = job.maxExperience == null || years <= job.maxExperience;
       if (aboveMin && belowMax) earnedWeight += WEIGHTS.experience;
     }
   }

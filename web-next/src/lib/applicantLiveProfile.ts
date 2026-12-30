@@ -1,6 +1,6 @@
 import { httpsCallable } from "firebase/functions";
 import { functions } from "@/lib/firebase";
-import { normalizeEntries, normalizeFieldOfStudy, type SkillEntry } from "@/lib/profileFields";
+import { knownYearsOfExperience, normalizeEntries, normalizeFieldOfStudy, NOT_SPECIFIED, type SkillEntry } from "@/lib/profileFields";
 
 // بيانات المتقدم اللي كارت المتقدم (ApplicantCard.tsx) وملف Excel (jobPostActions.ts) والسيرة الذاتية التلقائية
 // (AutoCVModal في ApplicantCard.tsx) بيعرضوها، من مصدر واحد: البروفايل الحي job_seekers/{uid} + private/contact
@@ -17,7 +17,7 @@ export type ApplicantDisplay = {
   specialization: string;
   city: string;
   governorate: string;
-  yearsOfExperience: number;
+  yearsOfExperience: number | null;
   educationLevel: string;
   fieldOfStudy: string;
   militaryStatus: string;
@@ -83,8 +83,7 @@ function fromSource(p: Record<string, unknown>, militaryStatus: string): Applica
     specialization: str(p.specialization),
     city: str(p.city),
     governorate: str(p.governorate),
-    // نفس عرض السيرة التلقائية (yearsOfExperience || 0)
-    yearsOfExperience: Number(p.yearsOfExperience) || 0,
+    yearsOfExperience: knownYearsOfExperience(p),
     educationLevel: str(p.educationLevel),
     fieldOfStudy: normalizeFieldOfStudy(p.fieldOfStudy),
     militaryStatus,
@@ -106,7 +105,7 @@ export function mergeApplicantDisplay(snapshot: unknown, live: LiveProfile | nul
   return fromSource(s, str(s.militaryStatus));
 }
 
-// "المدينة - المحافظة" من غير شرطة يتيمة: "-" بس لو الاتنين فاضيين.
+// "المدينة - المحافظة"، والمحافظة الناقصة بتتعرض "غير محدد".
 export function formatCityGovernorate(city: string, governorate: string): string {
-  return [city, governorate].filter(Boolean).join(" - ") || "-";
+  return [city, governorate || NOT_SPECIFIED].filter(Boolean).join(" - ");
 }

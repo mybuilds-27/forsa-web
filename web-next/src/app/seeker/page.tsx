@@ -145,6 +145,7 @@ function SeekerPageInner() {
             jobLevel={profileData.jobLevel}
             governorate={profileData.governorate}
             yearsOfExperience={profileData.yearsOfExperience}
+            onProfileChanged={loadProfile}
           />
         )}
         {activeTab === "saved" && <SavedJobsTab />}

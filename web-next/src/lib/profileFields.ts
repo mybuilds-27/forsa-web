@@ -1,3 +1,18 @@
+// نص الخانة الناقصة في واجهات صاحب العمل والأدمن
+export const NOT_SPECIFIED = "غير محدد";
+
+// سنوات الخبرة لو الباحث حددها فعلًا (0 قيمة حقيقية)، أو null. البيانات القديمة فيها 0 معناها "ماتحددتش" كمان: الـ0 كان بيتكتب
+// تلقائي في seekerSnapshot وفي تاب البيانات الوظيفية. التاب ده المسمى الوظيفي فيه إجباري، فـ0 من غير مسمى وظيفي = أكيد
+// ماتحددتش. 0 ومعاه مسمى وظيفي مفيش طريقة نعرف أصله، فبيفضل 0.
+export function knownYearsOfExperience(data: { yearsOfExperience?: unknown; jobTitle?: unknown }): number | null {
+  const raw = data.yearsOfExperience;
+  if (typeof raw !== "number" && (typeof raw !== "string" || !raw.trim())) return null;
+  const years = Number(raw);
+  if (!Number.isFinite(years) || years < 0) return null;
+  if (years === 0 && !(typeof data.jobTitle === "string" && data.jobTitle.trim())) return null;
+  return years;
+}
+
 export type SkillEntry = {
   name: string;
   level: string;

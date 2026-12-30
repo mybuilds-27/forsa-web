@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
+import { deleteField, doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { addSeekerSalaryWrite, readOwnSeekerProfile } from "@/lib/seekerContact";
 import { SPECIALIZATION_OPTIONS, EXPERIENCE_LEVELS, SPECIALIZATION_KEYWORD_MAP } from "@/lib/constants";
@@ -114,7 +114,8 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
     const data: any = {
       jobTitle,
       specialization: finalSpecialization,
-      yearsOfExperience: Number(yearsOfExperience || 0),
+      // الخانة الفاضية = مفيش قيمة خالص، مش 0
+      yearsOfExperience: yearsOfExperience === "" ? undefined : Number(yearsOfExperience),
       educationLevel,
       fieldOfStudy: cleanFieldOfStudy,
       jobType,
@@ -130,7 +131,11 @@ export default function JobPreferencesTab({ initialData, onSaved, isNewProfile, 
     // عشان الحالة المحلية تفضل كاملة.
     const { expectedSalary: salary, ...publicData } = data;
     const batch = writeBatch(db);
-    batch.set(doc(db, "job_seekers", user.uid), publicData, { merge: true });
+    batch.set(
+      doc(db, "job_seekers", user.uid),
+      { ...publicData, yearsOfExperience: publicData.yearsOfExperience ?? deleteField() },
+      { merge: true }
+    );
     addSeekerSalaryWrite(batch, user.uid, salary, showSalary);
     await batch.commit();
 

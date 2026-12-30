@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/lib/firebase";
 import { MILITARY_STATUS_LABELS, SKILL_LEVELS, LANGUAGE_LEVELS, EXPERIENCE_LEVELS } from "@/lib/constants";
-import { educationDisplay, normalizeEntries, formatEntries } from "@/lib/profileFields";
+import { formatCityGovernorate } from "@/lib/applicantLiveProfile";
+import { educationDisplay, formatEntries, knownYearsOfExperience, normalizeEntries, NOT_SPECIFIED } from "@/lib/profileFields";
 import { revealSeekerContact } from "@/lib/seekerContact";
 import EmailVerificationNotice from "@/components/EmailVerificationNotice";
 import SeekerPhoto from "@/components/SeekerPhoto";
@@ -81,6 +82,7 @@ export default function SeekerDetailModal({ seeker: s, employerPlan, defaultInvi
   const [showInvite, setShowInvite] = useState(false);
   const isPremium = employerPlan === "premium";
   const education = educationDisplay(EDUCATION_LABELS[s.educationLevel] || s.educationLevel || "", s.fieldOfStudy);
+  const years = knownYearsOfExperience(s);
   const isAdmin = ADMIN_EMAILS.includes(auth.currentUser?.email || "");
   // الكشف للباقة المدفوعة وللأدمن بس — الباقة المجانية بتشوف زرار الترقية من غير أي نداء للدالة
   const canReveal = isPremium || isAdmin;
@@ -205,29 +207,27 @@ export default function SeekerDetailModal({ seeker: s, employerPlan, defaultInvi
 
           <SeekerPhoto src={s.photoURL} alt={s.fullName || "باحث عن عمل"} style={{ width: 72, height: 72, objectFit: "cover", borderRadius: "50%", marginBottom: 14 }} />
           <h2 style={{ marginBottom: 4 }}>{s.fullName || "بدون اسم"}</h2>
-          <div style={{ color: "#4A5568", marginBottom: 4 }}>{s.jobTitle || ""}</div>
+          <div style={{ color: "#4A5568", marginBottom: 4 }}>{s.jobTitle || `المسمى الوظيفي: ${NOT_SPECIFIED}`}</div>
           <div style={{ fontSize: 12.5, color: "#4A5568", marginBottom: 12 }}>
             آخر تحديث للملف الشخصي: {formatUpdatedAt(s.updatedAt)}
           </div>
 
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-            {s.specialization && <span style={tagStyle}>{s.specialization}</span>}
-            {(s.city || s.governorate) && <span style={tagStyle}>{s.city} - {s.governorate}</span>}
-            <span style={tagStyle}>{s.yearsOfExperience || 0} سنوات خبرة</span>
+            <span style={tagStyle}>{s.specialization || `التخصص: ${NOT_SPECIFIED}`}</span>
+            <span style={tagStyle}>{s.governorate ? "" : "المحافظة: "}{formatCityGovernorate(s.city, s.governorate)}</span>
+            <span style={tagStyle}>{years === null ? `سنوات الخبرة: ${NOT_SPECIFIED}` : `${years} سنوات خبرة`}</span>
             {s.jobLevel && <span style={tagStyle}>{EXPERIENCE_LEVELS[s.jobLevel] || s.jobLevel}</span>}
             {s.jobType && <span style={tagStyle}>{JOB_TYPE_LABELS[s.jobType] || s.jobType}</span>}
-            {education && (
-              <span style={tagStyle}>{education.label === "المؤهل" ? education.value : `${education.label}: ${education.value}`}</span>
-            )}
+            <span style={tagStyle}>
+              {!education ? `المؤهل: ${NOT_SPECIFIED}` : education.label === "المؤهل" ? education.value : `${education.label}: ${education.value}`}
+            </span>
           </div>
 
           {s.bio && <p style={{ lineHeight: 1.7, marginBottom: 12 }}>{s.bio}</p>}
 
-          {skills.length > 0 && (
-            <div style={{ marginBottom: 8, fontSize: 14 }}>
-              <strong>المهارات:</strong> {formatEntries(skills, SKILL_LEVELS)}
-            </div>
-          )}
+          <div style={{ marginBottom: 8, fontSize: 14 }}>
+            <strong>المهارات:</strong> {skills.length > 0 ? formatEntries(skills, SKILL_LEVELS) : NOT_SPECIFIED}
+          </div>
           {languages.length > 0 && (
             <div style={{ marginBottom: 8, fontSize: 14 }}>
               <strong>اللغات:</strong> {formatEntries(languages, LANGUAGE_LEVELS)}

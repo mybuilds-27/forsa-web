@@ -13,7 +13,7 @@ import {
   LANGUAGE_LEVELS,
   MILITARY_STATUS_LABELS,
 } from "@/lib/constants";
-import { educationDisplay, normalizeEntries } from "@/lib/profileFields";
+import { educationDisplay, knownYearsOfExperience, normalizeEntries, NOT_SPECIFIED } from "@/lib/profileFields";
 import { activePillStyle, pausedPillStyle } from "@/lib/jobCardStyles";
 import SeekerPhoto from "@/components/SeekerPhoto";
 import SeekerDetailModal from "./SeekerDetailModal";
@@ -356,6 +356,7 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
             {displayedResults.map((s) => {
               const activity = getActivityLabel(s.updatedAt);
               const education = educationDisplay(s.educationLevel ? EDUCATION_LEVEL_LABELS[s.educationLevel] || "" : "", s.fieldOfStudy);
+              const years = knownYearsOfExperience(s);
               const languageEntries = normalizeEntries(s.languages);
               const keywordList: string[] = Array.isArray(s.keywords) ? s.keywords : [];
               const hasExtraTags = !!education || languageEntries.length > 0 || keywordList.length > 0;
@@ -392,7 +393,7 @@ export default function TalentSearchTab({ employerPlan, companyName }: Props) {
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
                     {s.specialization && <span style={tagStyle}>التخصص: {s.specialization}</span>}
                     {s.governorate && <span style={tagStyle}>المحافظة: {s.governorate}</span>}
-                    <span style={tagStyle}>{s.yearsOfExperience || 0} سنوات خبرة</span>
+                    <span style={tagStyle}>{years === null ? `سنوات الخبرة: ${NOT_SPECIFIED}` : `${years} سنوات خبرة`}</span>
                   </div>
                   {hasExtraTags && (
                     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 6 }}>
