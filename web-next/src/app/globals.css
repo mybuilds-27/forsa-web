@@ -403,7 +403,7 @@ a {
   appearance: none;
 }
 
-/* /hr-glossary: صندوق البحث لاصق فوق، والتصنيفات سطر واحد بيتسحب على الموبايل، والكروت classes بدل inline عشان
+/* /hr-glossary و/accounting-glossary: صندوق البحث لاصق فوق، والتصنيفات سطر واحد بيتسحب على الموبايل، والكروت classes بدل inline عشان
    حجم الـHTML. [hidden] لازم قاعدة صريحة لأن display هنا بيغلب إخفاء المتصفح. */
 .glossary-search {
   position: sticky;

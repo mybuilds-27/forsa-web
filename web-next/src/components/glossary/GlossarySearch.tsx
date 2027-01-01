@@ -2,22 +2,24 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { normalizeListSearch } from "@/lib/listSearch";
-import { trackHrGlossarySearch } from "@/lib/analyticsEvents";
+import { compactGlossaryText as compact, matchGlossary } from "@/lib/glossarySearch";
+import { trackGlossarySearch, type GlossarySearchEvent } from "@/lib/analyticsEvents";
 
-// بحث وتصنيفات /hr-glossary فوق كروت معروضة من السيرفر: كل الكروت بتفضل في الـHTML، والفلترة بتخفي وتظهر بس (hidden).
+// بحث وتصنيفات صفحات القواميس (GlossaryPage.tsx) فوق كروت معروضة من السيرفر: كل الكروت بتفضل في الـHTML، والفلترة بتخفي وتظهر بس (hidden).
 // نص البحث بيتقرا من الكروت نفسها أول مرة (مش props) عشان المصطلحات متتبعتش للمتصفح مرة تانية.
 // زي components/ListSearch.tsx، بس البحث هنا بيتجاهل المسافات والرموز (L&D = ld)، ومعاه تصنيفات ونسخ رابط.
-type Props = { total: number; categories: { key: string; label: string }[]; children: ReactNode };
+// path = مسار الصفحة (لرابط المصطلح اللي بيتنسخ).
+type Props = {
+  total: number;
+  categories: { key: string; label: string }[];
+  path: string;
+  placeholder: string;
+  searchEvent: GlossarySearchEvent;
+  children: ReactNode;
+};
 type Entry = { card: HTMLElement; section: HTMLElement; fields: string[]; names: string[] };
 
 const MIN_TRACKED_CHARS = 2;
-
-function compact(text: string): string {
-  return normalizeListSearch(text)
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[^a-z0-9\u0621-\u064a]/g, "");
-}
 
 function countLabel(n: number): string {
   if (n === 1) return "مصطلح واحد";
@@ -33,7 +35,7 @@ function buildIndex(root: HTMLElement): Entry[] {
   });
 }
 
-export default function GlossarySearch({ total, categories, children }: Props) {
+export default function GlossarySearch({ total, categories, path, placeholder, searchEvent, children }: Props) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [count, setCount] = useState(total);
@@ -49,19 +51,15 @@ export default function GlossarySearch({ total, categories, children }: Props) {
     const list = listRef.current;
     if (!list) return;
     const index = (indexRef.current ??= buildIndex(list));
-    const whole = compact(nextQuery);
-    const words = nextQuery.split(/\s+/).map(compact).filter(Boolean);
-    // الجملة كلها الأول. كل كلمة لوحدها بس لو الجملة مش موجودة في أي كارت، عشان "سي في" ميجيبش كل كارت فيه "في".
-    const phraseFound = index.some((e) => e.fields.some((f) => f.includes(whole)));
+    const results = matchGlossary(index, nextQuery);
     const visibleSections = new Set<HTMLElement>();
     const exactSections = new Set<HTMLElement>();
     let visible = 0;
-    for (const { card, section, fields, names } of index) {
+    for (const [i, { card, section }] of index.entries()) {
       const inCategory = !nextCategory || section.dataset.category === nextCategory;
-      const matches = phraseFound ? fields.some((f) => f.includes(whole)) : words.every((w) => fields.some((f) => f.includes(w)));
-      const show = inCategory && matches;
+      const show = inCategory && results[i].matches;
       // المطابق بالظبط بيظهر الأول (ER مثلًا قبل كل الكلمات اللي فيها er)
-      const exact = show && names.includes(whole);
+      const exact = show && results[i].exact;
       card.hidden = !show;
       card.style.order = exact ? "-1" : "";
       if (show) {
@@ -85,7 +83,7 @@ export default function GlossarySearch({ total, categories, children }: Props) {
     const id = button?.closest(".glossary-card")?.id;
     if (!button || !id) return;
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}/hr-glossary#${id}`);
+      await navigator.clipboard.writeText(`${window.location.origin}${path}#${id}`);
     } catch {
       // المتصفح منع النسخ: الرابط بيظهر في شريط العنوان ويتنسخ من هناك
       window.location.hash = id;
@@ -109,9 +107,9 @@ export default function GlossarySearch({ total, categories, children }: Props) {
           value={query}
           onChange={(e) => {
             apply(e.target.value, category);
-            if (compact(e.target.value).length >= MIN_TRACKED_CHARS) trackHrGlossarySearch();
+            if (compact(e.target.value).length >= MIN_TRACKED_CHARS) trackGlossarySearch(searchEvent);
           }}
-          placeholder="مثلًا: KPI أو اونبوردنج"
+          placeholder={placeholder}
           aria-label="ابحث عن مصطلح بالإنجليزي أو بالعربي"
           autoComplete="off"
           spellCheck={false}

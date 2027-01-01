@@ -28,6 +28,7 @@ export default async function sitemap() {
     { url: `${baseUrl}/tools/leave-balance-calculator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/insurance-occupation-codes`, lastModified: new Date() },
     { url: `${baseUrl}/hr-glossary`, lastModified: new Date() },
+    { url: `${baseUrl}/accounting-glossary`, lastModified: new Date() },
     { url: `${baseUrl}/faq`, lastModified: new Date() },
     { url: `${baseUrl}/why-free`, lastModified: new Date() },
     { url: `${baseUrl}/pricing`, lastModified: new Date() },

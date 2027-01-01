@@ -20,6 +20,9 @@ import { parseHrTemplateBlocks } from "@/lib/hrTemplateBlocks";
 
 const SITE_URL = "https://www.elshoghl.com";
 
+// وظايف الحسابات: تحت الشرح لينك صغير لقاموس المصطلحات المحاسبية
+const ACCOUNTING_SLUGS = ["chief-accountant", "accounts-payable-accountant", "accounts-receivable-accountant", "general-accountant"];
+
 // Article + BreadcrumbList (schema.org): الرئيسية ← أوصاف وظيفية جاهزة ← العنوان
 function jobDescriptionJsonLd(d: JobDescription) {
   const url = `${SITE_URL}/job-descriptions/${d.slug}`;
@@ -119,6 +122,12 @@ export default async function JobDescriptionPage({ params }: { params: Promise<{
       <div style={{ marginTop: 24 }}>
         <ArticleBody markdown={d.body} />
       </div>
+      {ACCOUNTING_SLUGS.includes(d.slug) && (
+        <p style={{ margin: "16px 0 0", fontSize: 14, color: "#4A5568", lineHeight: 1.9 }}>
+          لمعرفة معاني المصطلحات المحاسبية بالإنجليزية والعربية، راجع{" "}
+          <Link href="/accounting-glossary" style={{ color: "#14213D", fontWeight: 700 }}>قاموس المصطلحات المحاسبية</Link>.
+        </p>
+      )}
 
       <section style={{ marginTop: 32 }}>
         <h2

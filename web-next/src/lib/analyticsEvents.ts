@@ -42,7 +42,9 @@ export function trackLeaveCalcUsed() {
   trackOnce("leave_calc", "leave_calc_used", {});
 }
 
-// قاموس مصطلحات الموارد البشرية: أول بحث (حرفين أو أكتر) في نفس تحميل الصفحة، من غير كلمة البحث
-export function trackHrGlossarySearch() {
-  trackOnce("hr_glossary", "hr_glossary_search", {});
+// صفحات القواميس: أول بحث (حرفين أو أكتر) في كل قاموس في نفس تحميل الصفحة، من غير كلمة البحث
+export type GlossarySearchEvent = "hr_glossary_search" | "accounting_glossary_search";
+
+export function trackGlossarySearch(event: GlossarySearchEvent) {
+  trackOnce(event, event, {});
 }

@@ -1,0 +1,1915 @@
+{
+ "categories": {
+  "jobs": "مسميات وظايف المحاسبة",
+  "basics": "أساسيات المحاسبة",
+  "statements": "القوائم المالية",
+  "assets": "الأصول والإهلاك",
+  "liab": "الالتزامات وحقوق الملكية",
+  "revenue": "الإيرادات والمصروفات",
+  "close": "القيود والإقفال",
+  "cost": "محاسبة التكاليف",
+  "tax": "الضرايب في مصر",
+  "audit": "المراجعة والرقابة",
+  "treasury": "الخزينة والبنوك والتحصيل",
+  "analysis": "التحليل المالي والمؤشرات",
+  "systems": "الأنظمة والتقارير"
+ },
+ "terms": [
+  {
+   "category": "jobs",
+   "term": "Chief Accountant",
+   "full": "Chief Accountant",
+   "ar": "رئيس الحسابات",
+   "desc": "المسؤول عن قسم الحسابات كله: بيراجع القيود والتسويات، ويجهز القوائم المالية، ويتابع شغل المحاسبين.",
+   "aliases": "شيف اكاونتنت"
+  },
+  {
+   "category": "jobs",
+   "term": "GL Accountant",
+   "full": "General Ledger Accountant",
+   "ar": "محاسب الأستاذ العام",
+   "desc": "مسؤول عن القيود في دفتر الأستاذ العام، والتسويات، وإقفال الشهر.",
+   "aliases": "جي ال اكاونتنت"
+  },
+  {
+   "category": "jobs",
+   "term": "AP Accountant",
+   "full": "Accounts Payable Accountant",
+   "ar": "محاسب الموردين",
+   "desc": "بيسجل فواتير الموردين ويراجعها ويجهز مدفوعاتهم ويطابق أرصدتهم.",
+   "aliases": "محاسب دائنين"
+  },
+  {
+   "category": "jobs",
+   "term": "AR Accountant",
+   "full": "Accounts Receivable Accountant",
+   "ar": "محاسب العملاء",
+   "desc": "بيسجل فواتير البيع ويتابع التحصيل من العملاء وأعمار الديون.",
+   "aliases": "محاسب مدينين"
+  },
+  {
+   "category": "jobs",
+   "term": "Cost Accountant",
+   "full": "Cost Accountant",
+   "ar": "محاسب التكاليف",
+   "desc": "بيحسب تكلفة المنتج أو الخدمة، ويتابع المخزون والانحرافات عن التكلفة المعيارية.",
+   "aliases": "محاسب تكاليف"
+  },
+  {
+   "category": "jobs",
+   "term": "Tax Accountant",
+   "full": "Tax Accountant",
+   "ar": "محاسب الضرايب",
+   "desc": "بيجهز الإقرارات الضريبية ويتابع الخصم والإضافة والقيمة المضافة والفاتورة الإلكترونية.",
+   "aliases": "محاسب ضرائب"
+  },
+  {
+   "category": "jobs",
+   "term": "Payroll Accountant",
+   "full": "Payroll Accountant",
+   "ar": "محاسب المرتبات",
+   "desc": "بيحسب المرتبات والاستقطاعات والتأمينات وضريبة كسب العمل ويسجل قيودها.",
+   "aliases": "محاسب اجور"
+  },
+  {
+   "category": "jobs",
+   "term": "Treasury Accountant",
+   "full": "Treasury Accountant",
+   "ar": "محاسب الخزينة",
+   "desc": "بيتابع الخزينة والبنوك والشيكات والتدفقات النقدية اليومية.",
+   "aliases": "محاسب بنوك"
+  },
+  {
+   "category": "jobs",
+   "term": "Financial Analyst",
+   "full": "Financial Analyst",
+   "ar": "محلل مالي",
+   "desc": "بيحلل الأرقام والتقارير ويعمل موازنات وتوقعات تساعد الإدارة تاخد قرار.",
+   "aliases": "فاينانشال اناليست"
+  },
+  {
+   "category": "jobs",
+   "term": "Financial Controller",
+   "full": "Financial Controller",
+   "ar": "المراقب المالي",
+   "desc": "مسؤول عن صحة الأرقام والرقابة الداخلية والتقارير المالية، وغالبًا فوق رئيس الحسابات.",
+   "aliases": "كنترولر"
+  },
+  {
+   "category": "jobs",
+   "term": "Finance Manager",
+   "full": "Finance Manager",
+   "ar": "المدير المالي",
+   "desc": "بيدير الشؤون المالية كلها: الحسابات والخزينة والموازنات والتقارير للإدارة.",
+   "aliases": "فاينانس مانجر"
+  },
+  {
+   "category": "jobs",
+   "term": "CFO",
+   "full": "Chief Financial Officer",
+   "ar": "الرئيس المالي التنفيذي",
+   "desc": "أعلى منصب مالي في الشركة، ومسؤول عن الاستراتيجية المالية والتمويل.",
+   "aliases": "سي اف او"
+  },
+  {
+   "category": "jobs",
+   "term": "Internal Auditor",
+   "full": "Internal Auditor",
+   "ar": "المراجع الداخلي",
+   "desc": "موظف في الشركة بيراجع الإجراءات والرقابة ويتأكد إن الشغل ماشي حسب السياسات.",
+   "aliases": "مراجع داخلي"
+  },
+  {
+   "category": "jobs",
+   "term": "External Auditor",
+   "full": "External Auditor",
+   "ar": "مراجع الحسابات الخارجي",
+   "desc": "مكتب أو مراجع مستقل بيراجع القوائم المالية ويدي رأيه فيها في تقرير.",
+   "aliases": "مراجع خارجي"
+  },
+  {
+   "category": "jobs",
+   "term": "Junior Accountant",
+   "full": "Junior Accountant",
+   "ar": "محاسب مبتدئ",
+   "desc": "محاسب في أول سنين شغله، بيسجل القيود والمستندات تحت إشراف محاسب أقدم.",
+   "aliases": "جونيور اكاونتنت"
+  },
+  {
+   "category": "jobs",
+   "term": "Senior Accountant",
+   "full": "Senior Accountant",
+   "ar": "محاسب أول",
+   "desc": "محاسب بخبرة أكبر، بيراجع شغل غيره ويتولى التسويات والتقارير.",
+   "aliases": "سينيور اكاونتنت"
+  },
+  {
+   "category": "jobs",
+   "term": "Bookkeeper",
+   "full": "Bookkeeper",
+   "ar": "ماسك الدفاتر",
+   "desc": "بيسجل العمليات اليومية في الدفاتر أو البرنامج، من غير تحليل أو تقارير كبيرة.",
+   "aliases": "بوك كيبر"
+  },
+  {
+   "category": "jobs",
+   "term": "Cashier",
+   "full": "Cashier",
+   "ar": "أمين الخزينة",
+   "desc": "مسؤول عن استلام النقدية وصرفها وتسجيلها ومطابقة رصيد الخزينة.",
+   "aliases": "كاشير"
+  },
+  {
+   "category": "basics",
+   "term": "Accounting",
+   "full": "Accounting",
+   "ar": "المحاسبة",
+   "desc": "تسجيل العمليات المالية وتبويبها وتلخيصها في تقارير تساعد على اتخاذ القرار.",
+   "aliases": "اكاونتنج"
+  },
+  {
+   "category": "basics",
+   "term": "Debit",
+   "full": "Debit",
+   "ar": "مدين",
+   "desc": "الجانب الشمال في القيد (Dr). بيزوّد الأصول والمصروفات، ويقلل الالتزامات والإيرادات وحقوق الملكية.",
+   "aliases": "Dr"
+  },
+  {
+   "category": "basics",
+   "term": "Credit",
+   "full": "Credit",
+   "ar": "دائن",
+   "desc": "الجانب اليمين في القيد (Cr). بيزوّد الالتزامات والإيرادات وحقوق الملكية، ويقلل الأصول والمصروفات.",
+   "aliases": "Cr"
+  },
+  {
+   "category": "basics",
+   "term": "Double Entry",
+   "full": "Double-Entry Bookkeeping",
+   "ar": "القيد المزدوج",
+   "desc": "كل عملية ليها طرفين: مدين ودائن بنفس المبلغ، فالدفاتر تفضل متوازنة.",
+   "aliases": "القيد المزدوج"
+  },
+  {
+   "category": "basics",
+   "term": "Journal Entry",
+   "full": "Journal Entry",
+   "ar": "قيد اليومية",
+   "desc": "تسجيل العملية في دفتر اليومية: الحساب المدين والحساب الدائن والمبلغ والشرح.",
+   "aliases": "JE"
+  },
+  {
+   "category": "basics",
+   "term": "General Journal",
+   "full": "General Journal",
+   "ar": "دفتر اليومية العامة",
+   "desc": "الدفتر اللي بتتسجل فيه العمليات أول بأول بالترتيب الزمني.",
+   "aliases": "اليومية"
+  },
+  {
+   "category": "basics",
+   "term": "General Ledger",
+   "full": "General Ledger",
+   "ar": "دفتر الأستاذ العام",
+   "desc": "الدفتر اللي بيجمع حركة كل حساب لوحده وبيطلّع رصيده.",
+   "aliases": "GL"
+  },
+  {
+   "category": "basics",
+   "term": "Sub-ledger",
+   "full": "Subsidiary Ledger",
+   "ar": "دفتر الأستاذ المساعد",
+   "desc": "دفتر تفصيلي لحساب معين، زي أستاذ مساعد العملاء أو الموردين، ومجموعه لازم يساوي الحساب الإجمالي.",
+   "aliases": "أستاذ مساعد"
+  },
+  {
+   "category": "basics",
+   "term": "Chart of Accounts",
+   "full": "Chart of Accounts",
+   "ar": "دليل الحسابات",
+   "desc": "قائمة بكل حسابات الشركة وأكوادها، مرتبة في مجموعات: أصول والتزامات وحقوق ملكية وإيرادات ومصروفات.",
+   "aliases": "COA"
+  },
+  {
+   "category": "basics",
+   "term": "T-Account",
+   "full": "T-Account",
+   "ar": "حساب على شكل حرف T",
+   "desc": "رسم بسيط للحساب: المدين على الشمال والدائن على اليمين، بيستخدم للشرح والمراجعة.",
+   "aliases": "تي اكاونت"
+  },
+  {
+   "category": "basics",
+   "term": "Accrual Basis",
+   "full": "Accrual Basis",
+   "ar": "أساس الاستحقاق",
+   "desc": "الإيراد والمصروف بيتسجلوا وقت ما يستحقوا، مش وقت ما الفلوس تتقبض أو تتدفع.",
+   "aliases": "أساس الاستحقاق"
+  },
+  {
+   "category": "basics",
+   "term": "Cash Basis",
+   "full": "Cash Basis",
+   "ar": "الأساس النقدي",
+   "desc": "الإيراد والمصروف بيتسجلوا بس لما الفلوس تدخل أو تخرج فعلًا.",
+   "aliases": "الأساس النقدي"
+  },
+  {
+   "category": "basics",
+   "term": "Matching Principle",
+   "full": "Matching Principle",
+   "ar": "مبدأ المقابلة",
+   "desc": "المصروف بيتسجل في نفس الفترة اللي اتحقق فيها الإيراد اللي اتصرف علشانه.",
+   "aliases": "مقابلة الإيرادات بالمصروفات"
+  },
+  {
+   "category": "basics",
+   "term": "Going Concern",
+   "full": "Going Concern",
+   "ar": "مبدأ الاستمرارية",
+   "desc": "افتراض إن الشركة هتفضل شغالة في المستقبل القريب، وده أساس إعداد القوائم المالية.",
+   "aliases": "الاستمرارية"
+  },
+  {
+   "category": "basics",
+   "term": "Materiality",
+   "full": "Materiality",
+   "ar": "الأهمية النسبية",
+   "desc": "المعلومة تعتبر مهمة لو حذفها أو الغلط فيها ممكن يغيّر قرار اللي بيقرا القوائم.",
+   "aliases": "ماتيريالتي"
+  },
+  {
+   "category": "basics",
+   "term": "Fiscal Year",
+   "full": "Fiscal Year",
+   "ar": "السنة المالية",
+   "desc": "الفترة اللي الشركة بتقفل حساباتها في آخرها، وغالبًا في مصر من يناير لديسمبر أو من يوليو ليونيو.",
+   "aliases": "FY"
+  },
+  {
+   "category": "basics",
+   "term": "Accounting Period",
+   "full": "Accounting Period",
+   "ar": "الفترة المحاسبية",
+   "desc": "المدة اللي بتتعمل عنها تقارير: شهر أو ربع سنة أو سنة.",
+   "aliases": "الفترة المالية"
+  },
+  {
+   "category": "basics",
+   "term": "IFRS",
+   "full": "International Financial Reporting Standards",
+   "ar": "المعايير الدولية للتقرير المالي",
+   "desc": "معايير دولية لإعداد القوائم المالية، ومعايير المحاسبة المصرية مبنية عليها بشكل كبير.",
+   "aliases": "المعايير الدولية"
+  },
+  {
+   "category": "basics",
+   "term": "EAS",
+   "full": "Egyptian Accounting Standards",
+   "ar": "معايير المحاسبة المصرية",
+   "desc": "المعايير الملزمة لإعداد القوائم المالية للشركات في مصر.",
+   "aliases": "المعايير المصرية"
+  },
+  {
+   "category": "basics",
+   "term": "GAAP",
+   "full": "Generally Accepted Accounting Principles",
+   "ar": "المبادئ المحاسبية المتعارف عليها",
+   "desc": "القواعد العامة المتفق عليها لإعداد الحسابات، والمصطلح مشهور أكتر في أمريكا (US GAAP).",
+   "aliases": "جاب"
+  },
+  {
+   "category": "basics",
+   "term": "Source Document",
+   "full": "Source Document",
+   "ar": "المستند المؤيد",
+   "desc": "الورقة اللي بتثبت العملية، زي الفاتورة أو إيصال الاستلام أو إذن الصرف، وعليها بيتعمل القيد.",
+   "aliases": "المستندات"
+  },
+  {
+   "category": "basics",
+   "term": "Voucher",
+   "full": "Voucher",
+   "ar": "إذن أو سند",
+   "desc": "مستند داخلي بيثبت عملية صرف أو قبض أو قيد، وعليه توقيعات الاعتماد.",
+   "aliases": "سند صرف"
+  },
+  {
+   "category": "statements",
+   "term": "Financial Statements",
+   "full": "Financial Statements",
+   "ar": "القوائم المالية",
+   "desc": "التقارير الأساسية اللي بتوضح وضع الشركة ونتيجة شغلها: المركز المالي والدخل والتدفقات النقدية والتغير في حقوق الملكية.",
+   "aliases": "الميزانية"
+  },
+  {
+   "category": "statements",
+   "term": "Balance Sheet",
+   "full": "Statement of Financial Position",
+   "ar": "قائمة المركز المالي",
+   "desc": "بتوضح أصول الشركة والتزاماتها وحقوق ملكيتها في تاريخ معين، ومعروفة باسم «الميزانية».",
+   "aliases": "الميزانية العمومية"
+  },
+  {
+   "category": "statements",
+   "term": "Income Statement",
+   "full": "Income Statement / P&L",
+   "ar": "قائمة الدخل",
+   "desc": "بتوضح الإيرادات والمصروفات وصافي الربح أو الخسارة عن فترة معينة.",
+   "aliases": "قائمة الأرباح والخسائر"
+  },
+  {
+   "category": "statements",
+   "term": "P&L",
+   "full": "Profit and Loss Statement",
+   "ar": "قائمة الأرباح والخسائر",
+   "desc": "اسم تاني لقائمة الدخل، ومستخدم كتير في الشركات.",
+   "aliases": "بي اند ال"
+  },
+  {
+   "category": "statements",
+   "term": "Cash Flow Statement",
+   "full": "Statement of Cash Flows",
+   "ar": "قائمة التدفقات النقدية",
+   "desc": "بتوضح الفلوس اللي دخلت وخرجت فعلًا من الأنشطة التشغيلية والاستثمارية والتمويلية.",
+   "aliases": "التدفقات النقدية"
+  },
+  {
+   "category": "statements",
+   "term": "Statement of Changes in Equity",
+   "full": "Statement of Changes in Equity",
+   "ar": "قائمة التغير في حقوق الملكية",
+   "desc": "بتوضح إزاي رأس المال والأرباح المحتجزة والاحتياطيات اتغيرت خلال الفترة.",
+   "aliases": "التغير في حقوق الملكية"
+  },
+  {
+   "category": "statements",
+   "term": "Notes",
+   "full": "Notes to the Financial Statements",
+   "ar": "الإيضاحات المتممة",
+   "desc": "شرح تفصيلي مرفق بالقوائم المالية: السياسات المحاسبية وتفاصيل البنود.",
+   "aliases": "الإيضاحات"
+  },
+  {
+   "category": "statements",
+   "term": "Trial Balance",
+   "full": "Trial Balance",
+   "ar": "ميزان المراجعة",
+   "desc": "كشف بأرصدة كل الحسابات في تاريخ معين، ومجموع المدين لازم يساوي مجموع الدائن.",
+   "aliases": "TB"
+  },
+  {
+   "category": "statements",
+   "term": "Adjusted Trial Balance",
+   "full": "Adjusted Trial Balance",
+   "ar": "ميزان المراجعة بعد التسويات",
+   "desc": "ميزان المراجعة بعد تسجيل قيود التسوية آخر الفترة، ومنه بتتعمل القوائم المالية.",
+   "aliases": "ميزان بعد التسويات"
+  },
+  {
+   "category": "statements",
+   "term": "Gross Profit",
+   "full": "Gross Profit",
+   "ar": "مجمل الربح",
+   "desc": "الإيرادات ناقص تكلفة المبيعات، قبل المصروفات الإدارية والبيعية.",
+   "aliases": "مجمل الربح"
+  },
+  {
+   "category": "statements",
+   "term": "Operating Profit",
+   "full": "Operating Profit / EBIT",
+   "ar": "ربح التشغيل",
+   "desc": "مجمل الربح ناقص مصروفات التشغيل، قبل الفوائد والضرايب.",
+   "aliases": "EBIT"
+  },
+  {
+   "category": "statements",
+   "term": "Net Profit",
+   "full": "Net Profit",
+   "ar": "صافي الربح",
+   "desc": "اللي فاضل من الإيرادات بعد خصم كل المصروفات والضرايب.",
+   "aliases": "صافي الدخل"
+  },
+  {
+   "category": "statements",
+   "term": "EBITDA",
+   "full": "Earnings Before Interest, Taxes, Depreciation and Amortization",
+   "ar": "الأرباح قبل الفوائد والضرايب والإهلاك والاستهلاك",
+   "desc": "مؤشر بيقيس ربح التشغيل من غير أثر التمويل والضرايب والإهلاك.",
+   "aliases": "ابيتدا"
+  },
+  {
+   "category": "statements",
+   "term": "Retained Earnings",
+   "full": "Retained Earnings",
+   "ar": "الأرباح المحتجزة",
+   "desc": "الأرباح اللي الشركة احتفظت بيها على مدار السنين وما وزعتهاش.",
+   "aliases": "الأرباح المرحلة"
+  },
+  {
+   "category": "statements",
+   "term": "Consolidated Statements",
+   "full": "Consolidated Financial Statements",
+   "ar": "القوائم المالية المجمعة",
+   "desc": "قوائم بتجمع الشركة الأم وشركاتها التابعة كأنهم كيان واحد.",
+   "aliases": "القوائم المجمعة"
+  },
+  {
+   "category": "statements",
+   "term": "Comparative Figures",
+   "full": "Comparative Figures",
+   "ar": "أرقام المقارنة",
+   "desc": "أرقام السنة أو الفترة اللي فاتت اللي بتتعرض جنب الحالية علشان المقارنة.",
+   "aliases": "أرقام المقارنة"
+  },
+  {
+   "category": "assets",
+   "term": "Assets",
+   "full": "Assets",
+   "ar": "الأصول",
+   "desc": "أي حاجة الشركة تملكها أو تتحكم فيها ومتوقع تجيب منها منفعة، زي النقدية والمخزون والمباني.",
+   "aliases": "الموجودات"
+  },
+  {
+   "category": "assets",
+   "term": "Current Assets",
+   "full": "Current Assets",
+   "ar": "الأصول المتداولة",
+   "desc": "أصول متوقع تتحول لفلوس أو تتستخدم خلال سنة، زي النقدية والعملاء والمخزون.",
+   "aliases": "أصول متداولة"
+  },
+  {
+   "category": "assets",
+   "term": "Non-current Assets",
+   "full": "Non-current Assets",
+   "ar": "الأصول غير المتداولة",
+   "desc": "أصول بتفضل مع الشركة أكتر من سنة، زي الأراضي والمباني والآلات.",
+   "aliases": "أصول طويلة الأجل"
+  },
+  {
+   "category": "assets",
+   "term": "Fixed Assets",
+   "full": "Fixed Assets / PP&E",
+   "ar": "الأصول الثابتة",
+   "desc": "الأصول الملموسة اللي بتستخدم في الشغل لسنين، زي المباني والعربيات والأجهزة.",
+   "aliases": "PP&E"
+  },
+  {
+   "category": "assets",
+   "term": "Fixed Asset Register",
+   "full": "Fixed Asset Register",
+   "ar": "سجل الأصول الثابتة",
+   "desc": "كشف بكل أصل: تاريخ شرائه وتكلفته ومكانه وإهلاكه وصافي قيمته.",
+   "aliases": "سجل الأصول"
+  },
+  {
+   "category": "assets",
+   "term": "Depreciation",
+   "full": "Depreciation",
+   "ar": "الإهلاك",
+   "desc": "توزيع تكلفة الأصل الثابت على سنين عمره الإنتاجي كمصروف.",
+   "aliases": "استهلاك"
+  },
+  {
+   "category": "assets",
+   "term": "Accumulated Depreciation",
+   "full": "Accumulated Depreciation",
+   "ar": "مجمع الإهلاك",
+   "desc": "مجموع الإهلاك اللي اتسجل على الأصل من أول ما اتشرى لحد النهارده.",
+   "aliases": "مجمع الاستهلاك"
+  },
+  {
+   "category": "assets",
+   "term": "Straight-Line Method",
+   "full": "Straight-Line Depreciation",
+   "ar": "طريقة القسط الثابت",
+   "desc": "الإهلاك بيتوزع بالتساوي على كل سنة من عمر الأصل.",
+   "aliases": "القسط الثابت"
+  },
+  {
+   "category": "assets",
+   "term": "Declining Balance Method",
+   "full": "Declining Balance Method",
+   "ar": "طريقة القسط المتناقص",
+   "desc": "الإهلاك بيبقى أكبر في أول السنين وبيقل بعد كده.",
+   "aliases": "القسط المتناقص"
+  },
+  {
+   "category": "assets",
+   "term": "Useful Life",
+   "full": "Useful Life",
+   "ar": "العمر الإنتاجي",
+   "desc": "عدد السنين المتوقع إن الأصل يفضل بيتستخدم فيها.",
+   "aliases": "العمر الافتراضي"
+  },
+  {
+   "category": "assets",
+   "term": "Salvage Value",
+   "full": "Residual / Salvage Value",
+   "ar": "القيمة التخريدية",
+   "desc": "القيمة المتوقع تاخدها من الأصل في آخر عمره لما تبيعه أو تتخلص منه.",
+   "aliases": "قيمة الخردة"
+  },
+  {
+   "category": "assets",
+   "term": "Net Book Value",
+   "full": "Net Book Value",
+   "ar": "صافي القيمة الدفترية",
+   "desc": "تكلفة الأصل ناقص مجمع الإهلاك.",
+   "aliases": "NBV"
+  },
+  {
+   "category": "assets",
+   "term": "Amortization",
+   "full": "Amortization",
+   "ar": "الاستهلاك (للأصول غير الملموسة)",
+   "desc": "توزيع تكلفة أصل غير ملموس، زي برنامج أو رخصة، على عمره.",
+   "aliases": "إطفاء"
+  },
+  {
+   "category": "assets",
+   "term": "Intangible Assets",
+   "full": "Intangible Assets",
+   "ar": "الأصول غير الملموسة",
+   "desc": "أصول ملهاش وجود مادي، زي برامج الكمبيوتر والعلامات التجارية وحقوق الملكية.",
+   "aliases": "أصول معنوية"
+  },
+  {
+   "category": "assets",
+   "term": "Goodwill",
+   "full": "Goodwill",
+   "ar": "الشهرة",
+   "desc": "الزيادة اللي اتدفعت في شراء شركة عن صافي قيمة أصولها العادلة.",
+   "aliases": "جودويل"
+  },
+  {
+   "category": "assets",
+   "term": "Impairment",
+   "full": "Impairment",
+   "ar": "الاضمحلال",
+   "desc": "لما القيمة الممكن استردادها من الأصل تبقى أقل من قيمته الدفترية، فبتتخفض وتتسجل خسارة.",
+   "aliases": "انخفاض القيمة"
+  },
+  {
+   "category": "assets",
+   "term": "CAPEX",
+   "full": "Capital Expenditure",
+   "ar": "المصروفات الرأسمالية",
+   "desc": "فلوس بتتصرف على شراء أصول أو تطويرها، وبتتسجل أصل مش مصروف.",
+   "aliases": "كابكس"
+  },
+  {
+   "category": "assets",
+   "term": "OPEX",
+   "full": "Operating Expenditure",
+   "ar": "مصروفات التشغيل",
+   "desc": "المصروفات اليومية لتشغيل الشركة، زي المرتبات والإيجار والكهربا.",
+   "aliases": "اوبكس"
+  },
+  {
+   "category": "assets",
+   "term": "Capitalization",
+   "full": "Capitalization",
+   "ar": "الرسملة",
+   "desc": "تسجيل التكلفة كأصل بدل ما تتسجل مصروف، لأنها هتفيد الشركة لأكتر من سنة.",
+   "aliases": "رسملة"
+  },
+  {
+   "category": "assets",
+   "term": "Inventory",
+   "full": "Inventory",
+   "ar": "المخزون",
+   "desc": "البضاعة والخامات والمنتجات تحت التشغيل اللي عند الشركة.",
+   "aliases": "البضاعة"
+  },
+  {
+   "category": "assets",
+   "term": "FIFO",
+   "full": "First In, First Out",
+   "ar": "الوارد أولًا صادر أولًا",
+   "desc": "طريقة تقييم مخزون بتفترض إن البضاعة اللي دخلت الأول هي اللي بتتصرف الأول.",
+   "aliases": "فيفو"
+  },
+  {
+   "category": "assets",
+   "term": "Weighted Average Cost",
+   "full": "Weighted Average Cost",
+   "ar": "المتوسط المرجح",
+   "desc": "طريقة تقييم مخزون بتحسب تكلفة الوحدة كمتوسط لكل الكميات اللي اتشرت.",
+   "aliases": "المتوسط المرجح"
+  },
+  {
+   "category": "assets",
+   "term": "Stock Count",
+   "full": "Physical Stock Count",
+   "ar": "الجرد الفعلي",
+   "desc": "عدّ المخزون فعليًا ومقارنته بالرصيد في الدفاتر أو البرنامج.",
+   "aliases": "جرد"
+  },
+  {
+   "category": "assets",
+   "term": "Petty Cash",
+   "full": "Petty Cash",
+   "ar": "العهدة النقدية",
+   "desc": "مبلغ صغير مع موظف لمصروفات يومية بسيطة، وبيتسوّى بالفواتير.",
+   "aliases": "النثرية"
+  },
+  {
+   "category": "assets",
+   "term": "Accounts Receivable",
+   "full": "Accounts Receivable",
+   "ar": "العملاء (المدينون)",
+   "desc": "الفلوس اللي على العملاء للشركة مقابل بضاعة أو خدمة اتسلمت.",
+   "aliases": "AR"
+  },
+  {
+   "category": "assets",
+   "term": "Prepaid Expenses",
+   "full": "Prepaid Expenses",
+   "ar": "المصروفات المدفوعة مقدمًا",
+   "desc": "مصروف اتدفع قبل ما يستحق، زي إيجار سنة مقدم، وبيتسجل أصل لحد ما الفترة تعدي.",
+   "aliases": "مقدمات"
+  },
+  {
+   "category": "liab",
+   "term": "Liabilities",
+   "full": "Liabilities",
+   "ar": "الالتزامات",
+   "desc": "اللي على الشركة للغير، زي الموردين والقروض والضرايب المستحقة.",
+   "aliases": "الخصوم"
+  },
+  {
+   "category": "liab",
+   "term": "Current Liabilities",
+   "full": "Current Liabilities",
+   "ar": "الالتزامات المتداولة",
+   "desc": "التزامات لازم تتدفع خلال سنة، زي الموردين والمصروفات المستحقة.",
+   "aliases": "خصوم متداولة"
+  },
+  {
+   "category": "liab",
+   "term": "Non-current Liabilities",
+   "full": "Non-current Liabilities",
+   "ar": "الالتزامات طويلة الأجل",
+   "desc": "التزامات بتستحق بعد أكتر من سنة، زي القروض طويلة الأجل.",
+   "aliases": "خصوم طويلة الأجل"
+  },
+  {
+   "category": "liab",
+   "term": "Accounts Payable",
+   "full": "Accounts Payable",
+   "ar": "الموردون (الدائنون)",
+   "desc": "الفلوس اللي على الشركة للموردين مقابل بضاعة أو خدمة اتسلمت.",
+   "aliases": "AP"
+  },
+  {
+   "category": "liab",
+   "term": "Accrued Expenses",
+   "full": "Accrued Expenses",
+   "ar": "المصروفات المستحقة",
+   "desc": "مصروف الشركة استفادت بيه في الفترة بس لسه ما دفعتهوش، زي كهربا الشهر.",
+   "aliases": "مستحقات"
+  },
+  {
+   "category": "liab",
+   "term": "Deferred Revenue",
+   "full": "Deferred / Unearned Revenue",
+   "ar": "الإيرادات المؤجلة",
+   "desc": "فلوس اتقبضت مقدمًا من عميل قبل ما الخدمة أو البضاعة تتسلم، وبتتسجل التزام.",
+   "aliases": "إيراد مقدم"
+  },
+  {
+   "category": "liab",
+   "term": "Provision",
+   "full": "Provision",
+   "ar": "المخصص",
+   "desc": "التزام متوقع مبلغه أو توقيته مش مؤكد، زي مخصص قضية أو ضمان.",
+   "aliases": "مخصصات"
+  },
+  {
+   "category": "liab",
+   "term": "Allowance for Doubtful Debts",
+   "full": "Allowance for Doubtful Debts",
+   "ar": "مخصص الديون المشكوك فيها",
+   "desc": "مبلغ بيتجنّب لتغطية ديون عملاء متوقع ما تتحصلش.",
+   "aliases": "مخصص ديون معدومة"
+  },
+  {
+   "category": "liab",
+   "term": "Bad Debt",
+   "full": "Bad Debt",
+   "ar": "الديون المعدومة",
+   "desc": "دين على عميل اتأكد إنه مش هيتحصل، فبيتشطب.",
+   "aliases": "ديون معدومة"
+  },
+  {
+   "category": "liab",
+   "term": "Contingent Liability",
+   "full": "Contingent Liability",
+   "ar": "الالتزام المحتمل",
+   "desc": "التزام ممكن يحصل أو لأ حسب حدث في المستقبل، وغالبًا بيتذكر في الإيضاحات.",
+   "aliases": "التزام عرضي"
+  },
+  {
+   "category": "liab",
+   "term": "Equity",
+   "full": "Equity",
+   "ar": "حقوق الملكية",
+   "desc": "حق أصحاب الشركة فيها: الأصول ناقص الالتزامات.",
+   "aliases": "حقوق المساهمين"
+  },
+  {
+   "category": "liab",
+   "term": "Share Capital",
+   "full": "Share Capital",
+   "ar": "رأس المال",
+   "desc": "الفلوس اللي الشركاء أو المساهمين حطوها في الشركة.",
+   "aliases": "رأس المال المدفوع"
+  },
+  {
+   "category": "liab",
+   "term": "Legal Reserve",
+   "full": "Legal Reserve",
+   "ar": "الاحتياطي القانوني",
+   "desc": "جزء من الأرباح بيتجنّب كل سنة حسب القانون قبل التوزيع.",
+   "aliases": "احتياطي قانوني"
+  },
+  {
+   "category": "liab",
+   "term": "Dividends",
+   "full": "Dividends",
+   "ar": "توزيعات الأرباح",
+   "desc": "الجزء من الأرباح اللي بيتوزع على الشركاء أو المساهمين.",
+   "aliases": "توزيعات"
+  },
+  {
+   "category": "liab",
+   "term": "Drawings",
+   "full": "Drawings",
+   "ar": "المسحوبات الشخصية",
+   "desc": "فلوس أو بضاعة صاحب المنشأة الفردية بياخدها لنفسه، وبتقلل حقوق الملكية.",
+   "aliases": "مسحوبات"
+  },
+  {
+   "category": "liab",
+   "term": "Loan",
+   "full": "Loan",
+   "ar": "القرض",
+   "desc": "فلوس الشركة اقترضتها من بنك أو جهة، وبتتسدد بأقساط مع فوايد.",
+   "aliases": "سلفة"
+  },
+  {
+   "category": "liab",
+   "term": "Interest Expense",
+   "full": "Interest Expense",
+   "ar": "مصروف الفوائد",
+   "desc": "تكلفة الاقتراض اللي بتتدفع للبنك أو المقرض.",
+   "aliases": "فوائد مدينة"
+  },
+  {
+   "category": "revenue",
+   "term": "Revenue",
+   "full": "Revenue",
+   "ar": "الإيرادات",
+   "desc": "الفلوس اللي الشركة بتكسبها من نشاطها الأساسي، زي بيع البضاعة أو تقديم الخدمة.",
+   "aliases": "المبيعات"
+  },
+  {
+   "category": "revenue",
+   "term": "Revenue Recognition",
+   "full": "Revenue Recognition",
+   "ar": "الاعتراف بالإيراد",
+   "desc": "القواعد اللي بتحدد إمتى الإيراد يتسجل في الدفاتر، وفي مصر بيحكمها معيار المحاسبة المصري رقم 48.",
+   "aliases": "الاعتراف بالإيرادات"
+  },
+  {
+   "category": "revenue",
+   "term": "Sales Returns",
+   "full": "Sales Returns",
+   "ar": "مردودات المبيعات",
+   "desc": "بضاعة العميل رجّعها، وبتتخصم من المبيعات.",
+   "aliases": "مرتجعات المبيعات"
+  },
+  {
+   "category": "revenue",
+   "term": "Sales Discount",
+   "full": "Sales Discount",
+   "ar": "خصم المبيعات",
+   "desc": "خصم بيتدي للعميل، سواء تجاري على السعر أو نقدي لو دفع بدري.",
+   "aliases": "خصم مسموح به"
+  },
+  {
+   "category": "revenue",
+   "term": "COGS",
+   "full": "Cost of Goods Sold",
+   "ar": "تكلفة البضاعة المباعة",
+   "desc": "تكلفة البضاعة أو المنتجات اللي اتباعت فعلًا في الفترة.",
+   "aliases": "تكلفة المبيعات"
+  },
+  {
+   "category": "revenue",
+   "term": "Other Income",
+   "full": "Other Income",
+   "ar": "إيرادات أخرى",
+   "desc": "إيرادات من خارج النشاط الأساسي، زي فوايد البنك أو بيع أصل.",
+   "aliases": "إيرادات متنوعة"
+  },
+  {
+   "category": "revenue",
+   "term": "Expense",
+   "full": "Expense",
+   "ar": "المصروف",
+   "desc": "تكلفة الشركة اتحملتها علشان تشتغل وتحقق إيراد في الفترة.",
+   "aliases": "مصاريف"
+  },
+  {
+   "category": "revenue",
+   "term": "G&A",
+   "full": "General and Administrative Expenses",
+   "ar": "المصروفات العمومية والإدارية",
+   "desc": "مصروفات الإدارة العامة، زي مرتبات الإدارة والإيجار والأدوات المكتبية.",
+   "aliases": "مصروفات إدارية"
+  },
+  {
+   "category": "revenue",
+   "term": "Selling Expenses",
+   "full": "Selling and Distribution Expenses",
+   "ar": "مصروفات البيع والتوزيع",
+   "desc": "مصروفات مرتبطة بالبيع، زي عمولات المندوبين والإعلانات والنقل للعملاء.",
+   "aliases": "مصروفات تسويقية"
+  },
+  {
+   "category": "revenue",
+   "term": "Accrued Revenue",
+   "full": "Accrued Revenue",
+   "ar": "الإيرادات المستحقة",
+   "desc": "إيراد اتحقق فعلًا بس لسه ما اتفوترش أو ما اتقبضش.",
+   "aliases": "إيراد مستحق"
+  },
+  {
+   "category": "revenue",
+   "term": "Commission",
+   "full": "Commission",
+   "ar": "العمولة",
+   "desc": "نسبة أو مبلغ بياخده المندوب أو الوسيط على المبيعات أو الصفقات.",
+   "aliases": "كوميشن"
+  },
+  {
+   "category": "close",
+   "term": "Adjusting Entries",
+   "full": "Adjusting Entries",
+   "ar": "قيود التسوية",
+   "desc": "قيود بتتعمل آخر الفترة علشان الإيرادات والمصروفات تبقى في فترتها الصح، زي المستحقات والمقدمات والإهلاك.",
+   "aliases": "التسويات الجردية"
+  },
+  {
+   "category": "close",
+   "term": "Closing Entries",
+   "full": "Closing Entries",
+   "ar": "قيود الإقفال",
+   "desc": "قيود آخر السنة بتقفل حسابات الإيرادات والمصروفات في ملخص الدخل والأرباح المحتجزة.",
+   "aliases": "قيود الإقفال"
+  },
+  {
+   "category": "close",
+   "term": "Reversing Entries",
+   "full": "Reversing Entries",
+   "ar": "القيود العكسية",
+   "desc": "قيود أول الفترة الجديدة بتعكس بعض قيود التسوية علشان التسجيل بعد كده يبقى أسهل.",
+   "aliases": "قيد عكسي"
+  },
+  {
+   "category": "close",
+   "term": "Month-end Close",
+   "full": "Month-end Close",
+   "ar": "إقفال الشهر",
+   "desc": "خطوات آخر كل شهر: التسويات والمطابقات وقيود المستحقات، وبعدها تقارير الشهر.",
+   "aliases": "الإقفال الشهري"
+  },
+  {
+   "category": "close",
+   "term": "Year-end Close",
+   "full": "Year-end Close",
+   "ar": "الإقفال السنوي",
+   "desc": "إقفال آخر السنة المالية وتجهيز القوائم السنوية للمراجع.",
+   "aliases": "إقفال السنة"
+  },
+  {
+   "category": "close",
+   "term": "Reconciliation",
+   "full": "Reconciliation",
+   "ar": "التسوية أو المطابقة",
+   "desc": "مقارنة رصيدين المفروض يبقوا واحد، زي رصيد البنك في الدفاتر مع كشف الحساب، وشرح الفرق.",
+   "aliases": "مطابقة"
+  },
+  {
+   "category": "close",
+   "term": "Bank Reconciliation",
+   "full": "Bank Reconciliation",
+   "ar": "التسوية البنكية",
+   "desc": "مطابقة رصيد البنك في دفاتر الشركة مع كشف حساب البنك، وتوضيح أسباب الفرق زي الشيكات اللي لسه ما اتصرفتش.",
+   "aliases": "مذكرة التسوية"
+  },
+  {
+   "category": "close",
+   "term": "Intercompany",
+   "full": "Intercompany Transactions",
+   "ar": "المعاملات بين الشركات الشقيقة",
+   "desc": "عمليات بين شركات نفس المجموعة، ولازم تتطابق وتتلغي عند التجميع.",
+   "aliases": "انتركومباني"
+  },
+  {
+   "category": "close",
+   "term": "Accruals",
+   "full": "Accruals",
+   "ar": "المستحقات",
+   "desc": "قيود بتسجل مصروفات أو إيرادات اتحققت في الفترة قبل ما تتدفع أو تتقبض.",
+   "aliases": "اكروالز"
+  },
+  {
+   "category": "close",
+   "term": "Prepayments",
+   "full": "Prepayments",
+   "ar": "المقدمات",
+   "desc": "مبالغ اتدفعت مقدمًا عن فترات جاية، وبتتوزع على الفترات دي.",
+   "aliases": "مدفوع مقدمًا"
+  },
+  {
+   "category": "close",
+   "term": "Cut-off",
+   "full": "Cut-off",
+   "ar": "الفصل بين الفترات",
+   "desc": "التأكد إن كل عملية اتسجلت في الفترة الصح، خصوصًا العمليات اللي في آخر يوم في الشهر أو السنة.",
+   "aliases": "كت اوف"
+  },
+  {
+   "category": "close",
+   "term": "Suspense Account",
+   "full": "Suspense Account",
+   "ar": "الحساب المعلق",
+   "desc": "حساب مؤقت بتتسجل فيه مبالغ لسه مش معروف حسابها الصح، ولازم يتسوّى بسرعة.",
+   "aliases": "حساب تحت التسوية"
+  },
+  {
+   "category": "close",
+   "term": "Opening Balance",
+   "full": "Opening Balance",
+   "ar": "الرصيد الافتتاحي",
+   "desc": "رصيد الحساب في أول الفترة، وهو نفسه رصيد آخر الفترة اللي قبلها.",
+   "aliases": "رصيد أول المدة"
+  },
+  {
+   "category": "close",
+   "term": "Closing Balance",
+   "full": "Closing Balance",
+   "ar": "الرصيد الختامي",
+   "desc": "رصيد الحساب في آخر الفترة.",
+   "aliases": "رصيد آخر المدة"
+  },
+  {
+   "category": "close",
+   "term": "Carry Forward",
+   "full": "Carry Forward",
+   "ar": "الترحيل للفترة التالية",
+   "desc": "نقل الرصيد من آخر فترة لأول الفترة اللي بعدها.",
+   "aliases": "مرحّل"
+  },
+  {
+   "category": "close",
+   "term": "Posting",
+   "full": "Posting",
+   "ar": "الترحيل",
+   "desc": "نقل القيد من دفتر اليومية لحساباته في دفتر الأستاذ.",
+   "aliases": "ترحيل القيود"
+  },
+  {
+   "category": "cost",
+   "term": "Cost Center",
+   "full": "Cost Center",
+   "ar": "مركز التكلفة",
+   "desc": "قسم أو نشاط بتتجمع عليه التكاليف علشان تعرف كل جزء بيكلّف كام، زي قسم الصيانة.",
+   "aliases": "سنتر تكلفة"
+  },
+  {
+   "category": "cost",
+   "term": "Profit Center",
+   "full": "Profit Center",
+   "ar": "مركز الربحية",
+   "desc": "جزء من الشركة مسؤول عن إيراداته وتكاليفه، فتقدر تحسب ربحه لوحده.",
+   "aliases": "مركز ربح"
+  },
+  {
+   "category": "cost",
+   "term": "Direct Cost",
+   "full": "Direct Cost",
+   "ar": "التكلفة المباشرة",
+   "desc": "تكلفة مرتبطة بالمنتج مباشرة، زي الخامات وأجور العمال على الخط.",
+   "aliases": "تكاليف مباشرة"
+  },
+  {
+   "category": "cost",
+   "term": "Indirect Cost",
+   "full": "Indirect Cost / Overhead",
+   "ar": "التكلفة غير المباشرة",
+   "desc": "تكلفة مش مرتبطة بمنتج واحد، زي إيجار المصنع والإشراف، وبتتوزع على المنتجات.",
+   "aliases": "أعباء صناعية"
+  },
+  {
+   "category": "cost",
+   "term": "Overhead Allocation",
+   "full": "Overhead Allocation",
+   "ar": "توزيع التكاليف غير المباشرة",
+   "desc": "توزيع المصروفات غير المباشرة على المنتجات أو الأقسام بأساس معين، زي ساعات التشغيل.",
+   "aliases": "تحميل التكاليف"
+  },
+  {
+   "category": "cost",
+   "term": "Fixed Cost",
+   "full": "Fixed Cost",
+   "ar": "التكلفة الثابتة",
+   "desc": "تكلفة ما بتتغيرش مع حجم الإنتاج في المدى القصير، زي الإيجار.",
+   "aliases": "تكاليف ثابتة"
+  },
+  {
+   "category": "cost",
+   "term": "Variable Cost",
+   "full": "Variable Cost",
+   "ar": "التكلفة المتغيرة",
+   "desc": "تكلفة بتزيد وتقل مع حجم الإنتاج، زي الخامات.",
+   "aliases": "تكاليف متغيرة"
+  },
+  {
+   "category": "cost",
+   "term": "Standard Cost",
+   "full": "Standard Cost",
+   "ar": "التكلفة المعيارية",
+   "desc": "التكلفة المتوقعة مسبقًا للوحدة، وبتتقارن بالتكلفة الفعلية.",
+   "aliases": "تكلفة معيارية"
+  },
+  {
+   "category": "cost",
+   "term": "Variance",
+   "full": "Variance",
+   "ar": "الانحراف",
+   "desc": "الفرق بين الفعلي والمعياري أو المخطط، ممكن يكون في صالح الشركة أو ضدها.",
+   "aliases": "انحرافات"
+  },
+  {
+   "category": "cost",
+   "term": "Break-even Point",
+   "full": "Break-even Point",
+   "ar": "نقطة التعادل",
+   "desc": "حجم المبيعات اللي عنده الإيرادات بتساوي التكاليف، فلا ربح ولا خسارة.",
+   "aliases": "نقطة التعادل"
+  },
+  {
+   "category": "cost",
+   "term": "Contribution Margin",
+   "full": "Contribution Margin",
+   "ar": "هامش المساهمة",
+   "desc": "سعر البيع ناقص التكلفة المتغيرة، وده اللي بيغطي التكاليف الثابتة ويعمل ربح.",
+   "aliases": "هامش المساهمة"
+  },
+  {
+   "category": "cost",
+   "term": "Unit Cost",
+   "full": "Unit Cost",
+   "ar": "تكلفة الوحدة",
+   "desc": "إجمالي التكلفة مقسوم على عدد الوحدات المنتجة.",
+   "aliases": "تكلفة القطعة"
+  },
+  {
+   "category": "cost",
+   "term": "Bill of Materials",
+   "full": "Bill of Materials (BOM)",
+   "ar": "قائمة المواد",
+   "desc": "قائمة بالخامات والكميات المطلوبة لإنتاج وحدة من المنتج.",
+   "aliases": "BOM"
+  },
+  {
+   "category": "cost",
+   "term": "WIP",
+   "full": "Work in Progress",
+   "ar": "إنتاج تحت التشغيل",
+   "desc": "منتجات بدأ تصنيعها ولسه ما خلصتش، وبتتسجل ضمن المخزون.",
+   "aliases": "تحت التشغيل"
+  },
+  {
+   "category": "cost",
+   "term": "Job Costing",
+   "full": "Job Order Costing",
+   "ar": "تكاليف الأوامر",
+   "desc": "حساب التكلفة لكل طلبية أو مشروع لوحده، زي شركات المقاولات والطباعة.",
+   "aliases": "نظام الأوامر"
+  },
+  {
+   "category": "cost",
+   "term": "Process Costing",
+   "full": "Process Costing",
+   "ar": "تكاليف المراحل",
+   "desc": "حساب التكلفة لكل مرحلة إنتاج، في الصناعات اللي بتنتج منتج واحد بكميات كبيرة.",
+   "aliases": "نظام المراحل"
+  },
+  {
+   "category": "cost",
+   "term": "ABC",
+   "full": "Activity-Based Costing",
+   "ar": "التكلفة على أساس النشاط",
+   "desc": "توزيع التكاليف غير المباشرة حسب الأنشطة اللي كل منتج بيستهلكها.",
+   "aliases": "تكلفة الأنشطة"
+  },
+  {
+   "category": "cost",
+   "term": "Budget",
+   "full": "Budget",
+   "ar": "الموازنة التقديرية",
+   "desc": "خطة مالية بالأرقام للإيرادات والمصروفات في فترة جاية.",
+   "aliases": "بادجت"
+  },
+  {
+   "category": "cost",
+   "term": "Budget vs Actual",
+   "full": "Budget vs Actual",
+   "ar": "المقارنة بين المخطط والفعلي",
+   "desc": "تقرير بيقارن الأرقام الفعلية بالموازنة ويوضح الانحرافات.",
+   "aliases": "BvA"
+  },
+  {
+   "category": "cost",
+   "term": "Forecast",
+   "full": "Forecast",
+   "ar": "التوقعات المالية",
+   "desc": "تقدير محدّث للأرقام لباقي السنة بناءً على الفعلي لحد دلوقتي.",
+   "aliases": "فوركاست"
+  },
+  {
+   "category": "tax",
+   "term": "ETA",
+   "full": "Egyptian Tax Authority",
+   "ar": "مصلحة الضرائب المصرية",
+   "desc": "الجهة المسؤولة عن تحصيل الضرايب وتطبيق منظومات الفاتورة والإيصال الإلكتروني.",
+   "aliases": "المصلحة"
+  },
+  {
+   "category": "tax",
+   "term": "VAT",
+   "full": "Value Added Tax",
+   "ar": "ضريبة القيمة المضافة",
+   "desc": "ضريبة على السلع والخدمات بتتحصل في كل مرحلة بيع، والسعر العام في مصر 14%.",
+   "aliases": "القيمة المضافة"
+  },
+  {
+   "category": "tax",
+   "term": "Input VAT",
+   "full": "Input VAT",
+   "ar": "ضريبة المدخلات",
+   "desc": "القيمة المضافة اللي الشركة دفعتها على مشترياتها، وممكن تتخصم من ضريبة المخرجات بشروط.",
+   "aliases": "ضريبة المشتريات"
+  },
+  {
+   "category": "tax",
+   "term": "Output VAT",
+   "full": "Output VAT",
+   "ar": "ضريبة المخرجات",
+   "desc": "القيمة المضافة اللي الشركة حصّلتها من عملائها على مبيعاتها.",
+   "aliases": "ضريبة المبيعات"
+  },
+  {
+   "category": "tax",
+   "term": "VAT Return",
+   "full": "VAT Return",
+   "ar": "إقرار القيمة المضافة",
+   "desc": "الإقرار الدوري اللي الشركة بتقدمه بمبيعاتها ومشترياتها والضريبة المستحقة.",
+   "aliases": "الإقرار الشهري"
+  },
+  {
+   "category": "tax",
+   "term": "Withholding Tax",
+   "full": "Withholding Tax",
+   "ar": "الخصم تحت حساب الضريبة",
+   "desc": "نسبة بتخصمها الشركة من مدفوعات لمورد أو مقدم خدمة وبتوردها للضرايب لحسابه، ومعروفة في مصر بـ «الخصم والإضافة».",
+   "aliases": "الخصم والإضافة"
+  },
+  {
+   "category": "tax",
+   "term": "Form 41",
+   "full": "Form 41",
+   "ar": "نموذج 41",
+   "desc": "النموذج اللي بتبلغ بيه الشركة الضرايب بالمبالغ اللي خصمتها تحت حساب الضريبة من المتعاملين معاها.",
+   "aliases": "نموذج ٤١"
+  },
+  {
+   "category": "tax",
+   "term": "Payroll Tax",
+   "full": "Salary Tax",
+   "ar": "ضريبة كسب العمل",
+   "desc": "ضريبة الدخل على المرتبات، وصاحب العمل بيخصمها من مرتب الموظف ويوردها.",
+   "aliases": "ضريبة المرتبات"
+  },
+  {
+   "category": "tax",
+   "term": "Corporate Income Tax",
+   "full": "Corporate Income Tax",
+   "ar": "ضريبة أرباح الأشخاص الاعتبارية",
+   "desc": "ضريبة على صافي أرباح الشركات، والسعر العام في مصر 22.5%.",
+   "aliases": "ضريبة الشركات"
+  },
+  {
+   "category": "tax",
+   "term": "Tax Return",
+   "full": "Tax Return",
+   "ar": "الإقرار الضريبي",
+   "desc": "المستند اللي بيقدمه الممول للضرايب بإيراداته ومصروفاته والضريبة المستحقة عليه.",
+   "aliases": "الإقرار السنوي"
+  },
+  {
+   "category": "tax",
+   "term": "Tax Card",
+   "full": "Tax Card",
+   "ar": "البطاقة الضريبية",
+   "desc": "بطاقة فيها رقم التسجيل الضريبي للمنشأة، ومطلوبة في التعامل مع الجهات.",
+   "aliases": "بطاقة ضريبية"
+  },
+  {
+   "category": "tax",
+   "term": "TRN",
+   "full": "Tax Registration Number",
+   "ar": "رقم التسجيل الضريبي",
+   "desc": "الرقم المميز للممول عند مصلحة الضرايب.",
+   "aliases": "الرقم الضريبي"
+  },
+  {
+   "category": "tax",
+   "term": "E-Invoice",
+   "full": "Electronic Invoice",
+   "ar": "الفاتورة الإلكترونية",
+   "desc": "فاتورة بين الشركات بتتبعت لمنظومة مصلحة الضرايب وبتتسجل عليها قبل ما تعتبر صحيحة.",
+   "aliases": "الفاتورة الالكترونية"
+  },
+  {
+   "category": "tax",
+   "term": "E-Receipt",
+   "full": "Electronic Receipt",
+   "ar": "الإيصال الإلكتروني",
+   "desc": "إيصال البيع للمستهلك النهائي اللي بيتسجل على منظومة الضرايب لحظة البيع.",
+   "aliases": "الإيصال الالكتروني"
+  },
+  {
+   "category": "tax",
+   "term": "Taxable Income",
+   "full": "Taxable Income",
+   "ar": "الوعاء الضريبي",
+   "desc": "المبلغ اللي الضريبة بتتحسب عليه بعد الخصومات والإعفاءات.",
+   "aliases": "الدخل الخاضع للضريبة"
+  },
+  {
+   "category": "tax",
+   "term": "Tax Exemption",
+   "full": "Tax Exemption",
+   "ar": "الإعفاء الضريبي",
+   "desc": "مبلغ أو نشاط القانون بيعفيه من الضريبة كله أو جزء منه.",
+   "aliases": "إعفاء"
+  },
+  {
+   "category": "tax",
+   "term": "Tax Bracket",
+   "full": "Tax Bracket",
+   "ar": "الشريحة الضريبية",
+   "desc": "كل جزء من الدخل ليه نسبة ضريبة مختلفة، والنسبة بتزيد كل ما الدخل يزيد.",
+   "aliases": "الشرائح"
+  },
+  {
+   "category": "tax",
+   "term": "Deferred Tax",
+   "full": "Deferred Tax",
+   "ar": "الضريبة المؤجلة",
+   "desc": "فرق الضريبة الناتج عن اختلاف التوقيت بين الربح المحاسبي والربح الضريبي.",
+   "aliases": "ضريبة مؤجلة"
+  },
+  {
+   "category": "tax",
+   "term": "Stamp Tax",
+   "full": "Stamp Tax",
+   "ar": "ضريبة الدمغة",
+   "desc": "ضريبة على بعض المحررات والعمليات زي العقود والإعلانات وبعض العمليات البنكية.",
+   "aliases": "الدمغة"
+  },
+  {
+   "category": "tax",
+   "term": "Tax Inspection",
+   "full": "Tax Inspection / Audit",
+   "ar": "الفحص الضريبي",
+   "desc": "مراجعة مصلحة الضرايب لدفاتر الممول وإقراراته علشان تتأكد من صحة الضريبة.",
+   "aliases": "الفحص"
+  },
+  {
+   "category": "audit",
+   "term": "Audit",
+   "full": "Audit",
+   "ar": "المراجعة",
+   "desc": "فحص مستقل للحسابات والقوائم المالية علشان يتأكد إنها بتعبر بعدالة عن وضع الشركة.",
+   "aliases": "التدقيق"
+  },
+  {
+   "category": "audit",
+   "term": "Audit Report",
+   "full": "Auditor's Report",
+   "ar": "تقرير مراقب الحسابات",
+   "desc": "التقرير اللي فيه رأي المراجع الخارجي في القوائم المالية.",
+   "aliases": "تقرير المراجع"
+  },
+  {
+   "category": "audit",
+   "term": "Unqualified Opinion",
+   "full": "Unqualified / Clean Opinion",
+   "ar": "رأي نظيف (غير متحفظ)",
+   "desc": "المراجع شايف إن القوائم بتعبر بعدالة عن وضع الشركة من غير ملاحظات جوهرية.",
+   "aliases": "رأي غير متحفظ"
+  },
+  {
+   "category": "audit",
+   "term": "Qualified Opinion",
+   "full": "Qualified Opinion",
+   "ar": "رأي متحفظ",
+   "desc": "المراجع شايف إن القوائم سليمة عمومًا، ما عدا بند أو أكتر عنده عليهم تحفظ.",
+   "aliases": "تحفظ"
+  },
+  {
+   "category": "audit",
+   "term": "Internal Control",
+   "full": "Internal Control",
+   "ar": "الرقابة الداخلية",
+   "desc": "الإجراءات والسياسات اللي بتحمي أصول الشركة وتضمن صحة الأرقام، زي فصل المهام والاعتمادات.",
+   "aliases": "الضوابط الداخلية"
+  },
+  {
+   "category": "audit",
+   "term": "Segregation of Duties",
+   "full": "Segregation of Duties",
+   "ar": "الفصل بين المهام",
+   "desc": "اللي بيعتمد العملية غير اللي بينفذها غير اللي بيسجلها، علشان تقل فرص الغلط والتلاعب.",
+   "aliases": "فصل الواجبات"
+  },
+  {
+   "category": "audit",
+   "term": "Audit Trail",
+   "full": "Audit Trail",
+   "ar": "أثر المراجعة",
+   "desc": "الخطوات المسجلة لكل عملية من المستند لحد القوائم، فتقدر ترجع لأي رقم وتعرف مصدره.",
+   "aliases": "سجل التعديلات"
+  },
+  {
+   "category": "audit",
+   "term": "Sampling",
+   "full": "Audit Sampling",
+   "ar": "العينات",
+   "desc": "المراجع بيختار جزء من العمليات يراجعه بدل ما يراجع كل حاجة.",
+   "aliases": "عينة"
+  },
+  {
+   "category": "audit",
+   "term": "Vouching",
+   "full": "Vouching",
+   "ar": "المراجعة المستندية",
+   "desc": "الرجوع من القيد للمستند اللي يؤيده للتأكد إن العملية حصلت فعلًا.",
+   "aliases": "التحقق المستندي"
+  },
+  {
+   "category": "audit",
+   "term": "Management Letter",
+   "full": "Management Letter",
+   "ar": "خطاب الإدارة",
+   "desc": "خطاب من المراجع للإدارة بملاحظاته على الرقابة الداخلية واقتراحات للتحسين.",
+   "aliases": "خطاب الملاحظات"
+  },
+  {
+   "category": "audit",
+   "term": "Fraud",
+   "full": "Fraud",
+   "ar": "الغش أو الاحتيال",
+   "desc": "تلاعب متعمد في الأرقام أو الأصول لمصلحة شخص.",
+   "aliases": "اختلاس"
+  },
+  {
+   "category": "audit",
+   "term": "Compliance",
+   "full": "Compliance",
+   "ar": "الالتزام",
+   "desc": "التأكد إن الشركة ماشية حسب القوانين واللوائح والسياسات الداخلية.",
+   "aliases": "الامتثال"
+  },
+  {
+   "category": "audit",
+   "term": "SOP",
+   "full": "Standard Operating Procedure",
+   "ar": "إجراءات العمل الموحدة",
+   "desc": "خطوات مكتوبة لطريقة تنفيذ شغل معين، زي دورة المشتريات أو الصرف.",
+   "aliases": "سياسات وإجراءات"
+  },
+  {
+   "category": "audit",
+   "term": "DOA",
+   "full": "Delegation of Authority",
+   "ar": "مصفوفة الصلاحيات",
+   "desc": "جدول بيحدد مين يعتمد إيه وحدود المبالغ لكل مستوى إداري.",
+   "aliases": "الصلاحيات المالية"
+  },
+  {
+   "category": "treasury",
+   "term": "Cash Flow",
+   "full": "Cash Flow",
+   "ar": "التدفق النقدي",
+   "desc": "الفلوس الداخلة والخارجة من الشركة في فترة معينة.",
+   "aliases": "كاش فلو"
+  },
+  {
+   "category": "treasury",
+   "term": "Cash Flow Forecast",
+   "full": "Cash Flow Forecast",
+   "ar": "توقعات التدفق النقدي",
+   "desc": "تقدير الفلوس اللي هتدخل وتخرج في الأسابيع أو الشهور الجاية علشان السيولة ما تقعش.",
+   "aliases": "خطة السيولة"
+  },
+  {
+   "category": "treasury",
+   "term": "Liquidity",
+   "full": "Liquidity",
+   "ar": "السيولة",
+   "desc": "قدرة الشركة على إنها تدفع التزاماتها قصيرة الأجل في مواعيدها.",
+   "aliases": "سيولة"
+  },
+  {
+   "category": "treasury",
+   "term": "Working Capital",
+   "full": "Working Capital",
+   "ar": "رأس المال العامل",
+   "desc": "الأصول المتداولة ناقص الالتزامات المتداولة، وبيوضح قدرة الشركة على تمويل شغلها اليومي.",
+   "aliases": "رأس المال العامل"
+  },
+  {
+   "category": "treasury",
+   "term": "Bank Statement",
+   "full": "Bank Statement",
+   "ar": "كشف حساب البنك",
+   "desc": "كشف من البنك بكل الحركات على الحساب والرصيد في فترة معينة.",
+   "aliases": "كشف الحساب"
+  },
+  {
+   "category": "treasury",
+   "term": "Outstanding Cheques",
+   "full": "Outstanding Cheques",
+   "ar": "الشيكات تحت التحصيل أو المعلقة",
+   "desc": "شيكات الشركة أصدرتها واتسجلت في الدفاتر، بس لسه ما اتصرفتش من البنك.",
+   "aliases": "شيكات معلقة"
+  },
+  {
+   "category": "treasury",
+   "term": "Deposit in Transit",
+   "full": "Deposit in Transit",
+   "ar": "إيداعات في الطريق",
+   "desc": "فلوس اتسجلت إيداع في الدفاتر بس لسه ما ظهرتش في كشف البنك.",
+   "aliases": "إيداعات لم تضف"
+  },
+  {
+   "category": "treasury",
+   "term": "Post-dated Cheque",
+   "full": "Post-dated Cheque",
+   "ar": "شيك آجل",
+   "desc": "شيك عليه تاريخ في المستقبل، وما ينفعش يتصرف قبله.",
+   "aliases": "شيك مؤجل"
+  },
+  {
+   "category": "treasury",
+   "term": "Aging Report",
+   "full": "Aging Report",
+   "ar": "تقرير أعمار الديون",
+   "desc": "تقرير بيقسّم أرصدة العملاء أو الموردين حسب مدة التأخير: 30 و60 و90 يوم وأكتر.",
+   "aliases": "أعمار الديون"
+  },
+  {
+   "category": "treasury",
+   "term": "DSO",
+   "full": "Days Sales Outstanding",
+   "ar": "متوسط فترة التحصيل",
+   "desc": "متوسط عدد الأيام اللي الشركة بتستناها علشان تحصّل فلوسها من العملاء.",
+   "aliases": "فترة التحصيل"
+  },
+  {
+   "category": "treasury",
+   "term": "DPO",
+   "full": "Days Payable Outstanding",
+   "ar": "متوسط فترة السداد",
+   "desc": "متوسط عدد الأيام اللي الشركة بتاخدها علشان تدفع للموردين.",
+   "aliases": "فترة السداد"
+  },
+  {
+   "category": "treasury",
+   "term": "Credit Limit",
+   "full": "Credit Limit",
+   "ar": "الحد الائتماني",
+   "desc": "أقصى مبلغ مسموح يبقى على العميل من غير ما يدفع.",
+   "aliases": "حد الائتمان"
+  },
+  {
+   "category": "treasury",
+   "term": "Credit Terms",
+   "full": "Credit Terms",
+   "ar": "شروط الائتمان",
+   "desc": "المدة المتفق عليها للسداد، زي 30 أو 60 يوم من تاريخ الفاتورة.",
+   "aliases": "شروط الدفع"
+  },
+  {
+   "category": "treasury",
+   "term": "Statement of Account",
+   "full": "Statement of Account",
+   "ar": "كشف حساب العميل أو المورد",
+   "desc": "كشف بكل الفواتير والمدفوعات ورصيد العميل أو المورد، بيتبعت للمطابقة.",
+   "aliases": "كشف حساب"
+  },
+  {
+   "category": "treasury",
+   "term": "Payment Run",
+   "full": "Payment Run",
+   "ar": "دفعة السداد",
+   "desc": "تجميع فواتير الموردين المستحقة ودفعها مرة واحدة في ميعاد محدد.",
+   "aliases": "دورة الدفع"
+  },
+  {
+   "category": "treasury",
+   "term": "Letter of Credit",
+   "full": "Letter of Credit (L/C)",
+   "ar": "الاعتماد المستندي",
+   "desc": "تعهد من البنك بالدفع للمورد لما يقدم مستندات الشحن المطلوبة، ومستخدم كتير في الاستيراد.",
+   "aliases": "LC"
+  },
+  {
+   "category": "treasury",
+   "term": "Letter of Guarantee",
+   "full": "Letter of Guarantee",
+   "ar": "خطاب الضمان",
+   "desc": "تعهد من البنك بدفع مبلغ لجهة معينة لو الشركة ما نفذتش التزامها، زي ضمان المناقصات.",
+   "aliases": "خطاب ضمان"
+  },
+  {
+   "category": "treasury",
+   "term": "Overdraft",
+   "full": "Overdraft",
+   "ar": "السحب على المكشوف",
+   "desc": "تسهيل من البنك يسمح للشركة تسحب أكتر من رصيدها لحد معين بفايدة.",
+   "aliases": "على المكشوف"
+  },
+  {
+   "category": "treasury",
+   "term": "Foreign Exchange",
+   "full": "Foreign Exchange (FX)",
+   "ar": "العملات الأجنبية",
+   "desc": "التعامل بعملة غير الجنيه، وفروق سعر الصرف بتتسجل أرباح أو خسائر.",
+   "aliases": "فروق العملة"
+  },
+  {
+   "category": "treasury",
+   "term": "Three-way Match",
+   "full": "Three-way Match",
+   "ar": "المطابقة الثلاثية",
+   "desc": "قبل الدفع للمورد: مطابقة أمر الشراء مع إذن الاستلام مع الفاتورة.",
+   "aliases": "المطابقة الثلاثية"
+  },
+  {
+   "category": "treasury",
+   "term": "Purchase Order",
+   "full": "Purchase Order (PO)",
+   "ar": "أمر الشراء",
+   "desc": "مستند رسمي من الشركة للمورد بالأصناف والكميات والأسعار المتفق عليها.",
+   "aliases": "PO"
+  },
+  {
+   "category": "treasury",
+   "term": "GRN",
+   "full": "Goods Received Note",
+   "ar": "إذن الاستلام",
+   "desc": "مستند بيثبت إن البضاعة وصلت المخزن بالكمية والحالة الصح.",
+   "aliases": "إذن إضافة"
+  },
+  {
+   "category": "treasury",
+   "term": "Credit Note",
+   "full": "Credit Note",
+   "ar": "إشعار دائن",
+   "desc": "مستند بيخفض المبلغ على العميل، زي في حالة مرتجع أو خصم بعد الفاتورة.",
+   "aliases": "إشعار خصم"
+  },
+  {
+   "category": "treasury",
+   "term": "Debit Note",
+   "full": "Debit Note",
+   "ar": "إشعار مدين",
+   "desc": "مستند بيزوّد المبلغ على العميل أو بيطالب المورد بمبلغ.",
+   "aliases": "إشعار إضافة"
+  },
+  {
+   "category": "analysis",
+   "term": "Financial Ratios",
+   "full": "Financial Ratios",
+   "ar": "النسب المالية",
+   "desc": "أرقام بتقارن بنود القوائم ببعض علشان تقيس السيولة والربحية والمديونية.",
+   "aliases": "النسب"
+  },
+  {
+   "category": "analysis",
+   "term": "Current Ratio",
+   "full": "Current Ratio",
+   "ar": "نسبة التداول",
+   "desc": "الأصول المتداولة ÷ الالتزامات المتداولة. بتقيس قدرة الشركة على دفع التزاماتها قصيرة الأجل.",
+   "aliases": "نسبة السيولة"
+  },
+  {
+   "category": "analysis",
+   "term": "Quick Ratio",
+   "full": "Quick / Acid-Test Ratio",
+   "ar": "نسبة السيولة السريعة",
+   "desc": "زي نسبة التداول بس من غير المخزون، لأنه أبطأ في التحول لفلوس.",
+   "aliases": "النسبة السريعة"
+  },
+  {
+   "category": "analysis",
+   "term": "Gross Margin",
+   "full": "Gross Profit Margin",
+   "ar": "هامش مجمل الربح",
+   "desc": "مجمل الربح ÷ الإيرادات، وبيوضح الشركة بتكسب كام في المية من كل جنيه مبيعات قبل المصروفات.",
+   "aliases": "هامش الربح الإجمالي"
+  },
+  {
+   "category": "analysis",
+   "term": "Net Margin",
+   "full": "Net Profit Margin",
+   "ar": "هامش صافي الربح",
+   "desc": "صافي الربح ÷ الإيرادات.",
+   "aliases": "هامش الربح الصافي"
+  },
+  {
+   "category": "analysis",
+   "term": "ROI",
+   "full": "Return on Investment",
+   "ar": "العائد على الاستثمار",
+   "desc": "الربح من الاستثمار ÷ تكلفته، وبيوضح الاستثمار جاب قد إيه.",
+   "aliases": "العائد"
+  },
+  {
+   "category": "analysis",
+   "term": "ROE",
+   "full": "Return on Equity",
+   "ar": "العائد على حقوق الملكية",
+   "desc": "صافي الربح ÷ حقوق الملكية.",
+   "aliases": "العائد على حقوق المساهمين"
+  },
+  {
+   "category": "analysis",
+   "term": "ROA",
+   "full": "Return on Assets",
+   "ar": "العائد على الأصول",
+   "desc": "صافي الربح ÷ إجمالي الأصول.",
+   "aliases": "العائد على الأصول"
+  },
+  {
+   "category": "analysis",
+   "term": "Debt-to-Equity",
+   "full": "Debt-to-Equity Ratio",
+   "ar": "نسبة المديونية إلى حقوق الملكية",
+   "desc": "إجمالي الالتزامات أو القروض ÷ حقوق الملكية، وبتوضح الشركة معتمدة على الاقتراض قد إيه.",
+   "aliases": "نسبة الرفع المالي"
+  },
+  {
+   "category": "analysis",
+   "term": "Inventory Turnover",
+   "full": "Inventory Turnover",
+   "ar": "معدل دوران المخزون",
+   "desc": "تكلفة المبيعات ÷ متوسط المخزون. كل ما يعلى، المخزون بيتباع أسرع.",
+   "aliases": "دوران المخزون"
+  },
+  {
+   "category": "analysis",
+   "term": "Receivables Turnover",
+   "full": "Receivables Turnover",
+   "ar": "معدل دوران العملاء",
+   "desc": "المبيعات الآجلة ÷ متوسط رصيد العملاء.",
+   "aliases": "دوران المدينين"
+  },
+  {
+   "category": "analysis",
+   "term": "Horizontal Analysis",
+   "full": "Horizontal Analysis",
+   "ar": "التحليل الأفقي",
+   "desc": "مقارنة نفس البند على كذا سنة علشان تشوف اتجاهه.",
+   "aliases": "تحليل الاتجاه"
+  },
+  {
+   "category": "analysis",
+   "term": "Vertical Analysis",
+   "full": "Vertical Analysis",
+   "ar": "التحليل الرأسي",
+   "desc": "كل بند بيتعرض كنسبة من رقم أساسي، زي نسبة كل مصروف من الإيرادات.",
+   "aliases": "التحليل الرأسي"
+  },
+  {
+   "category": "analysis",
+   "term": "KPI",
+   "full": "Key Performance Indicator",
+   "ar": "مؤشر الأداء الرئيسي",
+   "desc": "رقم بيقيس أداء مهم، زي متوسط فترة التحصيل أو مدة إقفال الشهر.",
+   "aliases": "كي بي اي"
+  },
+  {
+   "category": "analysis",
+   "term": "Variance Analysis",
+   "full": "Variance Analysis",
+   "ar": "تحليل الانحرافات",
+   "desc": "دراسة أسباب الفرق بين الفعلي والمخطط واقتراح حلول.",
+   "aliases": "تحليل الانحراف"
+  },
+  {
+   "category": "analysis",
+   "term": "Feasibility Study",
+   "full": "Feasibility Study",
+   "ar": "دراسة الجدوى",
+   "desc": "دراسة بتقيّم هل المشروع مربح ويستاهل ولا لأ قبل التنفيذ.",
+   "aliases": "دراسة جدوى"
+  },
+  {
+   "category": "analysis",
+   "term": "NPV",
+   "full": "Net Present Value",
+   "ar": "صافي القيمة الحالية",
+   "desc": "قيمة التدفقات النقدية المستقبلية للمشروع بعد خصمها لقيمتها النهارده ناقص تكلفة الاستثمار.",
+   "aliases": "القيمة الحالية"
+  },
+  {
+   "category": "analysis",
+   "term": "Payback Period",
+   "full": "Payback Period",
+   "ar": "فترة الاسترداد",
+   "desc": "المدة اللي المشروع بياخدها علشان يرجّع الفلوس اللي اتصرفت عليه.",
+   "aliases": "فترة الاسترداد"
+  },
+  {
+   "category": "analysis",
+   "term": "Burn Rate",
+   "full": "Burn Rate",
+   "ar": "معدل الحرق النقدي",
+   "desc": "الشركة بتصرف كام فلوس في الشهر أكتر من اللي بيدخلها، ومستخدم كتير في الشركات الناشئة.",
+   "aliases": "بيرن ريت"
+  },
+  {
+   "category": "systems",
+   "term": "ERP",
+   "full": "Enterprise Resource Planning",
+   "ar": "نظام تخطيط موارد المؤسسة",
+   "desc": "برنامج متكامل بيربط الحسابات بالمشتريات والمخازن والمبيعات والمرتبات، زي SAP وOracle وOdoo.",
+   "aliases": "اي ار بي"
+  },
+  {
+   "category": "systems",
+   "term": "SAP",
+   "full": "SAP",
+   "ar": "نظام SAP",
+   "desc": "نظام ERP عالمي منتشر في الشركات الكبيرة، وفيه موديول الحسابات FI والتكاليف CO.",
+   "aliases": "ساب"
+  },
+  {
+   "category": "systems",
+   "term": "Oracle",
+   "full": "Oracle ERP",
+   "ar": "نظام أوراكل",
+   "desc": "نظام ERP مستخدم في شركات كبيرة كتير، وفيه موديولات مالية متكاملة.",
+   "aliases": "اوراكل"
+  },
+  {
+   "category": "systems",
+   "term": "Odoo",
+   "full": "Odoo",
+   "ar": "نظام أودو",
+   "desc": "نظام ERP مرن ومنتشر في الشركات الصغيرة والمتوسطة في مصر.",
+   "aliases": "اودو"
+  },
+  {
+   "category": "systems",
+   "term": "QuickBooks",
+   "full": "QuickBooks",
+   "ar": "برنامج كويك بوكس",
+   "desc": "برنامج محاسبة مشهور للشركات الصغيرة.",
+   "aliases": "كويك بوكس"
+  },
+  {
+   "category": "systems",
+   "term": "Excel",
+   "full": "Microsoft Excel",
+   "ar": "إكسيل",
+   "desc": "أهم أداة للمحاسب: جداول وتسويات وتقارير ومعادلات زي VLOOKUP والجداول المحورية.",
+   "aliases": "اكسيل"
+  },
+  {
+   "category": "systems",
+   "term": "Pivot Table",
+   "full": "Pivot Table",
+   "ar": "الجدول المحوري",
+   "desc": "أداة في إكسيل بتلخص بيانات كتير في جدول مختصر حسب الحساب أو الشهر أو الفرع.",
+   "aliases": "بيفوت تيبل"
+  },
+  {
+   "category": "systems",
+   "term": "VLOOKUP",
+   "full": "VLOOKUP / XLOOKUP",
+   "ar": "دالة البحث",
+   "desc": "دالة في إكسيل بتجيب قيمة من جدول تاني بالكود أو الاسم، ومستخدمة كتير في المطابقات.",
+   "aliases": "فلوك اب"
+  },
+  {
+   "category": "systems",
+   "term": "Power BI",
+   "full": "Power BI",
+   "ar": "باور بي آي",
+   "desc": "برنامج من مايكروسوفت لعمل لوحات متابعة وتقارير تفاعلية من البيانات.",
+   "aliases": "باور بي اي"
+  },
+  {
+   "category": "systems",
+   "term": "Dashboard",
+   "full": "Dashboard",
+   "ar": "لوحة المتابعة",
+   "desc": "صفحة واحدة فيها أهم الأرقام والمؤشرات في شكل رسوم بيانية.",
+   "aliases": "داشبورد"
+  },
+  {
+   "category": "systems",
+   "term": "MIS Report",
+   "full": "Management Information System Report",
+   "ar": "تقارير الإدارة",
+   "desc": "تقارير دورية للإدارة بالأرقام المهمة علشان تساعدها تاخد قرار.",
+   "aliases": "تقارير الادارة"
+  },
+  {
+   "category": "systems",
+   "term": "Cost Report",
+   "full": "Cost Report",
+   "ar": "تقرير التكاليف",
+   "desc": "تقرير بيوضح تكلفة المنتجات أو الأقسام والانحرافات.",
+   "aliases": "تقرير التكلفة"
+  },
+  {
+   "category": "systems",
+   "term": "Master Data",
+   "full": "Master Data",
+   "ar": "البيانات الأساسية",
+   "desc": "البيانات الثابتة في النظام، زي أكواد العملاء والموردين والأصناف والحسابات.",
+   "aliases": "ماستر داتا"
+  },
+  {
+   "category": "systems",
+   "term": "Approval Workflow",
+   "full": "Approval Workflow",
+   "ar": "دورة الاعتماد",
+   "desc": "ترتيب الموافقات اللي المستند لازم يعدي عليها في النظام قبل ما يتنفذ.",
+   "aliases": "سلسلة الموافقات"
+  }
+ ]
+}
