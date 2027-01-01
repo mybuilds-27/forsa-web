@@ -1,5 +1,5 @@
 const { setGlobalOptions } = require("firebase-functions");
-const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/firestore");
+const { onDocumentCreated, onDocumentUpdated, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
@@ -17,7 +17,7 @@ const { createCompanyAdmin, removeEmployerFromCompany } = require("./companyAdmi
 const { createEmployerBan, createAdminSetEmployerBanned } = require("./employerBan");
 const { createSeekerDeletion, newApplicantMessage } = require("./seekerDeletion");
 const { createPrivateSalaryMigration } = require("./privateSalary");
-const { createCompanyLinks, createWebRiskCheck, deleteCompanyLinks } = require("./companyLinks");
+const { createCompanyLinks, createWebRiskCheck, deleteCompanyLinks, isNewPendingWebsite } = require("./companyLinks");
 
 // نفس القايمة المستخدمة في web-next (Navbar.tsx وadmin/page.tsx وpage.tsx) لتحديد حسابات
 // الأدمن — هنا بنستخدمها لتحويل الإيميل لـuid عشان نبعت إشعار داخلي (notifications collection
@@ -234,6 +234,92 @@ function buildJobReportEmailText({ jobTitle, reason, details, jobLink, copy = JO
     ...(details ? ["", `تفاصيل إضافية: ${details}`] : []),
     "",
     `${copy.textLink}: ${jobLink}`,
+    "",
+    "الشغل — موقع توظيف مصري · elshoghl.com",
+  ].join("\n");
+}
+
+// برامج البريد بتحوّل أي رابط مكتوب نص للينك لوحدها، والموقع ده لسه ماتراجعش. مسافة صفرية العرض قبل :// وكل نقطة بتمنع ده،
+// والرابط بيبان زي ما هو.
+function unlinkedUrl(url) {
+  return String(url).replace(/:\/\/|\./g, "\u200B$&");
+}
+
+const WEBSITE_REVIEW_LINK = "https://www.elshoghl.com/admin";
+
+function buildWebsitePendingEmailHtml({ companyName, websiteURL }) {
+  return `<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رابط موقع بانتظار المراجعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background-color:#FAF6EC;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FAF6EC;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background-color:#ffffff;border-radius:14px;border:1px solid #DED2B5;">
+          <tr>
+            ${buildEmailHeader()}
+          </tr>
+          <tr>
+            <td style="padding:28px;direction:rtl;text-align:right;">
+              <p style="margin:0 0 18px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:15px;color:#14213D;line-height:1.8;">
+                أضافت شركة رابطًا لموقعها الإلكتروني، ولن يظهر للزوار قبل الموافقة عليه:
+              </p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F1EAD9;border-radius:10px;margin-bottom:20px;">
+                <tr>
+                  <td style="padding:16px 18px;direction:rtl;text-align:right;">
+                    <div style="font-family:'Cairo',Tahoma,Arial,sans-serif;font-size:16px;font-weight:700;color:#14213D;margin-bottom:10px;">
+                      ${escapeHtml(companyName)}
+                    </div>
+                    <div dir="ltr" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;color:#4A5568;text-align:left;word-break:break-all;">${escapeHtml(unlinkedUrl(websiteURL))}</div>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <table role="presentation" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="border-radius:8px;background-color:#14213D;">
+                          <a href="${WEBSITE_REVIEW_LINK}" target="_blank" style="display:inline-block;padding:13px 30px;font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">
+                            مراجعة الرابط
+                          </a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:18px 28px;background-color:#F1EAD9;text-align:center;border-radius:0 0 14px 14px;">
+              <div style="font-family:'Tajawal',Tahoma,Arial,sans-serif;font-size:12px;color:#4A5568;">
+                الشغل — موقع توظيف مصري ·
+                <a href="https://www.elshoghl.com" style="color:#14213D;text-decoration:underline;">elshoghl.com</a>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
+function buildWebsitePendingEmailText({ companyName, websiteURL }) {
+  return [
+    "أضافت شركة رابطًا لموقعها الإلكتروني، ولن يظهر للزوار قبل الموافقة عليه.",
+    "",
+    `الشركة: ${companyName}`,
+    `الرابط: ${unlinkedUrl(websiteURL)}`,
+    "",
+    `مراجعة الرابط: ${WEBSITE_REVIEW_LINK}`,
     "",
     "الشغل — موقع توظيف مصري · elshoghl.com",
   ].join("\n");
@@ -1720,6 +1806,61 @@ exports.onNewJobReport = onDocumentCreated(
       );
     } catch (err) {
       logger.error("onNewJobReport: فشل جلب حساب الأدمن", err);
+    }
+
+    await Promise.all(tasks);
+  }
+);
+
+// موقع شركة جديد مستني موافقة الأدمن (company_link_reviews بتتكتب من submitCompanyLinks): إشعار داخلي وpush وإيميل لنفس أدمن
+// البلاغات. الموافقة والرفض والمسح وحفظ السوشيال بيكتبوا نفس المستند ومش بيبعتوا حاجة (isNewPendingWebsite). الرابط نفسه
+// بيتكتب في الإيميل بس، ومبيتسجلش في الـlogs.
+exports.onCompanyWebsitePending = onDocumentWritten(
+  { document: "company_link_reviews/{uid}", secrets: [RESEND_API_KEY] },
+  async (event) => {
+    const after = event.data?.after.data();
+    if (!isNewPendingWebsite(event.data?.before.data(), after)) return;
+
+    const { uid } = event.params;
+    let companyName = "";
+    try {
+      const employer = await getFirestore().collection("employers").doc(uid).get();
+      // سطر واحد: الاسم بيدخل في عنوان الإيميل
+      companyName = String(employer.get("companyName") || "").replace(/\s+/g, " ").trim();
+    } catch (err) {
+      logger.error(`onCompanyWebsitePending: فشل جلب بيانات الشركة ${uid}`, err);
+    }
+    companyName ||= "شركة";
+
+    const title = "🔗 رابط موقع بانتظار المراجعة";
+    const message = `رابط موقع جديد بانتظار المراجعة: ${companyName}`;
+    const emailFields = { companyName, websiteURL: after.websiteURL };
+
+    const tasks = [
+      (async () => {
+        try {
+          await sendViaResend({
+            to: "mohamedzakaria2727@gmail.com",
+            essential: false,
+            subject: `${title}: ${companyName}`,
+            html: buildWebsitePendingEmailHtml(emailFields),
+            text: buildWebsitePendingEmailText(emailFields),
+            logPrefix: "onCompanyWebsitePending",
+          });
+        } catch (err) {
+          logger.error("onCompanyWebsitePending: حصلت مشكلة غير متوقعة أثناء إرسال الإيميل", err);
+        }
+      })(),
+    ];
+
+    try {
+      const adminUser = await getAuth().getUserByEmail("mohamedzakaria2727@gmail.com");
+      tasks.push(
+        createNotification({ userId: adminUser.uid, type: "company_website_pending_admin", message, link: "/admin" }),
+        sendPushToUser({ userId: adminUser.uid, title, body: message, link: "/admin" })
+      );
+    } catch (err) {
+      logger.error("onCompanyWebsitePending: فشل جلب حساب الأدمن", err);
     }
 
     await Promise.all(tasks);

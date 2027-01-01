@@ -298,8 +298,16 @@ async function deleteCompanyLinks(db, uid) {
   await db.collection("company_link_reviews").doc(uid).delete();
 }
 
+// لـonCompanyWebsitePending في index.js: موقع لسه داخل المراجعة (ماكانش pending قبل الكتابة دي، أو كان pending برابط تاني).
+// عداد الحفظ وحفظ السوشيال بس بيكتبوا نفس المستند بنفس الموقع pending، فمش بيتحسبوا. before/after = بيانات المستند أو undefined.
+function isNewPendingWebsite(before, after) {
+  if (after?.websiteStatus !== "pending" || !after.websiteURL) return false;
+  return before?.websiteStatus !== "pending" || before.websiteURL !== after.websiteURL;
+}
+
 module.exports = {
   createCompanyLinks,
+  isNewPendingWebsite,
   createWebRiskCheck,
   deleteCompanyLinks,
   normalizeCompanyLink,
