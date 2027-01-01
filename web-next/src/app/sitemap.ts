@@ -26,6 +26,7 @@ export default async function sitemap() {
     { url: `${baseUrl}/hr-templates`, lastModified: hrTemplates.length ? new Date(hrTemplates.map(templateModifiedDate).sort().reverse()[0]) : new Date() },
     { url: `${baseUrl}/tools/salary-calculator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/leave-balance-calculator`, lastModified: new Date() },
+    { url: `${baseUrl}/tools/vat-withholding-calculator`, lastModified: new Date() },
     { url: `${baseUrl}/tools/insurance-occupation-codes`, lastModified: new Date() },
     { url: `${baseUrl}/hr-glossary`, lastModified: new Date() },
     { url: `${baseUrl}/accounting-glossary`, lastModified: new Date() },

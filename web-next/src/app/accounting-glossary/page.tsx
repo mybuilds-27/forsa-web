@@ -28,7 +28,8 @@ export default function AccountingGlossaryPage() {
       introNote={
         <>
           شوف كمان <Link href={`/jobs/specialization/${slugify("محاسبة")}`} style={linkStyle}>وظايف المحاسبة على الموقع</Link> و
-          <Link href="/job-descriptions" style={linkStyle}>نماذج الوصف الوظيفي للمحاسبين</Link>.
+          <Link href="/job-descriptions" style={linkStyle}>نماذج الوصف الوظيفي للمحاسبين</Link>. ولو بتحسب ضريبة
+          فاتورة، استخدم <Link href="/tools/vat-withholding-calculator" style={linkStyle}>حاسبة القيمة المضافة والخصم</Link>.
         </>
       }
       searchPlaceholder="مثلًا: Trial Balance أو ميزان مراجعة"

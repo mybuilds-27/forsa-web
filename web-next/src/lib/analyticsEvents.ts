@@ -42,6 +42,11 @@ export function trackLeaveCalcUsed() {
   trackOnce("leave_calc", "leave_calc_used", {});
 }
 
+// حاسبة القيمة المضافة والخصم: أول نتيجة صحيحة في نفس تحميل الصفحة، من غير أي خاصية ولا أي حاجة من اللي الزائر كتبه
+export function trackVatCalcUsed() {
+  trackOnce("vat_calc", "vat_calc_used", {});
+}
+
 // صفحات القواميس: أول بحث (حرفين أو أكتر) في كل قاموس في نفس تحميل الصفحة، من غير كلمة البحث
 export type GlossarySearchEvent = "hr_glossary_search" | "accounting_glossary_search";
 

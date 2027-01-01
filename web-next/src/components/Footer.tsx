@@ -22,6 +22,7 @@ export default function Footer() {
         <Link href="/pricing" style={linkStyle}>الباقات والأسعار</Link>
         <Link href="/companies" style={linkStyle}>الشركات</Link>
         <Link href="/tools/leave-balance-calculator" style={linkStyle}>حاسبة رصيد الإجازات</Link>
+        <Link href="/tools/vat-withholding-calculator" style={linkStyle}>حاسبة القيمة المضافة والخصم</Link>
         <Link href="/tools/insurance-occupation-codes" style={linkStyle}>أكواد المهن في التأمينات</Link>
         <Link href="/hr-glossary" style={linkStyle}>قاموس مصطلحات HR</Link>
         <Link href="/accounting-glossary" style={linkStyle}>قاموس المصطلحات المحاسبية</Link>
