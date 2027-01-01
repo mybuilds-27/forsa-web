@@ -32,7 +32,7 @@ export default function AccountingGlossaryPage() {
           فاتورة، استخدم <Link href="/tools/vat-withholding-calculator" style={linkStyle}>حاسبة القيمة المضافة والخصم</Link>.
         </>
       }
-      searchPlaceholder="مثلًا: Trial Balance أو ميزان مراجعة"
+      searchPlaceholder="مثلًا: Debit أو ميزان مراجعة"
       searchEvent="accounting_glossary_search"
       ctaSlug="accounting-glossary"
     />
